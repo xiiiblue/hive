@@ -7,8 +7,8 @@ import { url, sectionDocs } from '../lib/content';
 
 const scenarios = [
   { icon: 'file', title: '把分散资料整理成报告', text: '提供工单、纪要或表格，写清时间范围和格式。核对数字和来源后，将结果文件保存在个人目录。', link: '/docs/employee/02-conversations/' },
-  { icon: 'book', title: '把成功的方法留给下一次', text: '直接选用企业已发布的Skill，或把验证过的处理步骤整理成可复用的个人操作说明。', link: '/docs/employee/04-skills/' },
-  { icon: 'layers', title: '让重复工作按时自动开展', text: '先在普通对话中验证做法，再配置定时任务或来信规则，随时在任务列表核对执行历史。', link: '/docs/employee/03-automation/' },
+  { icon: 'book', title: '把常用做法存为技能', text: '直接选用企业已发布的Skill，或把验证过的步骤保存为个人技能，下次直接引用。', link: '/docs/employee/04-skills/' },
+  { icon: 'layers', title: '定时执行重复任务', text: '先在普通对话中验证做法，再配置定时任务或来信规则，随时在任务列表核对执行历史。', link: '/docs/employee/03-automation/' },
   { icon: 'grid', title: '从可视化面板处理业务', text: '按授权打开业务面板查询和操作记录；需要定制视图时另存个人副本，用对话微调页面。', link: '/docs/employee/06-panels/' },
 ];
 ---
@@ -17,19 +17,19 @@ const scenarios = [
     <span class="eyebrow">产品与场景</span>
     <h1>认识蜂巢</h1>
     <div class="page-intro-bottom">
-      <p>蜂巢在企业内网为每名员工提供独立的AI工作空间。员工使用自己的资料和获准的工具，让智能体协助完成日常工作并持续沉淀成果。</p>
+      <p>蜂巢是企业内网里的AI工作平台。每个人都有自己的工作目录，能让AI读取文件、运行脚本、调用获准的业务工具。</p>
       <a class="button primary" href={url('/capabilities/')}>查看功能架构图<Icon name="arrow" size={17} /></a>
     </div>
   </section>
   <section class="container" data-reveal>
     <ManualDiagram name="employee-digital-twin">
-      <a class="inline-link" href={url('/docs/product/digital-twin/')}>理解数字分身核心概念<Icon name="arrow" size={16} /></a>
+      <a class="inline-link" href={url('/docs/product/digital-twin/')}>数字分身怎样工作<Icon name="arrow" size={16} /></a>
     </ManualDiagram>
   </section>
   <section class="section container">
     <div class="section-heading" data-reveal>
       <div>
-        <span class="eyebrow">日常工作流</span>
+        <span class="eyebrow">常用功能</span>
         <h2>从熟悉的工作开始</h2>
       </div>
       <a class="inline-link" href={url('/docs/product/scenarios/')}>阅读完整场景指南<Icon name="arrow" size={16} /></a>
@@ -51,13 +51,13 @@ const scenarios = [
           <span class="eyebrow">适用边界</span>
           <h2>使用前需要确认什么</h2>
         </div>
-        <p>清晰区分平台职责、业务系统授权与员工核对义务，不把演示或单节点环境当作无边界承诺。</p>
+        <p>从部署位置、账号权限到结果核对，以下三点会影响你的使用方式。</p>
       </div>
       <div class="boundary-grid">
         <article data-reveal data-spotlight style="--reveal-delay: 0ms">
           <span class="boundary-badge">01 · 部署范围</span>
           <h3>单企业内网部署</h3>
-          <p>蜂巢面向单企业内网单节点环境，不是公有云SaaS。模型与外部接口的实际访问范围由所在企业部署与网络策略决定。</p>
+          <p>当前指南适用于单个企业的内网单节点部署。模型和外部接口能访问哪些服务，由企业的部署方式和网络策略决定。</p>
         </article>
         <article data-reveal data-spotlight style="--reveal-delay: 80ms">
           <span class="boundary-badge">02 · 权限边界</span>
@@ -66,7 +66,7 @@ const scenarios = [
         </article>
         <article data-reveal data-spotlight style="--reveal-delay: 160ms">
           <span class="boundary-badge">03 · 结果核对</span>
-          <h3>执行完成不等于免检</h3>
+          <h3>核对数据和业务结果</h3>
           <p>任务状态仅代表智能体运行到哪一步。关键统计数字、导出文件与业务写入结果仍需由员工本人核对确认。</p>
         </article>
       </div>

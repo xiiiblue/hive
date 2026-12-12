@@ -15,7 +15,7 @@ const projects = [
   {
     name: 'HiveFlow',
     category: '自动化开发流水线',
-    description: '把开发者反馈接到问题调查、开发验证与交付回执，让提出问题的人查得到处理结果。',
+    description: '跟着一条开发者反馈，看智能体怎样调查问题、修改代码、运行测试，并把结果告诉提出问题的人。',
     action: '查看HiveFlow案例',
     href: 'https://www.bluexiii.com/flow/',
   },
@@ -23,8 +23,9 @@ const projects = [
 ---
 <SiteLayout title="研发实践 · 蜂巢" description="了解蜂巢如何用ACDL组织研发、用HiveFlow处理反馈，并阅读产品设计与业务接入案例。">
   <section class="page-intro container">
+    <span class="eyebrow">方法与案例</span>
     <h1>研发实践</h1>
-    <p>了解蜂巢团队怎样与Agent协作研发，怎样把开发者反馈跟进到交付。</p>
+    <p>蜂巢团队如何和智能体一起开发产品？这里记录了我们从讨论需求、修复问题到验证交付的做法。</p>
   </section>
   <div class="container doc-card-grid practice-projects">
     {projects.map(({ name, category, description, action, href }) => (

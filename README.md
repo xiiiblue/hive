@@ -2,7 +2,7 @@
 
 蜂巢的产品展示与公开文档网站，目标地址为[www.bluexiii.com/hive](https://www.bluexiii.com/hive/)。源码独立于蜂巢产品，放在`code/public/hive-os-site/`，与博客和ACDL网站并列；GitHub仓库为[xiiiblue/hive](https://github.com/xiiiblue/hive)。
 
-首页通过工作台界面和连续工作图介绍蜂巢，提供员工、管理员和接入开发者三条阅读路线。功能目录可以按关键词和角色筛选，文档支持全文搜索、章节导航、图片放大及打印。页面静态生成，阅读不依赖蜂巢后端或外部模型服务。
+首页用工单周报和采购对账演示连续工作，提供员工、管理员与接入开发者三条阅读路线。功能目录可以按关键词和角色筛选，文档支持全文搜索、章节导航、图片放大及打印。页面静态生成，阅读不依赖蜂巢后端或外部模型服务。
 
 ## 当前内容
 
@@ -33,7 +33,7 @@ npm run check
 npm run preview -- --port 4328
 ```
 
-构建输出在`dist/`。`npm run check`执行Astro类型检查、静态构建及6组站点测试，核对所有站内链接、图片、锚点、规范URL、章节导航、完整正文搜索索引和公开内容中的敏感信息形状。依赖检查使用`npm audit --omit=dev --registry=https://registry.npmjs.org`。
+构建输出在`dist/`。`npm run check`执行Astro类型检查、静态构建及9组站点测试，核对所有站内链接、图片、锚点、规范URL、章节导航、完整正文搜索索引和公开内容中的敏感信息形状。依赖检查使用`npm audit --omit=dev --registry=https://registry.npmjs.org`。
 
 浏览器检查方法见[内容维护](docs/内容维护.md)。本地截图、失败日志和检查记录保存在`.verification/`，不进入Git。静态检查不代替浏览器或真实业务联调。
 

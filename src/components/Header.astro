@@ -3,7 +3,6 @@ import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import { url } from '../lib/content';
 
-const path = Astro.url.pathname;
 const links = [
   ['首页', '/'],
   ['产品', '/product/'],
@@ -11,24 +10,64 @@ const links = [
   ['架构', '/architecture/'],
   ['操作手册', '/handbooks/'],
   ['开发对接', '/developers/'],
-  ['下载', '/downloads/'],
   ['研发实践', '/library/'],
   ['文档中心', '/docs/'],
 ];
-const active = links.find(([, href]) => href === '/' ? path === url(href) : path.startsWith(url(href)))?.[1];
+const path = Astro.url.pathname;
+function current(href: string) {
+  if (path === url(href)) return 'page';
+  if (href !== '/' && path.startsWith(url(href))) return 'location';
+}
 ---
 <header class="site-header" id="site-header">
-  <div class="nav-wrap">
-    <a class="brand" href={url('/')} aria-label="蜂巢首页"><Logo /><span>蜂巢<small>HIVEOS</small></span></a>
+  <div class="nav-wrap container">
+    <a class="brand" href={url('/')} aria-label="HiveOS蜂巢首页"><Logo /><span>HiveOS</span></a>
     <nav class="desktop-nav" aria-label="主导航">
-      {links.map(([label, href]) => <a href={url(href)} class:list={{active: href === active}} aria-current={href === active ? (path === url(href) ? 'page' : 'location') : undefined}>{label}</a>)}
+      {links.map(([label, href]) => (
+        <a href={url(href)} aria-current={current(href)}>{label}</a>
+      ))}
+      <button class="search-trigger" type="button" data-open-search aria-label="搜索全部文档" title="搜索文档 (⌘ K / Ctrl K)">
+        <Icon name="search" size={20} /><span>搜索</span><kbd>⌘ K</kbd>
+      </button>
+      <a class="nav-download" href={url('/downloads/')} aria-current={current('/downloads/')}>
+        <Icon name="download" size={17} />下载客户端
+      </a>
     </nav>
-    <div class="nav-actions">
-      <button class="search-trigger" type="button" data-open-search aria-label="搜索全部文档"><Icon name="search" size={17} /><span>搜索文档</span><kbd>⌘ K</kbd></button>
-      <button type="button" class="icon-button mobile-menu-button" data-menu-toggle aria-label="展开导航" aria-expanded="false" aria-controls="mobile-navigation"><Icon name="menu" /></button>
+    <div class="mobile-actions">
+      <button class="icon-button" type="button" data-open-search aria-label="搜索全部文档"><Icon name="search" /></button>
+      <button type="button" class="icon-button" data-menu-toggle aria-label="展开导航" aria-expanded="false" aria-controls="mobile-navigation">
+        <Icon name="menu" /><Icon name="close" />
+      </button>
     </div>
   </div>
   <nav id="mobile-navigation" class="mobile-nav" aria-label="手机导航" hidden>
-    {links.map(([label, href]) => <a href={url(href)} aria-current={href === active ? (path === url(href) ? 'page' : 'location') : undefined}>{label}<Icon name="chevron" size={17} /></a>)}
+    {[...links, ['下载', '/downloads/']].map(([label, href]) => (
+      <a href={url(href)} aria-current={current(href)}>{label}<Icon name="chevron" size={17} /></a>
+    ))}
   </nav>
 </header>
+
+<script>
+  const menu = document.querySelector<HTMLElement>('#mobile-navigation')!;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  function setOpen(open: boolean) {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? '收起导航' : '展开导航');
+  }
+  toggle.addEventListener('click', () => setOpen(menu.hidden));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!menu.hidden && !toggle.contains(event.target as Node)) setOpen(false);
+  });
+  document.addEventListener('focusin', event => {
+    const target = event.target as Node;
+    if (!menu.hidden && !toggle.contains(target) && !menu.contains(target)) setOpen(false);
+  });
+  matchMedia('(max-width: 960px)').addEventListener('change', () => setOpen(false));
+</script>

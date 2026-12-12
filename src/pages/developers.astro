@@ -9,7 +9,7 @@ const paths = [
     number: '01',
     title: '从业务后端调用智能体',
     label: '开放API',
-    text: '一次性JSON、SSE流式输出，或创建异步长任务。Key固定员工、执行引擎和业务范围。',
+    text: '用JSON一次获取结果，或用SSE逐步接收输出。耗时操作可提交为异步任务。每个API密钥都绑定员工、执行引擎和业务范围。',
     link: 'open-api',
     code: 'POST /api/openai/v1/chat/completions\nPOST /api/open/v1/runs',
   },
@@ -23,7 +23,7 @@ const paths = [
   },
   {
     number: '03',
-    title: '交付做法、工具和业务页面',
+    title: '接入技能、工具和业务面板',
     label: 'Skill · MCP · 面板',
     text: '用Skill保存做事方法，用MCP提供远程工具，用静态面板组织页面操作。',
     link: 'skills',
@@ -37,11 +37,11 @@ const paths = [
   description="开放API、异步任务、统一身份、Skill、MCP、业务面板与HiveBridge桌面开发者工具指南。"
 >
   <section class="page-intro container">
-    <span class="eyebrow">开放接口与能力交付</span>
+    <span class="eyebrow">开放接口与工具</span>
     <h1>开发对接</h1>
     <div class="page-intro-bottom">
       <p>
-        从智能体调用、员工短期身份核验或能力交付选择起点，理清接口契约与权限责任边界。
+        从业务系统调用蜂巢，或把现有工具接入员工工作台。按你的任务选择指南，查看接口示例和授权要求。
       </p>
       <a class="button primary" href={url('/docs/developers/overview/')}>
         接入快速开始<Icon name="arrow" size={18} />
@@ -74,9 +74,9 @@ const paths = [
     <article class="developer-tool-feature" data-reveal data-spotlight style="--reveal-delay: 210ms">
       <div>
         <span class="eyebrow">04 / 桌面开发者工具</span>
-        <h2>用HiveBridge一站式发布与管理</h2>
+        <h2>用HiveBridge发布业务资源</h2>
         <p>
-          开源跨平台原生桌面工具（支持Mac与Windows）。登录后凭据加密保存在本机，可一键切换多套环境，完成业务面板同步与安全发布、企业Skill选目录自动打包上传，以及知识库文档批量管理。
+          在Windows或macOS上切换目标环境，预览并发布业务面板，打包上传企业技能，批量管理知识库文档。登录凭据加密保存在本机。
         </p>
         <div class="developer-tool-actions">
           <a class="inline-link" href={url('/docs/developers/hive-bridge/')}>
@@ -111,12 +111,10 @@ const paths = [
       <Icon name="shield" size={36} />
       <div>
         <h2>
-          把身份带过去，<br />
-          把业务权限留在业务系统。
+          蜂巢核验身份，业务系统决定权限
         </h2>
         <p>
-          系统资格、资源分配和业务权限分别检查。开放API
-          Key留在服务端；短期业务身份不写入对话、日志或持久文件。网站上的示例地址和参数只用于说明协议。
+          请把开放API密钥保存在服务端。不要将临时身份证明写入对话、日志或持久文件。
         </p>
       </div>
       <a class="inline-link" href={url('/docs/developers/identity/')}>
@@ -128,15 +126,13 @@ const paths = [
   <section class="section container">
     <div class="section-heading">
       <div>
-        <span class="eyebrow">REFERENCE &amp; GUIDES</span>
+        <span class="eyebrow">开发文档</span>
         <h2>
-          从接口到实现，<br />
-          按主题查阅。
+          按主题查找示例
         </h2>
       </div>
       <p>
-        示例说明前提、结果与错误处理，<br />
-        不依赖内部联调环境。
+        示例地址和参数仅用于说明接口用法。
       </p>
     </div>
     <DocCards docs={sectionDocs('developers')} />

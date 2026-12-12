@@ -321,3 +321,44 @@ test('公开HTML、JSON和SVG不含本机路径、内网IPv4、可用凭据格�
     }
   }
 });
+
+test('首页入口、场景与文档中心对应实际内容', () => {
+  const home = htmlPages.get(path.join(dist, 'index.html'));
+  const elements = tags(home);
+  assert.equal(elements.filter(tag => tag.name === 'h1').length, 1);
+  const destinations = elements.filter(tag => tag.name === 'a').map(tag => tag.attrs.href);
+  for (const route of ['docs/product/get-started/', 'docs/employee/overview/', 'docs/admin/overview/', 'developers/']) {
+    assert.ok(destinations.includes(base + route));
+  }
+  assert.ok(destinations.includes('#examples'));
+  const tabs = elements.filter(tag => tag.attrs.role === 'tab');
+  assert.equal(tabs.length, 3);
+  assert.equal(tabs.filter(tab => tab.attrs['aria-selected'] === 'true').length, 1);
+  for (const { attrs } of tabs) {
+    const panel = elements.find(tag => tag.attrs.id === attrs['aria-controls']);
+    assert.equal(panel?.attrs.role, 'tabpanel');
+    assert.equal(panel.attrs['aria-labelledby'], attrs.id);
+  }
+  const photos = elements.filter(tag => tag.attrs.src?.startsWith(base + 'media/manuals/'));
+  assert.equal(photos.length, tabs.length);
+  assert.equal(new Set(photos.map(photo => photo.attrs.src)).size, tabs.length);
+  const hub = htmlPages.get(path.join(dist, 'docs/index.html'));
+  assert.ok(visibleText(hub).includes('搜索' + documents.length + '篇文档'));
+  const entries = tags(hub).filter(tag => tag.attrs.class?.split(/\s+/).includes('entry')).map(tag => tag.attrs.href);
+  assert.deepEqual(entries.sort(), documents.map(doc => doc.route).sort());
+});
+
+test('官网介绍插图有明确来源，构建保留原图', async () => {
+  const directory = path.join(root, 'src/assets/illustrations');
+  const names = ['admin', 'developer', 'devices', 'employee', 'hero'];
+  assert.deepEqual((await readdir(directory)).sort(), names.map(name => name + '.webp'));
+  for (const name of names) {
+    const page = name === 'devices' ? 'downloads/index.html' : 'index.html';
+    const original = await readFile(path.join(directory, name + '.webp'));
+    const image = tags(htmlPages.get(path.join(dist, page))).find(tag =>
+      tag.name === 'img' && tag.attrs.src?.includes('/_astro/' + name + '.'));
+    assert.ok(image, '缺少插图：' + name);
+    const asset = await resolvePublicFile(new URL(image.attrs.src, origin));
+    assert.ok(asset && original.equals(await readFile(asset)), '插图与来源不符：' + name);
+  }
+});

@@ -3,22 +3,23 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import Icon from '../components/Icon.astro';
 import { url, sectionDocs, docUrl } from '../lib/content';
 
+import employee from '../assets/illustrations/employee.webp';
+import admin from '../assets/illustrations/admin.webp';
+
 const books = [
   {
-    id: 'employee',
-    badge: '面向全体员工 · 10章图文指南',
+    id: 'employee', artwork: employee,
+    badge: '员工手册',
     title: '员工工作台',
-    description: '从首次登录、发起对话与核对文件开始，逐步掌握Skill、业务面板、个人机器人与定时任务。',
+    description: '学习登录、发起对话、核对文件，再试试技能、面板、机器人和定时任务。',
     image: 'employee/02-answer-files.png',
-    icon: 'workspace',
   },
   {
-    id: 'admin',
-    badge: '面向平台管理员 · 10章配置指南',
+    id: 'admin', artwork: admin,
+    badge: '管理员手册',
     title: '管理员控制台',
-    description: '从组织账号与岗位能力组入手，统一管理业务系统、企业Skill、模型渠道、预算与运维备份。',
+    description: '配置员工账号与岗位权限，管理业务系统、企业技能、模型预算与备份。',
     image: 'admin/01-overview.png',
-    icon: 'shield',
   },
 ];
 ---
@@ -27,29 +28,27 @@ const books = [
     <span class="eyebrow">角色操作指南</span>
     <h1>操作手册</h1>
     <div class="page-intro-bottom">
-      <p>按你的日常角色选择手册。首次使用建议先看导读与前两章；遇到具体操作问题可直接检索或点击下方章节。</p>
+      <p>选一本手册，直接跳到要做的事。第一次使用可以从导读开始。</p>
       <button class="button primary" type="button" data-open-search><Icon name="search" size={18} />搜索具体操作</button>
     </div>
   </section>
+  <nav class="container book-jump" aria-label="选择手册">
+    {books.map(book => <a class="button" href={'#' + book.id}>{book.badge}</a>)}
+  </nav>
   <div class="container handbook-grid">
     {books.map((book, bookIdx) => (
-      <section class="handbook-card" data-reveal data-spotlight style={`--reveal-delay: ${bookIdx * 100}ms`}>
+      <section id={book.id} class="handbook-card" data-reveal data-spotlight style={`--reveal-delay: ${bookIdx * 100}ms`}>
         <div class="handbook-card-heading">
           <div class="handbook-top-row">
-            <span class="handbook-icon"><Icon name={book.icon} size={22} /></span>
-            <span class="handbook-badge">{book.badge}</span>
+            <img src={book.artwork.src} width="72" height="72" alt={book.badge + '插图'} aria-hidden="true" />
+            <div>
+              <span class="eyebrow">{book.badge}</span>
+              <h2>{book.title}</h2>
+            </div>
           </div>
-          <h2>{book.title}</h2>
           <p>{book.description}</p>
           <a class="inline-link" href={url('/docs/' + book.id + '/overview/')}>从手册导读开始<Icon name="arrow" size={16} /></a>
         </div>
-        <figure class="handbook-preview">
-          <button type="button" data-image-zoom aria-label={'放大' + book.title + '界面'}>
-            <img src={url('/media/manuals/' + book.image)} alt={book.title + '演示界面'} loading="lazy" decoding="async" />
-            <span class="preview-zoom-pill" aria-hidden="true"><Icon name="search" size={14} />放大查看</span>
-          </button>
-          <figcaption>真实界面 · 合成示例（点击可放大）</figcaption>
-        </figure>
         <ol class="handbook-chapters">
           {sectionDocs(book.id).filter(doc => !doc.slug.endsWith('/overview')).map((doc, idx) => (
             <li>
@@ -61,16 +60,25 @@ const books = [
             </li>
           ))}
         </ol>
+        <figure class="handbook-preview">
+          <button type="button" data-image-zoom aria-label={'放大' + book.title + '界面'}>
+            <img src={url('/media/manuals/' + book.image)} alt={book.title + '演示界面'} loading="lazy" decoding="async" />
+            <span class="preview-zoom-pill" aria-hidden="true"><Icon name="search" size={14} />放大查看</span>
+          </button>
+          <figcaption>真实界面 · 合成示例（点击可放大）</figcaption>
+        </figure>
+
       </section>
     ))}
   </div>
   <section class="end-note container">
     <p>可见入口与可用能力以你所在企业的实际部署与能力组配置为准。</p>
-    <a class="inline-link" href={url('/capabilities/#按需要查找功能')}>按功能模块反查对应章节<Icon name="arrow" size={16} /></a>
+    <a class="inline-link" href={url('/capabilities/#按需要查找功能')}>按功能查找章节<Icon name="arrow" size={16} /></a>
   </section>
 </SiteLayout>
 
 <style>
+.book-jump { display: none; }
 .handbook-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -86,38 +94,19 @@ const books = [
 }
 .handbook-card-heading {
   padding: clamp(22px, 3vw, 34px);
-  background: linear-gradient(180deg, #fafafa 0%, #f4f4f5 100%);
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 .handbook-top-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: start;
   gap: 12px;
   margin-bottom: 16px;
 }
-.handbook-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  color: var(--accent);
-}
-.handbook-badge {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--muted);
-}
 .handbook-card-heading h2 {
-  margin-bottom: 8px;
-  font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+  margin-top: 4px;
+  font-size: clamp(1.45rem, 2.3vw, 1.9rem);
 }
 .handbook-card-heading p {
   min-height: 3.4em;
@@ -132,7 +121,7 @@ const books = [
   margin: 0;
   padding: clamp(14px, 2vw, 22px);
   background: #fafafa;
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 .handbook-preview button {
   position: relative;
@@ -171,8 +160,7 @@ const books = [
   color: #ffffff;
   font-size: 0.76rem;
   font-weight: 550;
-  opacity: 0;
-  transform: translateY(4px);
+  opacity: .9;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 .handbook-preview button:hover .preview-zoom-pill,
@@ -228,6 +216,7 @@ const books = [
   padding-top: 38px;
 }
 @media (max-width: 760px) {
+  .book-jump { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
   .handbook-grid {
     grid-template-columns: minmax(0, 1fr);
   }
