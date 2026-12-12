@@ -31,9 +31,10 @@ const { film, lazy = false } = Astro.props;
   }
   .film-play {
     position: absolute;
-    inset: 0;
-    margin: auto;
-    width: clamp(48px, 5vw, 72px);
+    bottom: 6%; left: 5%;
+    margin: 0;
+    width: min(10%, 58px);
+    z-index: 1;
     aspect-ratio: 1;
     height: fit-content;
     display: grid;
@@ -41,13 +42,13 @@ const { film, lazy = false } = Astro.props;
     border-radius: 50%;
     background: var(--honey);
     color: #111b22;
-    box-shadow: 0 0 0 7px #fff2, 0 6px 24px #030a1359;
+    box-shadow: 0 0 0 3px #fff2, 0 6px 24px #030a1359;
     transition: transform .2s, background .2s;
   }
   .film-play :global(svg) { fill: currentColor; width: 41%; height: auto; margin-left: 5%; }
   :global(a:hover) .film-play { transform: scale(1.08); background: #ffd04e; }
   @media (max-width: 480px) {
-    .film-play { left: 7%; width: 42px; box-shadow: 0 0 0 4px #fff2; }
+    .film-play { left: 5%; box-shadow: 0 0 0 4px #fff2; }
   }
   .film-time {
     position: absolute;

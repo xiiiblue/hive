@@ -406,3 +406,20 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
     }
   }
 });
+
+test('视频片单按分类连续展示，编号唯一，全部章节均可从页面找到', async () => {
+  const catalog = JSON.parse(await readFile(path.join(root, 'src/lib/films.json'), 'utf8'));
+  const groups = [...new Set(catalog.map(f => f.category))];
+  assert.deepEqual(groups, ['产品介绍', '业务场景', '核心能力', '企业管理']);
+  assert.deepEqual(groups.flatMap(label => catalog.filter(f => f.category === label)), catalog);
+  assert.equal(new Set(catalog.map(f => f.num)).size, catalog.length);
+  const list = tags(htmlPages.get(path.join(dist, 'videos/index.html')));
+  const anchors = list.filter(t => t.name === 'a' && t.attrs.href?.startsWith('#collection-'));
+  assert.equal(anchors.length, groups.length);
+  for (const a of anchors) assert.ok(list.some(t => t.attrs.id === a.attrs.href.slice(1)));
+  for (const film of catalog) {
+    const page = tags(htmlPages.get(path.join(dist, 'videos', film.slug, 'index.html')));
+    assert.deepEqual(page.filter(t => 'data-start' in t.attrs).map(t => Number(t.attrs['data-start'])),
+      film.chapters.map(c => c.start));
+  }
+});

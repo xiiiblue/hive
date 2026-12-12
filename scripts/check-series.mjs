@@ -1,0 +1,73 @@
+import { readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+const { chromium } = await import(process.env.HIVE_SITE_PLAYWRIGHT);
+const b = await chromium.launch({
+  executablePath: process.env.HIVE_SITE_CHROME,
+});
+const films = JSON.parse(await readFile("src/lib/films.json", "utf8"));
+try {
+  for (const width of [1440, 390]) {
+    const page = await b.newPage({ viewport: { width, height: 900 } });
+    const base =
+      (process.env.HIVE_SITE_PREVIEW ?? "http://127.0.0.1:4328") +
+      "/hive/videos/";
+    const hits = [];
+    page.on("request", (r) => {
+      if (r.url().includes(".mp4")) hits.push(r.url());
+    });
+    await page.goto(base);
+    await page.screenshot({ path: ".verification/grid" + width + ".jpg" });
+    const links = page.locator('nav[aria-label="按主题找视频"] a');
+    assert.equal(await links.count(), 4);
+    for (let i = 0; i < 4; i++) {
+      await links.nth(i).click();
+      await page.waitForURL(base + "#collection-" + (i + 1));
+    }
+    assert.equal(hits.length, 0);
+    for (const f of films) {
+      hits.length = 0;
+      await page.goto(base + f.slug + "/");
+      assert.equal(await page.locator("video").getAttribute("src"), null);
+      assert.equal(
+        await page.locator("[data-start]").count(),
+        f.chapters.length,
+      );
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        true,
+      );
+      for (const ch of f.chapters) {
+        await page.locator('[data-start="' + ch.start + '"]').click();
+        await page.waitForFunction(
+          (t) => {
+            let v = document.querySelector("video");
+            return (
+              v.readyState > 1 &&
+              v.currentTime >= t &&
+              v.currentTime < t + 4 &&
+              !v.paused
+            );
+          },
+          ch.start,
+          { timeout: 6500 },
+        );
+      }
+      assert.ok(hits.some((u) => u.endsWith(f.slug + ".mp4")));
+      await page.evaluate(() => {
+        let v = document.querySelector("video");
+        v.currentTime = v.duration - 0.35;
+      });
+      await page.waitForFunction(
+        () => document.querySelector("video").ended,
+        null,
+        { timeout: 4000 },
+      );
+      console.log(width, f.slug);
+    }
+    await page.close();
+  }
+} finally {
+  await b.close();
+}

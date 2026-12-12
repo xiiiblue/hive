@@ -1,46 +1,73 @@
 ---
 import FilmCover from './FilmCover.astro';
 import Icon from './Icon.astro';
-import { filmPage, films, type Film } from '../lib/videos';
-
+import { categories, filmPage, films, type Film } from '../lib/videos';
 interface Props { current?: Film }
 const { current } = Astro.props;
-const items = films.filter(film => film.slug !== current?.slug);
+const groups = categories.map((label,i)=>({
+  label, id: 'collection-'+(i+1),
+  items: films.filter(f=>f.category===label && f.slug!==current?.slug)
+})).filter(g=>g.items.length);
 ---
-{items.length > 0 && (
-  <div class="film-list">
-    {current && <h2>更多视频</h2>}
-    {items.map((film, i) => (
+{!current && <nav aria-label="按主题找视频">
+  {groups.map(group=><a href={'#'+group.id}>{group.label}<span>{group.items.length}</span></a>)}
+</nav>}
+{current && <h2>更多视频</h2>}
+<div class="film-list">
+ {groups.map(({label,id,items})=>(
+   <section id={id} class:list={{intro:!current && items.length===1,compact:!!current}}>
+    <h2>{label}</h2>
+    <div class="grid">
+    {items.map(film=>(
       <a href={filmPage(film)}>
-        <FilmCover film={film} lazy={i > 0 || !!current} />
-        <div>
+        <FilmCover film={film} lazy={!!current} />
+        <div class="info">
           <span class="eyebrow">{film.topic}</span>
-          <h2>{film.title}</h2>
-          <p>{film.description}</p>
-          <span class="inline-link">观看视频<Icon size={17} /></span>
+          <h3>{film.title}</h3>
+          {!current && <p>{film.description}</p>}
+          {!current && items.length===1 && <span class="inline-link">观看视频<Icon size={17}/></span>}
         </div>
       </a>
     ))}
-  </div>
-)}
-
+    </div>
+   </section>
+ ))}
+</div>
 <style>
-  .film-list > h2 { margin-top: 64px; }
-  .film-list a {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: clamp(32px, 5vw, 72px);
-    align-items: center;
-    border-radius: 18px;
-  }
-  .film-list > * + a { margin-top: 40px; }
-  .film-list a h2 { margin: 12px 0; font-size: clamp(1.6rem, 2.45vw, 2.25rem); }
-  .film-list p { color: var(--muted); max-width: 30em; text-wrap: pretty; }
-  .inline-link { margin-top: 20px; }
-  .film-list a:hover .inline-link { color: var(--accent); }
-  @media (max-width: 760px) {
-    .film-list a { grid-template-columns: 1fr; gap: 16px; border-radius: 12px; }
-    .film-list a h2 { margin: 8px 0; }
-    .inline-link { margin-top: 12px; }
-  }
+ nav {display:flex; gap:10px; flex-wrap:wrap;margin:24px 0 38px;}
+ nav a{background:var(--bg-subtle);border:1px solid var(--line);padding:8px 18px;border-radius:28px;font-weight:550}
+ nav span{margin-left:10px;color:var(--muted);font-size:.85rem}
+ nav a:hover{background:var(--accent-soft);border-color:var(--accent-border)}
+ h2{font-size:1.65rem;margin:52px 0 22px}
+ .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 28px}
+ .grid a{border-radius:14px;display:block;min-width:0}
+ .grid a:hover h3{color:var(--accent)}
+ h3{font-size:1.23rem;line-height:1.45;margin:6px 0 8px;text-wrap:pretty}
+ .info{padding-top:16px}
+ p{color:var(--muted);font-size:.96rem}
+ .intro{background:var(--bg-subtle);border-radius:20px;padding:clamp(20px,3vw,36px)}
+ .intro h2{font-size:1rem;margin:0 0 15px;color:var(--muted)}
+ .intro .grid{grid-template-columns:1fr}
+ .intro a{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:5%}
+ .intro .info{padding:0}
+ .intro h3{font-size:2rem;margin:10px 0}
+ .intro p{font-size:1.05rem;max-width:26em}
+ .inline-link{margin-top:20px}
+ .grid:has(>a:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .compact h2{font-size:1rem;color:var(--muted);margin:26px 0 14px}
+ .compact .eyebrow{display:none}
+ .compact h3{margin-top:0;font-size:1rem}
+ .compact .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:21px}
+ @media(min-width:1050px){.grid:has(>a:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
+ @media(max-width:1049px){.grid,.compact .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:680px){
+  .grid,.intro a,.grid:has(>a:nth-child(2):last-child){grid-template-columns:1fr;gap:26px}
+  .intro a{gap:16px}
+  nav{display:grid;grid-template-columns:1fr 1fr;margin:18px 0 24px}
+  nav a{text-align:center;padding:8px}
+  .intro h3{font-size:1.45rem;margin:6px 0}
+  .intro p{font-size:.96rem}
+  .compact .grid{gap:14px}
+  h2{margin:36px 0 16px}
+ }
 </style>
