@@ -1,0 +1,96 @@
+---
+import Icon from './Icon.astro';
+interface Props { scene: 'bee' | 'road' }
+const { scene } = Astro.props;
+const name = scene === 'bee' ? '小助手动画' : '城市灯光动画';
+---
+<div class:list={['motion',scene]} data-motion>
+  {scene === 'bee' ? (
+    <svg viewBox="0 0 1448 1086" aria-hidden="true">
+      <defs>
+        <radialGradient id="bee-glow">
+          <stop stop-color="#fffdda"/><stop offset=".22" stop-color="#ffdf52"/>
+          <stop offset="1" stop-color="#ffac00" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      {['M197 578 V612 Q197 633 215 639 L323 672',
+        'M1214 455 V496 Q1214 532 1175 541 L1120 553 Q1105 555 1093 568 L1002 654',
+        'M969 899 L1033 932 Q1042 936 1058 936 H1145 Q1166 936 1185 911'].map((d,i) =>
+        <g style={`--delay:${[0,.55,2.65][i]}s`}>
+          <path d={d} pathLength="100" class="trail" />
+          <path d={d} pathLength="100" class="signal"/>
+        </g>
+      )}
+      <g fill="url(#bee-glow)">
+        <circle class="pulse" cx="590" cy="60" r="75"/>
+        <circle class="pulse" cx="915" cy="79" r="75"/>
+        {[1164,1235,1315].map((x,i)=>
+          <circle class="pulse" cx={x} cy={[760,708,649][i]} r="64" style={`--delay:${2.1+i*.24}s`}/>)}
+      </g>
+    </svg>
+  ) : (
+    <svg viewBox="0 0 1056 816" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="lamp-glow">
+          <stop stop-color="white"/><stop offset=".24" stop-color="#ffe391" stop-opacity=".8"/>
+          <stop offset="1" stop-color="#ffaf47" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      {[[457,549,14],[488,536,19],[527,519,25],[581,501,35],[657,468,49],[732,437,65],[875,377,94]].map(([cx,cy,r],i) =>
+        <circle class="lamp" cx={cx} cy={cy} r={r} fill="url(#lamp-glow)" style={`--delay:${i*.25}s`}/>)}
+      {[[-542,0],[-206,-2.3],[212,-1.2],[541,-3.4]].map(([dx,delay]) =>
+        <g transform="translate(416 570)">
+          <g class:list={['car',{away:dx>0}]} style={`--x:${dx}px;--delay:${delay}s`} fill={dx>0?'#ff8d5b':'#dcf8ff'}>
+            {[-26,26].map(x=><g><ellipse cx={x} rx="32" ry="19" opacity=".22"/><rect x={x-12} y="-4" width="24" height="8" rx="4"/></g>)}
+          </g>
+        </g>)}
+    </svg>
+  )}
+  <button hidden type="button" data-name={name} aria-label={'暂停'+name}>
+    <Icon name="pause" size={15}/><Icon name="play" size={15}/>
+  </button>
+</div>
+<script>
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.classList.toggle('visible', entry.isIntersecting);
+  });
+  for (const node of document.querySelectorAll('[data-motion]')) {
+    observer.observe(node);
+    const button = node.querySelector('button')!;
+    button.hidden = false;
+    button.onclick = () => {
+      const paused = node.classList.toggle('paused');
+      button.setAttribute('aria-label', (paused ? '继续' : '暂停') + button.dataset.name);
+    };
+  }
+</script>
+<style>
+  .motion {position:absolute; inset:0; pointer-events:none;}
+  .motion > svg {width:100%; height:100%; display:block; overflow:hidden;}
+  button {position:absolute; right:10px; bottom:12px; width:36px; height:36px; display:grid; place-items:center;
+    border:1px solid #ffffff55; border-radius:50%; background:#0b2031ab; color:white; pointer-events:auto;}
+  .road button {top:12%; bottom:auto; right:5%;}
+  .bee button {background:#fffc; color:#815818; border-color:#dcc69c;}
+  button:hover {box-shadow:0 0 0 3px #ffc03c66;}
+  .paused button :global(svg:first-child), .motion:not(.paused) button :global(svg:last-child) {display:none;}
+  .trail,.signal {fill:none; stroke-linecap:round; stroke:#ffad00; stroke-width:11; stroke-dasharray:20 120; animation:flow 5s ease-in-out var(--delay) infinite both;}
+  .trail {filter:blur(5px); stroke-width:16;}
+  .signal {stroke:#ffb408; stroke-width:16; stroke-dasharray:1 139;}
+  .pulse {animation:pulse 5s ease-in-out var(--delay, .74s) infinite both;}
+  .lamp {animation:pulse 4.8s ease-in-out var(--delay) infinite both;}
+  .car {animation:drive 4.6s cubic-bezier(.7,0,.93,.46) var(--delay) infinite; filter:drop-shadow(0 0 7px currentColor); color:#ceefff;}
+  .away {animation-direction:reverse; color:#ff6b39;}
+  .motion:not(.visible) > svg *, .paused > svg *, :global(body:has(dialog[open])) .motion > svg * {animation-play-state:paused;}
+  @keyframes flow {
+    0% {stroke-dashoffset:24; opacity:0;}
+    5%,26% {opacity:1;}
+    33%,100% {stroke-dashoffset:-102; opacity:0;}
+  }
+  @keyframes pulse {0%,42%,100% {opacity:0;} 20% {opacity:.93;} }
+  @keyframes drive {
+    from {transform:translate(0,0) scale(.03); opacity:0;}
+    28%,90% {opacity:1;}
+    to {transform:translate(var(--x),262px) scale(1.4); opacity:0;}
+  }
+  @media (prefers-reduced-motion:reduce) { .motion {display:none;} }
+</style>

@@ -1,4 +1,5 @@
 ---
+import SceneMotion from "../components/SceneMotion.astro";
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Icon from '../components/Icon.astro';
 import ManualDiagram from '../components/ManualDiagram.astro';
@@ -61,8 +62,11 @@ const questions = [
         <a href="#examples" data-demo>图文场景演示<Icon name="chevron" size={15}/></a>
       </div>
     </div>
-    <img class="hero-visual" src={hero.src} width={hero.width} height={hero.height} fetchpriority="high"
-      alt="蜂巢小助手在笔记本电脑上工作，身边连接着文件夹、代码和报表" />
+    <div class="assistant-scene">
+      <img class="hero-visual" src={hero.src} width={hero.width} height={hero.height} fetchpriority="high"
+        alt="蜂巢小助手在笔记本电脑上工作，身边连接着文件夹、代码和报表" />
+      <SceneMotion scene="bee" />
+    </div>
   </section>
 
   <FeaturedFilm />

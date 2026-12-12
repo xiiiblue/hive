@@ -76,6 +76,7 @@ html { scroll-behavior: auto; }
   background: #ffca29;
   box-shadow: 0 5px 16px #eead0038;
 }
+.assistant-scene { position:relative; width:100%; }
 .hero-visual {
   width: 100%;
   height: auto;
@@ -282,7 +283,7 @@ html { scroll-behavior: auto; }
   .hero-lead { max-width: 29em; margin: 18px auto 0; font-size: .965rem; line-height: 1.8; text-wrap: balance; }
   .hero .button-row { margin-top: 24px; justify-content: center; gap: 12px; }
   .hero .button { min-width: min(43vw, 158px); padding-inline: 12px; min-height: 48px; font-size: .94rem; }
-  .hero-visual { max-width: 460px; margin: auto; }
+  .assistant-scene { max-width: 460px; margin: auto; }
   .guides { grid-template-columns: 1fr; gap: 10px; padding-bottom: 40px; }
   .guides a { padding: 13px 17px; gap: 16px; border-radius: 14px; }
   .guides strong { font-size: 1.03rem; }
