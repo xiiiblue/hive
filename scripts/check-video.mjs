@@ -25,8 +25,8 @@ export async function checkVideo(page, go) {
       requests.length = 0;
       await go('/');
       const hero = page.locator('.hero [data-watch]');
-      const cover = page.locator('.premiere [data-watch]');
-      assert.equal(await hero.getAttribute('href'), await cover.getAttribute('href'));
+      const cover = page.locator('.premiere [data-watch]:visible');
+      assert.notEqual(await hero.getAttribute('href'), await cover.getAttribute('href'));
       assert.equal(requests.length, 0, '进入首页时不下载影片');
       await hero.click();
       await dialog.waitFor();
@@ -40,13 +40,31 @@ export async function checkVideo(page, go) {
       await page.waitForFunction(() => !document.querySelector('video').hasAttribute('src'));
       assert(await movie.evaluate(video => video.paused));
       assert(await hero.evaluate(node => document.activeElement === node), '关闭视频焦点回到原入口');
-      await cover.click();
+      for (const pick of await page.locator('[data-pick]').all()) {
+        await pick.click();
+        assert.equal(await pick.getAttribute('href'), await cover.getAttribute('href'));
+        await cover.click();
+        await waitForPlayback();
+        assert.equal(await movie.getAttribute('src'), await cover.getAttribute('data-source'));
+        assert.equal(await dialog.locator('.film-bar a').evaluate(a => a.href), await pick.evaluate(a => a.href));
+        assert(await movie.evaluate(video => video.currentTime < 5));
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.querySelector('video').hasAttribute('src'));
+      }
+      await hero.click();
       await waitForPlayback(seconds / 2);
       await page.getByRole('button', { name: '关闭视频' }).click();
       await dialog.waitFor({ state: 'hidden' });
       await page.waitForFunction(() => !document.querySelector('video').hasAttribute('src'));
       requests.length = 0;
       await go('/videos/');
+      const input = page.getByRole('searchbox', { name:'搜索视频' });
+      await input.fill('积水 上报');
+      assert.equal(await page.locator('[data-terms]:visible').count(), 1);
+      await input.fill('xyznotfound');
+      assert.equal(await page.locator('[data-terms]:visible').count(), 0);
+      await input.clear();
+      assert.equal(await page.locator('[data-terms]:visible').count(), 13);
       await page.locator('.film-list a').first().click();
       await page.locator('[data-start]').first().waitFor();
       assert.equal(requests.length, 0, '合集和播放页在播放前不下载影片');

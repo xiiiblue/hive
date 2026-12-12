@@ -47,6 +47,10 @@ const src = filmFile(film);
   const cover = player.querySelector<HTMLElement>('[data-watch]');
   const chapters = [...player.querySelectorAll<HTMLButtonElement>('[data-start]')];
   let position = 0;
+  const introFile = player.dataset.file!;
+  const resume = new Map<string, number>();
+  const modalTitle = dialog?.querySelector('strong');
+  const introTitle = modalTitle?.textContent ?? '';
 
   function highlight() {
     const current = chapters.filter(button => Number(button.dataset.start) <= video.currentTime).at(-1);
@@ -79,6 +83,16 @@ const src = filmFile(film);
     link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
+      if (dialog) {
+        const file = link.dataset.source ?? introFile;
+        const title = link.dataset.title ?? introTitle;
+        player.dataset.file = file;
+        dialog.setAttribute('aria-label', title);
+        modalTitle!.textContent = title;
+        dialog.querySelector<HTMLAnchorElement>('.film-bar a')!.href = link.href;
+        error.querySelector('a')!.href = file;
+        position = resume.get(file) ?? 0;
+      }
       watch(position);
       if (!dialog) video.focus({ preventScroll: true });
     });
@@ -95,6 +109,7 @@ const src = filmFile(film);
     dialog.addEventListener('close', () => {
       video.pause();
       if (video.readyState >= HTMLMediaElement.HAVE_METADATA) position = video.ended ? 0 : video.currentTime;
+      resume.set(player.dataset.file!, position);
       video.removeAttribute('src');
       video.load();
       video.hidden = true;

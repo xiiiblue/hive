@@ -2,14 +2,15 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Icon from '../components/Icon.astro';
 import ManualDiagram from '../components/ManualDiagram.astro';
+import {filmBySlug, filmPage, timestamp} from '../lib/videos';
 import DocCards from '../components/DocCards.astro';
 import { url, sectionDocs } from '../lib/content';
 
 const scenarios = [
-  { icon: 'file', title: '把分散资料整理成报告', text: '提供工单、纪要或表格，写清时间范围和格式。核对数字和来源后，将结果文件保存在个人目录。', link: '/docs/employee/02-conversations/' },
-  { icon: 'book', title: '把常用做法存为技能', text: '直接选用企业已发布的Skill，或把验证过的步骤保存为个人技能，下次直接引用。', link: '/docs/employee/04-skills/' },
-  { icon: 'layers', title: '定时执行重复任务', text: '先在普通对话中验证做法，再配置定时任务或来信规则，随时在任务列表核对执行历史。', link: '/docs/employee/03-automation/' },
-  { icon: 'grid', title: '从可视化面板处理业务', text: '按授权打开业务面板查询和操作记录；需要定制视图时另存个人副本，用对话微调页面。', link: '/docs/employee/06-panels/' },
+  { film: filmBySlug('work-orders'), icon: 'file', title: '把分散资料整理成报告', text: '提供工单、纪要或表格，写清时间范围和格式。核对数字和来源后，将结果文件保存在个人目录。', link: '/docs/employee/02-conversations/' },
+  { film: filmBySlug('team-skills'), icon: 'book', title: '把常用做法存为技能', text: '直接选用企业已发布的Skill，或把验证过的步骤保存为个人技能，下次直接引用。', link: '/docs/employee/04-skills/' },
+  { film: filmBySlug('schedules'), icon: 'layers', title: '定时执行重复任务', text: '先在普通对话中验证做法，再配置定时任务或来信规则，随时在任务列表核对执行历史。', link: '/docs/employee/03-automation/' },
+  { film: filmBySlug('city-lighting'), icon: 'grid', title: '从照明面板查找异常', text: '在照明看板上找出未亮路灯集中的路段，再对比两晚记录，整理早班巡查建议。', link: '/docs/employee/06-panels/' },
 ];
 ---
 <SiteLayout title="认识蜂巢 · 蜂巢" description="了解蜂巢的员工数字分身、持久工作空间、业务权限和常见使用场景。">
@@ -36,11 +37,16 @@ const scenarios = [
     </div>
     <div class="scenario-list">
       {scenarios.map((scenario, idx) => (
-        <a href={url(scenario.link)} data-reveal data-spotlight style={`--reveal-delay: ${idx * 70}ms`}>
+        <article data-reveal data-spotlight style={`--reveal-delay: ${idx * 70}ms`}>
           <span class="scenario-icon"><Icon name={scenario.icon} size={22} /></span>
-          <div><h3>{scenario.title}</h3><p>{scenario.text}</p></div>
-          <Icon name="chevron" size={18} />
-        </a>
+          <div>
+            <h3>{scenario.title}</h3><p>{scenario.text}</p>
+            <div class="scenario-actions">
+              <a href={filmPage(scenario.film)} aria-label={'观看《'+scenario.film.title+'》'}><Icon name="demo" size={17}/>看演示 · {timestamp(scenario.film.seconds)}</a>
+              <a href={url(scenario.link)} aria-label={scenario.title+'操作指南'}>操作指南<Icon name="chevron" size={15}/></a>
+            </div>
+          </div>
+        </article>
       ))}
     </div>
   </section>

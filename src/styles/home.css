@@ -306,3 +306,7 @@ html { scroll-behavior: auto; }
   .questions summary { font-size: 1rem; }
   .questions p { font-size: .9rem; }
 }
+.hero-more {display:flex; align-items:center; gap:24px; margin-top:20px}
+.hero-more a {display:inline-flex; align-items:center; gap:4px; color:var(--muted); font-size:.9rem}
+.hero-more a:hover {color:var(--accent)}
+@media(max-width:760px){.hero-more{justify-content:center; margin-top:16px}}

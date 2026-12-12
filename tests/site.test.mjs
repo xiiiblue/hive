@@ -369,7 +369,13 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
   const links = list.filter(tag => tag.name === 'a' && /^\/hive\/videos\/[\w-]+\/$/.test(tag.attrs.href));
   assert.ok(links.length > 0);
   const paths = links.map(tag => tag.attrs.href);
-  assert.deepEqual(home.filter(tag => 'data-watch' in tag.attrs).map(tag => tag.attrs.href), [paths[0], paths[0]]);
+  const picks = home.filter(tag => 'data-watch' in tag.attrs);
+  assert.equal(picks[0].attrs.href, paths[0]);
+  assert.equal(new Set(picks.map(a => a.attrs.href)).size, 5);
+  for (const { attrs } of picks.slice(1)) {
+    assert.ok(paths.includes(attrs.href));
+    assert.equal(attrs['data-source'], base+'films/'+attrs.href.split('/').at(-2)+'.mp4');
+  }
   const modal = home.filter(tag => tag.name === 'dialog' && 'data-player' in tag.attrs);
   assert.equal(modal.length, 1);
   const originals = (await readdir(path.join(root, 'public/films'))).filter(name => name.endsWith('.mp4')).sort();
@@ -378,7 +384,10 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
     const slug = href.split('/').at(-2);
     const page = tags(htmlPages.get(routeFile(href + 'index.html')));
     const related = page.filter(tag => tag.name === 'a' && paths.includes(tag.attrs.href));
-    assert.deepEqual(related.map(tag => tag.attrs.href), paths.filter(item => item !== href));
+    assert.equal(related.length, 3);
+    assert.equal(new Set(related.map(tag => tag.attrs.href)).size, 3);
+    assert.ok(related.every(tag => tag.attrs.href !== href));
+    assert.ok(page.some(tag => tag.name === 'a' && tag.attrs.class === 'guide' && tag.attrs.href.startsWith(base+'docs/')));
     const source = base + 'films/' + slug + '.mp4';
     if (index === 0) assert.equal(modal[0].attrs['data-file'], source);
     assert.equal(page.find(tag => 'data-player' in tag.attrs).attrs['data-file'], source);

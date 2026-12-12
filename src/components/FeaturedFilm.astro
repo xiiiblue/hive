@@ -1,62 +1,114 @@
 ---
 import Icon from './Icon.astro';
-import FilmCover from './FilmCover.astro';
 import FilmPlayer from './FilmPlayer.astro';
-import { filmPage, films } from '../lib/videos';
+import { filmPage, filmFile, filmBySlug, films, timestamp } from '../lib/videos';
 import { url } from '../lib/content';
-const film = films[0];
+import lighting from '../assets/scenes/city-lighting.webp';
+import water from '../assets/scenes/wecom-water.webp';
+import skills from '../assets/scenes/team-skills.webp';
+import costs from '../assets/scenes/usage-budget.webp';
+
+const picks = [
+  { slug: 'city-lighting', label: '城市照明', still: lighting, title: '60盏路灯没亮，', question: '先查哪一段？',
+    copy: '从全市亮灯率查到滨江路，对比两晚的记录，找出需要优先巡查的灯杆。' },
+  { slug: 'wecom-water', label: '城管值班', still: water, title: '一夜雨后，', question: '哪些积水点待核实？',
+    copy: '跟着值班员查台账，按街道找出未办结的积水点，再看哪一处上报最早。片中单聊为示意。' },
+  { slug: 'team-skills', label: '团队协作', still: skills, title: '老同事的审查方法，', question: '新人也能用吗？',
+    copy: '把核预算、对日期、查附件的步骤做成团队技能。审核通过后，同事可以安装试用。' },
+  { slug: 'usage-budget', label: '企业管理', still: costs, title: '调用AI最多的部门，', question: '费用也最高吗？',
+    copy: '用一组模拟数据比较三个部门的用量和费用，查看预算提醒，了解硬限制的作用。' },
+].map(p => ({...p, film: filmBySlug(p.slug)}));
 ---
-<section class="container premiere" aria-labelledby="film-title">
-  <div class="premiere-copy">
-    <a class="eyebrow" href={url('/videos/')}>视频合集<Icon name="chevron" size={15} /></a>
-    <h2 id="film-title">{film.title}</h2>
-    <p>{film.description}</p>
-    <div class="button-row">
-      <a class="film-action" href={filmPage(film)}>分章节观看<Icon name="arrow" size={17} /></a>
-      <a class="film-action" href="#examples" data-demo>图文场景演示<Icon name="arrow" size={17} /></a>
+<section class="container premiere" id="films" aria-labelledby="film-title">
+  <div class="shelf">
+    <h2 id="film-title">精选演示</h2>
+    <a href={url('/videos/')}>全部{films.length}支视频<Icon size={18} /></a>
+  </div>
+  <div class="stage">
+    <div class="selectors" aria-label="选择演示场景" role="group">
+      {picks.map(({label,film},i)=>
+        <a href={filmPage(film)} data-pick aria-controls={'story-'+film.slug} aria-current={i===0?'true':undefined}>{label}</a>
+      )}
+    </div>
+    <div aria-live="polite">
+      {picks.map(({title,question,still,copy,film}, i)=>(
+        <article hidden={i!==0} id={'story-'+film.slug}>
+          <img src={still.src} width={still.width} height={still.height} alt={film.title+"影片画面"} decoding="async" />
+          <div class="story">
+            <h3>{title}<br/>{question}</h3>
+            <p>{copy}</p>
+            <div class="actions">
+              <a href={filmPage(film)} data-watch data-source={filmFile(film)} data-title={film.title}
+                 aria-label={'播放《'+film.title+'》'} aria-haspopup="dialog">
+                <Icon name="play" size={16}/>播放<span>{timestamp(film.seconds)}</span>
+              </a>
+              <a href={filmPage(film)}>分章节观看<Icon name="chevron" size={16}/></a>
+            </div>
+          </div>
+        </article>
+      ))}
     </div>
   </div>
-  <a class="premiere-cover" href={filmPage(film)} data-watch aria-haspopup="dialog"
-    aria-label={'播放完整演示《' + film.title + '》'}>
-    <FilmCover film={film} lazy />
-  </a>
 </section>
-<FilmPlayer film={film} modal />
-
+<FilmPlayer film={films[0]} modal />
+<script>
+  const picks = document.querySelectorAll<HTMLAnchorElement>('[data-pick]');
+  for (const pick of picks) {
+    pick.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      for (const item of picks) {
+        const panel = document.getElementById(item.getAttribute('aria-controls')!)!;
+        panel.hidden = item !== pick;
+        if (item === pick) item.setAttribute('aria-current', 'true');
+        else item.removeAttribute('aria-current');
+      }
+    });
+  }
+</script>
 <style>
-  .premiere {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-    align-items: center;
-    gap: clamp(28px, 4vw, 64px);
-    padding: clamp(24px, 3vw, 48px);
-    margin-bottom: clamp(48px, 5vw, 80px);
-    background: radial-gradient(ellipse at 80% 0%, #1e4050, transparent 68%), #0b1924;
-    color: #fff;
-    border-radius: var(--radius-xl);
+  .premiere { margin-bottom: clamp(40px,5vw,72px); }
+  .shelf, .shelf a, .selectors, .actions, .actions a { display:flex; align-items:center; }
+  .shelf { justify-content:space-between; margin-bottom:20px; }
+  .shelf h2 { font-size:clamp(1.5rem,2.2vw,2rem); }
+  .shelf a { font-weight:600; gap:8px; font-size:.95rem; }
+  .shelf a:hover { color:var(--accent); }
+  .stage { --pad: clamp(30px,4vw,62px); position:relative; isolation:isolate; overflow:hidden; background:#081925; color:white; border-radius:var(--radius-xl); }
+  .selectors { position:relative; gap:clamp(18px,2.6vw,38px); z-index:1; margin:0 var(--pad); padding-top:calc(var(--pad)*.52); }
+  .selectors a { color:#bfd0db; font-weight:550; padding:10px 0; border-bottom:3px solid transparent; }
+  .selectors a[aria-current] { color:var(--honey); border-color:var(--honey); }
+  .stage a:hover { color:white; }
+  .stage a:focus-visible { outline-color:var(--honey); }
+  article img { position:absolute; z-index:-1; right:0; top:0; height:100%; width:58%; object-fit:cover; object-position:100% 50%; mask-image:linear-gradient(90deg,transparent 0%,#000 34%); }
+  #story-team-skills img { object-fit:contain; object-position: center; width:48%; height:85%; top:7.5%; right:4%; mask-image:none; }
+  .story { padding:clamp(24px,3vw,42px) var(--pad) var(--pad); }
+  h3 { font-size:clamp(2rem,3.36vw,3.05rem); color:#fff; letter-spacing:-.025em; line-height:1.28; }
+  p { margin:18px 0 28px; width:44%; max-width:25em; color:#cfdee6; line-height:1.8; min-height:3.6em; text-wrap:pretty; }
+  .actions { gap:26px; }
+  .actions a { gap:7px; font-size:.95rem; font-weight:600; min-height:46px; }
+  .actions a:first-child { background:var(--honey); border-radius:10px; padding:0 20px; color:var(--ink); }
+  .actions a:first-child:hover { background:#ffd04a; }
+  .actions :global(svg:first-child) { fill:currentColor; }
+  .actions span { padding-left:10px; margin-left:4px; border-left:1px solid #18191c44; font:600 .86rem/1.2 system-ui; }
+  @media (prefers-reduced-motion:no-preference) { article:not([hidden]) { animation:appear .28s ease-out; } }
+  @keyframes appear { from { opacity:.45; } }
+  @media(max-width:960px) {
+    .story p { width:48%; min-height:5.4em; font-size:.94rem; }
+    article img { width:55%; object-position:60% center; }
   }
-  .premiere-copy { padding-inline-start: 1vw; }
-  .premiere .eyebrow { color: var(--honey); font-size: .9rem; gap: 6px; }
-  .premiere h2 { color: inherit; margin: 16px 0; font-size: clamp(1.9rem, 3vw, 2.75rem); }
-  .premiere p { color: #c6d2d9; font-size: clamp(.93rem, 1.21vw, 1.06rem); line-height: 1.85; text-wrap: pretty; }
-  .premiere .button-row { margin-top: 24px; gap: 6px 24px; }
-  .film-action { display: inline-flex; align-items: center; gap: 6px; font-size: .92rem; font-weight: 590; min-height: 40px; }
-  .film-action:first-child { color: var(--honey); }
-  .premiere a:hover { color: #ffdb78; }
-  .premiere a:focus-visible { outline-color: var(--honey); }
-  .premiere-cover {
-    border-radius: 14px;
-    box-shadow: 0 0 0 1px #ffffff24, 0 14px 32px #040e184d;
-  }
-  @media (max-width: 900px) {
-    .premiere .button-row { gap: 0 16px; margin-top: 12px; }
-    .premiere-copy { padding: 0; }
-    .film-action { font-size: .83rem; gap: 4px; }
-  }
-  @media (max-width: 760px) {
-    .premiere { grid-template-columns: 1fr; gap: 16px; padding: 16px; border-radius: 18px; margin-bottom: 40px; }
-    .premiere-copy { padding: 4px 4px 0; }
-    .premiere h2 { margin: 10px 0; font-size: 1.75rem; }
-    .premiere-cover { border-radius: 10px; }
+  @media(max-width:760px) {
+    .shelf { margin-bottom:14px; }
+    .shelf a { font-size:.87rem; }
+    .stage { --pad:clamp(16px,4.8vw,32px); border-radius:16px; }
+    .selectors { padding-top:9px; justify-content:space-between; gap:0; font-size:clamp(.74rem,3.52vw,1rem); }
+    article { position:relative; overflow:hidden; isolation:isolate; }
+    article img { width:100%; max-width:none; height:min(60vw,380px); object-position:center 47%; right:0; top:0; mask-image:linear-gradient(180deg,transparent,#000 21%,#000 52%,transparent 93%); }
+    #story-team-skills img { width:100%; height:min(42vw,272px); top:4px; right:0; }
+    .story { padding-top:min(43vw,280px); }
+    h3 {font-size:clamp(1.58rem,6vw,2.2rem);}
+    .story p { width:100%; margin:12px 0 19px; font-size:.89rem; min-height:5.4em; }
+    .actions {gap:16px;}
+    .actions a {font-size:.86rem;}
+    .actions a:first-child {padding:0 12px;}
   }
 </style>

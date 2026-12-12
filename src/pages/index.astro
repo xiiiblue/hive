@@ -50,16 +50,21 @@ const questions = [
     <div class="hero-copy">
       <p class="hero-tag"><Icon name="boxes" size={18} />蜂巢 · 企业内网智能体平台</p>
       <h1 id="home-title">让每位员工<br />拥有专属<span>AI分身</span></h1>
-      <p class="hero-lead">让AI帮你整理资料、生成报告、处理业务。<br />文件和常用做法留在个人工作空间，下次接着用。</p>
+      <p class="hero-lead">让AI帮你查资料、核对工单、生成周报。<br />文件和常用做法留在工作空间，下次接着用。</p>
       <div class="button-row">
         <a class="button primary" href={url('/docs/product/get-started/')}>快速开始<Icon size={19} /></a>
-        <a class="button" href={filmPage(films[0])} data-watch aria-haspopup="dialog"><Icon name="demo" size={20} />观看演示 · {timestamp(films[0].seconds)}</a>
+        <a class="button" href={filmPage(films[0])} data-watch aria-haspopup="dialog"><Icon name="demo" size={20} />认识蜂巢 · {timestamp(films[0].seconds)}</a>
+      </div>
+      <div class="hero-more">
+        <a href="#films">按场景看视频<Icon name="chevron" size={15}/></a>
+        <a href="#examples" data-demo>图文场景演示<Icon name="chevron" size={15}/></a>
       </div>
     </div>
     <img class="hero-visual" src={hero.src} width={hero.width} height={hero.height} fetchpriority="high"
       alt="蜂巢小助手在笔记本电脑上工作，身边连接着文件夹、代码和报表" />
   </section>
 
+  <FeaturedFilm />
   <nav class="container guides" aria-label="按角色开始">
     {guides.map(([image, title, detail, href]) => (
       <a href={url(href)}>
@@ -70,7 +75,6 @@ const questions = [
     ))}
   </nav>
 
-  <FeaturedFilm />
   <WorkScenes />
 
   <section class="container section" id="workspace-continuity" aria-labelledby="continuity-title">

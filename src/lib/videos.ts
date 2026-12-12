@@ -38,3 +38,30 @@ export const filmPage = (film: Film) => url("/videos/" + film.slug + "/");
 export const filmFile = (film: Film) => url("/films/" + film.slug + ".mp4");
 export const timestamp = (seconds: number) =>
   Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+
+export function filmBySlug(slug: string) {
+  const film = films.find(item => item.slug === slug);
+  if (!film) throw new Error('未登记的演示影片 ' + slug);
+  return film;
+}
+
+// 推荐顺序按任务衔接，使用稳定地址，不依赖片单排序。
+const paths: Record<string, [string, string, string[]]> = {
+  'meet-hive': ['product/get-started', '快速开始', ['work-orders','city-lighting','usage-budget']],
+  'city-lighting': ['employee/06-panels', '使用业务面板', ['energy-board','memory','systems']],
+  'work-orders': ['employee/02-conversations', '上传文件与核对回答', ['schedules','mobile','memory']],
+  'energy-board': ['employee/02-conversations', '用对话处理表格和生成文件', ['city-lighting','work-orders','systems']],
+  'wecom-water': ['employee/05-systems-and-channels', '绑定个人机器人', ['knowledge','mobile','systems']],
+  knowledge: ['employee/05-systems-and-channels', '查阅企业知识库', ['wecom-water','team-skills','memory']],
+  memory: ['employee/09-settings-and-memory', '调整个人记忆', ['team-skills','work-orders','city-lighting']],
+  'team-skills': ['employee/04-skills', '创建与分享技能', ['knowledge','memory','schedules']],
+  systems: ['employee/05-systems-and-channels', '使用业务系统和工具', ['city-lighting','data-boundaries','usage-budget']],
+  schedules: ['employee/03-automation', '设置自动化任务', ['work-orders','team-skills','wecom-water']],
+  mobile: ['employee/01-start', '登录员工工作台', ['wecom-water','work-orders','memory']],
+  'usage-budget': ['admin/06-models-and-costs', '查看用量与设置预算', ['data-boundaries','systems','team-skills']],
+  'data-boundaries': ['admin/04-systems-and-resources', '管理业务系统与共享资源', ['usage-budget','systems','knowledge']],
+};
+export function viewingPath(film: Film) {
+  const [path, label, next] = paths[film.slug];
+  return { guide: url('/docs/' + path + '/'), label, next: next.map(filmBySlug) };
+}

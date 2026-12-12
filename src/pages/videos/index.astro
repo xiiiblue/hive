@@ -1,11 +1,12 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import { films } from '../../lib/videos';
 import FilmList from '../../components/FilmList.astro';
 ---
 <SiteLayout title="视频合集 · HiveOS蜂巢" description="从日常工作出发，跟着场景演示学习使用蜂巢。每条视频都可以分章节观看。">
   <div class="container section">
     <h1>视频合集</h1>
-    <p>第一次使用蜂巢？先看一分钟介绍，或按主题选择演示。每支影片都可以按章节观看。</p>
+    <p>{films.length}支演示，{films.reduce((n, f) => n + f.chapters.length, 0)}个章节。从一分钟介绍开始，或直接查找你关心的工作场景。</p>
     <FilmList />
   </div>
 </SiteLayout>
