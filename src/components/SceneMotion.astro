@@ -31,6 +31,12 @@ const name = scene === 'bee' ? '小助手动画' : '城市灯光动画';
   ) : (
     <svg viewBox="0 0 1056 816" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
+        {['#c2efff','#ff6535'].map((color,i) =>
+          <radialGradient id={i ? 'tail-glow' : 'head-glow'}>
+            <stop stop-color={color} stop-opacity=".74"/>
+            <stop offset=".4" stop-color={color} stop-opacity=".25"/>
+            <stop offset="1" stop-color={color} stop-opacity="0"/>
+          </radialGradient>)}
         <radialGradient id="lamp-glow">
           <stop stop-color="white"/><stop offset=".24" stop-color="#ffe391" stop-opacity=".8"/>
           <stop offset="1" stop-color="#ffaf47" stop-opacity="0"/>
@@ -38,12 +44,29 @@ const name = scene === 'bee' ? '小助手动画' : '城市灯光动画';
       </defs>
       {[[457,549,14],[488,536,19],[527,519,25],[581,501,35],[657,468,49],[732,437,65],[875,377,94]].map(([cx,cy,r],i) =>
         <circle class="lamp" cx={cx} cy={cy} r={r} fill="url(#lamp-glow)" style={`--delay:${i*.25}s`}/>)}
-      {[[-542,0],[-206,-2.3],[212,-1.2],[541,-3.4]].map(([dx,delay]) =>
-        <g transform="translate(416 570)">
-          <g class:list={['car',{away:dx>0}]} style={`--x:${dx}px;--delay:${delay}s`} fill={dx>0?'#ff8d5b':'#dcf8ff'}>
-            {[-26,26].map(x=><g><ellipse cx={x} rx="32" ry="19" opacity=".22"/><rect x={x-12} y="-4" width="24" height="8" rx="4"/></g>)}
-          </g>
-        </g>)}
+      <!-- 原封面含静止车灯。沿护栏内侧铺设路面，所有车道共用消失点(416,570)。 -->
+      <path fill="#091725" d="M416 570 L1056 781 V816 H0 V707 Z"/>
+      <path d="M0 707 L416 570 L1056 781" fill="none" stroke="#28515b" stroke-width="3"/>
+      <g transform="translate(416 570)">
+        {[-1,1].map(side =>
+          <g transform={`scale(${side} 1)`} fill="#839baa">
+            {[12,18,27,41,62,94,142,215].map(y =>
+              <path transform={`translate(${y*1.32} ${y}) scale(${y/100})`} d="M-1 0 H1 L27 19 H24 Z"/>)}
+          </g>)}
+        {[
+          {x:-555, seconds:8.4, gaps:[.02,.19,.43,.61,.84]},
+          {x:-186, seconds:7.2, gaps:[.08,.27,.51,.76,.94]},
+          {x:186, seconds:7.5, gaps:[.03,.24,.39,.66,.85]},
+          {x:555, seconds:8.1, gaps:[.11,.29,.5,.73,.95]},
+        ].map(({x,seconds,gaps}) => gaps.map(phase =>
+          <g class:list={['car',{away:x>0}]} style={`--x:${x}px;--time:${seconds}s;--delay:${-phase*seconds}s`}>
+            {[-29,29].map(cx=>
+              <g transform={`translate(${cx} 0)`}>
+                <ellipse rx="52" ry="38" fill={x>0 ? 'url(#tail-glow)' : 'url(#head-glow)'}/>
+                <rect x="-11" y="-4" width="22" height="8" rx="4"/>
+              </g>)}
+          </g>))}
+      </g>
     </svg>
   )}
   <button hidden type="button" data-name={name} aria-label={'暂停'+name}>
@@ -70,6 +93,7 @@ const name = scene === 'bee' ? '小助手动画' : '城市灯光动画';
   button {position:absolute; right:10px; bottom:12px; width:36px; height:36px; display:grid; place-items:center;
     border:1px solid #ffffff55; border-radius:50%; background:#0b2031ab; color:white; pointer-events:auto;}
   .road button {top:12%; bottom:auto; right:5%;}
+  @media (min-width:761px) { .road button {top:calc(clamp(30px,4vw,62px) * .52 + 60px);} }
   .bee button {background:#fffc; color:#815818; border-color:#dcc69c;}
   button:hover {box-shadow:0 0 0 3px #ffc03c66;}
   .paused button :global(svg:first-child), .motion:not(.paused) button :global(svg:last-child) {display:none;}
@@ -78,8 +102,8 @@ const name = scene === 'bee' ? '小助手动画' : '城市灯光动画';
   .signal {stroke:#ffb408; stroke-width:16; stroke-dasharray:1 139;}
   .pulse {animation:pulse 5s ease-in-out var(--delay, .74s) infinite both;}
   .lamp {animation:pulse 4.8s ease-in-out var(--delay) infinite both;}
-  .car {animation:drive 4.6s cubic-bezier(.7,0,.93,.46) var(--delay) infinite; filter:drop-shadow(0 0 7px currentColor); color:#ceefff;}
-  .away {animation-direction:reverse; color:#ff6b39;}
+  .car {animation:drive var(--time) cubic-bezier(.6,.15,.88,.37) var(--delay) infinite; fill:#d6f5ff;}
+  .away {animation-direction:reverse; fill:#ff7848;}
   .motion:not(.visible) > svg *, .paused > svg *, :global(body:has(dialog[open])) .motion > svg * {animation-play-state:paused;}
   @keyframes flow {
     0% {stroke-dashoffset:24; opacity:0;}
@@ -88,9 +112,9 @@ const name = scene === 'bee' ? '小助手动画' : '城市灯光动画';
   }
   @keyframes pulse {0%,42%,100% {opacity:0;} 20% {opacity:.93;} }
   @keyframes drive {
-    from {transform:translate(0,0) scale(.03); opacity:0;}
-    28%,90% {opacity:1;}
-    to {transform:translate(var(--x),262px) scale(1.4); opacity:0;}
+    from {transform:translate(calc(var(--x) * .045),11.79px) scale(.09); opacity:0;}
+    12%,99% {opacity:1;}
+    to {transform:translate(var(--x),262px) scale(1.4); opacity:1;}
   }
   @media (prefers-reduced-motion:reduce) { .motion {display:none;} }
 </style>
