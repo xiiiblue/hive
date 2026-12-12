@@ -404,7 +404,14 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
     assert.equal(new Set(related.map(tag => tag.attrs.href)).size, 3);
     assert.ok(related.every(tag => tag.attrs.href !== href));
     const guide = page.find(tag => tag.name === 'a' && tag.attrs.class === 'guide').attrs.href;
-    if (slug === 'city-as-usual') assert.equal(guide, 'https://www.telchina.com.cn/gywm');
+    if (slug === 'city-as-usual' || slug === 'city-lighting') {
+      assert.ok(related.some(tag => tag.attrs.href === base + 'videos/xihe/'));
+    }
+    if (slug === 'xihe') {
+      assert.ok(home.some(t => t.attrs.href === href));
+      assert.ok(related.some(t => t.attrs.href === base + 'videos/city-as-usual/'));
+    }
+    if (slug === 'city-as-usual' || slug === 'xihe') assert.equal(guide, 'https://www.telchina.com.cn/gywm');
     else assert.ok(guide.startsWith(base+'docs/'));
     const source = base + 'films/' + slug + '.mp4';
     if (index === 0) assert.equal(modal[0].attrs['data-file'], source);

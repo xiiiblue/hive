@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { url } from '../lib/content';
-import { companyFilm as film, companySite, filmFile, filmPage, timestamp } from '../lib/videos';
+import { companyFilm as film, xiheFilm, companySite, filmFile, filmPage, timestamp } from '../lib/videos';
 import still from '../assets/scenes/city-as-usual.webp';
 import logo from '../assets/scenes/telchina.webp';
 ---
@@ -23,6 +23,11 @@ import logo from '../assets/scenes/telchina.webp';
       </a>
       <a class="about" href={companySite} target="_blank" rel="noopener noreferrer">了解泰华智慧<Icon name="external" size={17}/></a>
     </div>
+    <a class="xihe" href={filmPage(xiheFilm)}>
+      <img src={xiheFilm.poster.src} alt="雨夜街道上的路灯与车流" loading="lazy" width="96" height="54" />
+      <span>{xiheFilm.topic}<strong>《{xiheFilm.title}》 · {timestamp(xiheFilm.seconds)}</strong></span>
+      <Icon name="arrow" size={18}/>
+    </a>
   </div>
 </section>
 
@@ -109,6 +114,10 @@ import logo from '../assets/scenes/telchina.webp';
   .watch :global(svg) { fill:currentColor; margin-right:3px; }
   .watch span { padding-left:12px; border-left:1px solid #49320b52; font-size:.91rem; font-variant-numeric:tabular-nums; line-height:1.15; }
   .watch:hover { background:#ffe7be; }
+  .xihe { margin-top:24px; gap:15px; color:#d5e1ec; font-size:.92rem; }
+  .xihe img { border-radius:6px; width:clamp(72px,22vw,96px); height:auto; }
+  .xihe strong { display:block; color:#ffda9c; font-size:1rem; margin-left:-.45em; }
+  .xihe:hover strong { text-decoration:underline; }
   .about { font-size:.97rem; font-weight:540; }
   .about:hover { color:#ffda9c; }
   a:focus-visible,button:focus-visible { outline-color:#ffda9c; }

@@ -2,12 +2,12 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { companyFilm, films } from '../../lib/videos';
 import FilmList from '../../components/FilmList.astro';
-const demos = films.filter(film => film !== companyFilm);
+const demos = films.filter(film => film.category !== companyFilm.category);
 ---
-<SiteLayout title="视频合集 · HiveOS蜂巢" description="从日常工作出发，跟着场景演示学习使用蜂巢，或观看泰华智慧企业形象片《城市如常》。">
+<SiteLayout title="视频合集 · HiveOS蜂巢" description="从日常工作出发，跟着场景演示学习使用蜂巢，了解泰华智慧与羲和照明智能体。">
   <div class="container section">
     <h1>视频合集</h1>
-    <p>{demos.length}支演示，{demos.reduce((n, f) => n + f.chapters.length, 0)}个章节。还可以观看泰华智慧企业形象片《{companyFilm.title}》。</p>
+    <p>{demos.length}支蜂巢演示，{demos.reduce((n, f) => n + f.chapters.length, 0)}个章节。另有泰华智慧企业形象片《城市如常》和羲和照明智能体专题片《灯火之下》。</p>
     <FilmList />
   </div>
 </SiteLayout>

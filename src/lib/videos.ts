@@ -46,13 +46,14 @@ export function filmBySlug(slug: string) {
 }
 
 export const companyFilm = filmBySlug('city-as-usual');
+export const xiheFilm = filmBySlug('xihe');
 export const companySite = 'https://www.telchina.com.cn/gywm';
 export const cityStories = ['city-lighting', 'wecom-water'].map(filmBySlug);
 
 // 推荐顺序按任务衔接，使用稳定地址，不依赖片单排序。
 const paths: Record<string, [string, string, string[]]> = {
   'meet-hive': ['product/get-started', '快速开始', ['work-orders','city-lighting','usage-budget']],
-  'city-lighting': ['employee/06-panels', '使用业务面板', ['energy-board','memory','systems']],
+  'city-lighting': ['employee/06-panels', '使用业务面板', ['xihe','energy-board','systems']],
   'work-orders': ['employee/02-conversations', '上传文件与核对回答', ['schedules','mobile','memory']],
   'energy-board': ['employee/02-conversations', '用对话处理表格和生成文件', ['city-lighting','work-orders','systems']],
   'wecom-water': ['employee/05-systems-and-channels', '绑定个人机器人', ['knowledge','mobile','systems']],
@@ -67,7 +68,10 @@ const paths: Record<string, [string, string, string[]]> = {
 };
 export function viewingPath(film: Film) {
   if (film.slug === companyFilm.slug) {
-    return { guide: companySite, label: '了解泰华智慧', next: [films[0], ...cityStories] };
+    return { guide: companySite, label: '了解泰华智慧', next: [xiheFilm, ...cityStories] };
+  }
+  if (film.slug === xiheFilm.slug) {
+    return { guide: companySite, label: '了解泰华智慧', next: [companyFilm, filmBySlug('city-lighting'), filmBySlug('energy-board')] };
   }
   const [path, label, next] = paths[film.slug];
   return { guide: url('/docs/' + path + '/'), label, next: next.map(filmBySlug) };

@@ -91,12 +91,14 @@ export async function checkVideo(page, go) {
       await input.fill('积水 上报');
       assert.equal(await page.locator('[data-terms]:visible').count(), 1);
       await input.fill('泰华 羲和');
-      assert.equal(await page.locator('[data-terms]:visible').count(), 1);
-      assert.equal(await page.locator('[data-terms]:visible').getAttribute('href'), '/hive/videos/city-as-usual/');
+      assert.deepEqual(await page.locator('[data-terms]:visible').evaluateAll(cards => cards.map(a => a.getAttribute('href'))),
+        ['/hive/videos/city-as-usual/', '/hive/videos/xihe/']);
+      await input.fill('羲和 单灯离线');
+      assert.equal(await page.locator('[data-terms]:visible').getAttribute('href'), '/hive/videos/xihe/');
       await input.fill('xyznotfound');
       assert.equal(await page.locator('[data-terms]:visible').count(), 0);
       await input.clear();
-      assert.equal(await page.locator('[data-terms]:visible').count(), 14);
+      assert.equal(await page.locator('[data-terms]:visible').count(), 15);
       await page.locator('.film-list a').first().click();
       await page.locator('[data-start]').first().waitFor();
       assert.equal(requests.length, 0, '合集和播放页在播放前不下载影片');

@@ -21,7 +21,7 @@ const groups = categories.map((label,i)=>({
     <div class="grid">
     {items.map(film=>(
       <a href={filmPage(film)} data-terms={[film.category,film.topic,film.title,film.description,...film.chapters.map(c=>c.title+' '+c.summary)].join(' ')}>
-        <FilmCover film={film} lazy={film === companyFilm} />
+        <FilmCover film={film} lazy={label === companyFilm.category} />
         <div class="info">
           <span class="eyebrow">{film.topic}</span>
           <h3>{film.title}</h3>
@@ -91,7 +91,8 @@ const groups = categories.map((label,i)=>({
  .intro p{font-size:1.05rem;max-width:26em}
  .inline-link{margin-top:20px}
  .grid:has(>a:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
- .company{margin-top:clamp(36px,5vw,64px);background:linear-gradient(115deg,#0e253b,#071421 65%);color:#fff}
+ .company{padding:clamp(20px,3vw,36px);border-radius:20px;margin-top:clamp(36px,5vw,64px);background:linear-gradient(115deg,#0e253b,#071421 65%);color:#fff}
+ .company h2{margin:0 0 22px;font-size:1.14rem}
  .company h2,.company .info .eyebrow,.company .inline-link,.company .grid a:hover h3{color:#ffda96}
  .company .info .eyebrow{font-size:.9rem;letter-spacing:.06em}
  .company h3{color:#fffcf6;letter-spacing:.08em;font-family:"Songti SC","STSong",serif}
