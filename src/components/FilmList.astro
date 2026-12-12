@@ -1,0 +1,46 @@
+---
+import FilmCover from './FilmCover.astro';
+import Icon from './Icon.astro';
+import { filmPage, films, type Film } from '../lib/videos';
+
+interface Props { current?: Film }
+const { current } = Astro.props;
+const items = films.filter(film => film.slug !== current?.slug);
+---
+{items.length > 0 && (
+  <div class="film-list">
+    {current && <h2>更多视频</h2>}
+    {items.map((film, i) => (
+      <a href={filmPage(film)}>
+        <FilmCover film={film} lazy={i > 0 || !!current} />
+        <div>
+          <span class="eyebrow">{film.topic}</span>
+          <h2>{film.title}</h2>
+          <p>{film.description}</p>
+          <span class="inline-link">观看视频<Icon size={17} /></span>
+        </div>
+      </a>
+    ))}
+  </div>
+)}
+
+<style>
+  .film-list > h2 { margin-top: 64px; }
+  .film-list a {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+    border-radius: 18px;
+  }
+  .film-list > * + a { margin-top: 40px; }
+  .film-list a h2 { margin: 12px 0; font-size: clamp(1.6rem, 2.45vw, 2.25rem); }
+  .film-list p { color: var(--muted); max-width: 30em; text-wrap: pretty; }
+  .inline-link { margin-top: 20px; }
+  .film-list a:hover .inline-link { color: var(--accent); }
+  @media (max-width: 760px) {
+    .film-list a { grid-template-columns: 1fr; gap: 16px; border-radius: 12px; }
+    .film-list a h2 { margin: 8px 0; }
+    .inline-link { margin-top: 12px; }
+  }
+</style>

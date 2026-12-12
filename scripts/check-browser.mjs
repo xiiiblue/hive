@@ -1,6 +1,7 @@
 // 静态网站浏览器验证。运行方法见docs/内容维护.md。
+import { checkVideo } from './check-video.mjs';
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -15,6 +16,9 @@ const output = resolve('.verification');
 const errors = [];
 const requests = [];
 const checks = [];
+const filmPages = (await readdir('dist/videos', { withFileTypes: true }))
+  .filter(entry => entry.isDirectory())
+  .map(entry => ['/videos/' + entry.name + '/', 'film-' + entry.name]);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true, executablePath: chromePath });
 const context = await browser.newContext({
@@ -94,7 +98,7 @@ try {
   for (const [path, name] of [
     ['/', 'home'], ['/product/', 'product'], ['/architecture/', 'architecture'],
     ['/handbooks/', 'handbooks'], ['/developers/', 'developers'], ['/docs/', 'docs'],
-    ['/downloads/', 'downloads'], ['/library/', 'library'],
+    ['/downloads/', 'downloads'], ['/library/', 'library'], ['/videos/', 'videos'], ...filmPages,
     ['/docs/employee/02-conversations/', 'employee'], ['/docs/admin/overview/', 'admin'],
     ['/docs/developers/open-api/', 'api'], ['/capabilities/', 'capabilities'],
   ]) {
@@ -192,7 +196,7 @@ try {
   for (const [path, name] of [
     ['/', 'home'], ['/architecture/', 'architecture'], ['/handbooks/', 'handbooks'],
     ['/docs/', 'docs'], ['/product/', 'product'], ['/developers/', 'developers'],
-    ['/downloads/', 'downloads'], ['/library/', 'library'],
+    ['/downloads/', 'downloads'], ['/library/', 'library'], ['/videos/', 'videos'], ...filmPages,
     ['/docs/employee/02-conversations/', 'employee'], ['/docs/developers/identity/', 'identity'],
     ['/capabilities/', 'capabilities'],
   ]) {
@@ -381,6 +385,9 @@ try {
     await page.waitForURL('**/hive/docs/employee/overview/');
   }
   checks.push('手机与电脑从角色入口打开手册、切换文档主题、检索超过20篇、多关键词和手册章节');
+
+  await checkVideo(page, go);
+  checks.push('桌面和手机视频按需加载、进度跳转、关闭续播、章节选择和返回合集');
 
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, []);

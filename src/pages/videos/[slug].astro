@@ -1,0 +1,35 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import FilmList from '../../components/FilmList.astro';
+import FilmPlayer from '../../components/FilmPlayer.astro';
+import Icon from '../../components/Icon.astro';
+import { films, type Film } from '../../lib/videos';
+import { url } from '../../lib/content';
+
+export function getStaticPaths() {
+  return films.map(film => ({ params: { slug: film.slug }, props: { film } }));
+}
+interface Props { film: Film }
+const { film } = Astro.props;
+---
+<SiteLayout title={film.title + ' · HiveOS蜂巢'} description={film.description} cover={film.poster.src}>
+  <article class="container section">
+    <div class="film-meta">
+      <a href={url('/videos/')}>视频合集</a>
+      <Icon name="chevron" size={16} />
+      <span>{film.topic}</span>
+    </div>
+    <h1>{film.title}</h1>
+    <p>{film.description}</p>
+    <FilmPlayer film={film} />
+    <FilmList current={film} />
+  </article>
+</SiteLayout>
+<style>
+  article { padding-top: clamp(28px, 4vw, 60px); }
+  .film-meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .9rem; }
+  .film-meta a { color: var(--accent); font-weight: 590; }
+  .film-meta a:hover { text-decoration: underline; }
+  h1 { margin: 16px 0 12px; font-size: clamp(2rem, 3.5vw, 3.1rem); }
+  article > p { color: var(--muted); margin-bottom: clamp(24px, 3vw, 40px); text-wrap: pretty; }
+</style>

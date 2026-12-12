@@ -1,0 +1,168 @@
+---
+import Icon from './Icon.astro';
+import FilmCover from './FilmCover.astro';
+import { filmFile, filmPage, timestamp, type Film } from '../lib/videos';
+
+interface Props { film: Film; modal?: boolean }
+const { film, modal = false } = Astro.props;
+const Player = modal ? 'dialog' : 'div';
+const src = filmFile(film);
+---
+<Player class:list={['film-player', { 'film-dialog': modal }]} aria-label={film.title} data-player data-file={src}>
+  {modal && (
+    <div class="film-bar">
+      <strong>{film.title}</strong>
+      <a href={filmPage(film)}>分章节观看<Icon name="external" size={16} /></a>
+      <button type="button" data-dismiss aria-label="关闭视频" autofocus><Icon name="close" size={22} /></button>
+    </div>
+  )}
+  <div class="film-stage">
+    {!modal && (
+      <a href={src} data-watch aria-label={'播放《' + film.title + '》'}>
+        <FilmCover film={film} />
+      </a>
+    )}
+    <video hidden controls playsinline preload="none" aria-label={film.title}></video>
+    <p role="status" hidden data-film-error>播放遇到问题，<a href={src}>直接打开视频文件</a></p>
+  </div>
+  {!modal && (
+    <nav class="chapters" aria-label="视频章节">
+      <h2>本片章节</h2>
+      {film.chapters.map(chapter => (
+        <button type="button" data-start={chapter.start}>
+          <span>{timestamp(chapter.start)}</span>
+          <strong>{chapter.title}</strong>
+          <small>{chapter.summary}</small>
+        </button>
+      ))}
+    </nav>
+  )}
+</Player>
+
+<script>
+  const player = document.querySelector<HTMLElement>('[data-player]')!;
+  const dialog = player instanceof HTMLDialogElement ? player : null;
+  const video = player.querySelector('video')!;
+  const error = player.querySelector<HTMLElement>('[data-film-error]')!;
+  const cover = player.querySelector<HTMLElement>('[data-watch]');
+  const chapters = [...player.querySelectorAll<HTMLButtonElement>('[data-start]')];
+  let position = 0;
+
+  function highlight() {
+    const current = chapters.filter(button => Number(button.dataset.start) <= video.currentTime).at(-1);
+    for (const button of chapters) {
+      if (button === current) button.setAttribute('aria-current', 'time');
+      else button.removeAttribute('aria-current');
+    }
+  }
+
+  function watch(start: number) {
+    if (dialog && !dialog.open) dialog.showModal();
+    if (cover) cover.hidden = true;
+    video.hidden = false;
+    error.hidden = true;
+    position = start;
+    if (!video.hasAttribute('src') || video.error) video.src = player.dataset.file!;
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) video.currentTime = position;
+    // 在点击事件内请求播放，保留手机浏览器要求的用户手势。
+    void video.play().catch(reason => {
+      if (reason.name !== 'AbortError' && reason.name !== 'NotAllowedError') error.hidden = false;
+    });
+  }
+  video.addEventListener('loadedmetadata', () => {
+    if (position) video.currentTime = position;
+    highlight();
+  });
+  video.addEventListener('timeupdate', highlight);
+  video.addEventListener('error', () => { if (video.hasAttribute('src')) error.hidden = false; });
+  document.querySelectorAll<HTMLAnchorElement>('[data-watch]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      watch(position);
+      if (!dialog) video.focus({ preventScroll: true });
+    });
+  });
+  for (const button of chapters) {
+    button.addEventListener('click', () => {
+      watch(Number(button.dataset.start));
+      video.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
+  }
+  if (dialog) {
+    dialog.querySelector('[data-dismiss]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => {
+      video.pause();
+      if (video.readyState >= HTMLMediaElement.HAVE_METADATA) position = video.ended ? 0 : video.currentTime;
+      video.removeAttribute('src');
+      video.load();
+      video.hidden = true;
+      error.hidden = true;
+    });
+  }
+</script>
+
+<style>
+  .film-player:not(dialog) {
+    display: grid;
+    grid-template-columns: minmax(0, 2.15fr) minmax(288px, 1fr);
+    align-items: start;
+    gap: clamp(24px, 3vw, 44px);
+  }
+  .film-stage { min-width: 0; border-radius: var(--radius-lg); color: white; background: #08131f; }
+  .film-stage > a { display: block; border-radius: inherit; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: inherit; background: #000; }
+  [data-film-error] { padding: 12px 16px; text-align: center; }
+  [data-film-error] a { color: var(--honey); text-decoration: underline; }
+  .film-dialog {
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    color: white;
+    background: #0d1d29;
+    width: min(1140px, 94vw, calc((100dvh - 104px) * 16 / 9));
+    max-width: none;
+    max-height: 96dvh;
+    box-shadow: 0 30px 110px #0006;
+  }
+  .film-dialog .film-stage { border-radius: 0; }
+  .film-dialog::backdrop { background: #030910db; backdrop-filter: blur(6px); }
+  .film-bar { display: flex; align-items: center; padding: 8px 10px 8px 22px; gap: 12px; }
+  .film-bar strong { margin-right: auto; font-size: 1.06rem; line-height: 1.35; }
+  .film-bar a { display: inline-flex; gap: 4px; align-items: center; color: #ffd35c; font-size: .88rem; white-space: nowrap; }
+  .film-bar button { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 50%; background: transparent; }
+  .film-bar button:hover { background: #ffffff1c; }
+  .film-bar :focus-visible { outline-color: var(--honey); outline-offset: 0; }
+  .chapters h2 { font-size: 1.15rem; margin-bottom: 12px; }
+  .chapters button {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    text-align: left;
+    align-items: baseline;
+    gap: 4px 12px;
+    background: transparent;
+    padding: 13px 10px;
+    border-radius: 12px;
+    line-height: 1.5;
+  }
+  .chapters button:hover { background: var(--bg-subtle); }
+  .chapters button[aria-current] { background: var(--accent-soft); }
+  .chapters span { color: var(--accent); font-size: .87rem; font-variant-numeric: tabular-nums; }
+  .chapters strong { font-weight: 610; }
+  .chapters small { grid-column: 2; color: var(--muted); font-size: .88rem; }
+  @media (max-width: 960px) {
+    .film-player:not(dialog) { grid-template-columns: 1fr; }
+    .chapters { display: grid; grid-template-columns: 1fr 1fr; }
+    .chapters h2 { grid-column: 1 / -1; }
+  }
+  @media (max-width: 600px) {
+    .film-bar { padding: 4px 6px 4px 14px; gap: 6px; }
+    .film-bar strong { font-size: .94rem; }
+    .film-bar a { font-size: .8rem; }
+    .chapters { grid-template-columns: 1fr; }
+    .chapters button { padding: 12px 8px; }
+    .film-stage, .film-dialog { border-radius: 12px; }
+  }
+</style>

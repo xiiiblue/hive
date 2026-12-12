@@ -2,6 +2,8 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Icon from '../components/Icon.astro';
 import ManualDiagram from '../components/ManualDiagram.astro';
+import FeaturedFilm from '../components/FeaturedFilm.astro';
+import { films, filmPage, timestamp } from '../lib/videos';
 import WorkScenes from '../components/WorkScenes.astro';
 import { url } from '../lib/content';
 import hero from '../assets/illustrations/hero.webp';
@@ -51,7 +53,7 @@ const questions = [
       <p class="hero-lead">让AI帮你整理资料、生成报告、处理业务。<br />文件和常用做法留在个人工作空间，下次接着用。</p>
       <div class="button-row">
         <a class="button primary" href={url('/docs/product/get-started/')}>快速开始<Icon size={19} /></a>
-        <a class="button" href="#examples" data-demo><Icon name="demo" size={20} />场景演示</a>
+        <a class="button" href={filmPage(films[0])} data-watch aria-haspopup="dialog"><Icon name="demo" size={20} />观看演示 · {timestamp(films[0].seconds)}</a>
       </div>
     </div>
     <img class="hero-visual" src={hero.src} width={hero.width} height={hero.height} fetchpriority="high"
@@ -68,6 +70,7 @@ const questions = [
     ))}
   </nav>
 
+  <FeaturedFilm />
   <WorkScenes />
 
   <section class="container section" id="workspace-continuity" aria-labelledby="continuity-title">

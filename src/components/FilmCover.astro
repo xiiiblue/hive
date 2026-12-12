@@ -1,0 +1,61 @@
+---
+import Icon from './Icon.astro';
+import { timestamp, type Film } from '../lib/videos';
+interface Props { film: Film; lazy?: boolean }
+const { film, lazy = false } = Astro.props;
+---
+<span class="film-cover">
+  <img src={film.poster.src} alt={film.title + '视频封面'} width={film.poster.width} height={film.poster.height}
+    loading={lazy ? 'lazy' : 'eager'} decoding="async" />
+  <span class="film-play"><Icon name="play" size={28} /></span>
+  <span class="film-time">{timestamp(film.seconds)}</span>
+</span>
+
+<style>
+  .film-cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    isolation: isolate;
+    background: #0a1823;
+    overflow: hidden;
+    border-radius: inherit;
+    color: #fff;
+  }
+  .film-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .film-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 73%, #071520 92%);
+  }
+  .film-play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: clamp(48px, 5vw, 72px);
+    aspect-ratio: 1;
+    height: fit-content;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--honey);
+    color: #111b22;
+    box-shadow: 0 0 0 7px #fff2, 0 6px 24px #030a1359;
+    transition: transform .2s, background .2s;
+  }
+  .film-play :global(svg) { fill: currentColor; width: 41%; height: auto; margin-left: 5%; }
+  :global(a:hover) .film-play { transform: scale(1.08); background: #ffd04e; }
+  @media (max-width: 480px) {
+    .film-play { left: 7%; width: 42px; box-shadow: 0 0 0 4px #fff2; }
+  }
+  .film-time {
+    position: absolute;
+    z-index: 1;
+    right: 4%;
+    bottom: 5%;
+    font: 550 .86rem/1.25 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .035em;
+  }
+</style>

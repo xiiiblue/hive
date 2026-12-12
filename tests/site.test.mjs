@@ -362,3 +362,47 @@ test('官网介绍插图有明确来源，构建保留原图', async () => {
     assert.ok(asset && original.equals(await readFile(asset)), '插图与来源不符：' + name);
   }
 });
+
+test('视频合集、独立页与首页主推片一致，影片按需加载，封面和原片完整', async () => {
+  const home = tags(htmlPages.get(path.join(dist, 'index.html')));
+  const list = tags(htmlPages.get(path.join(dist, 'videos/index.html')));
+  const links = list.filter(tag => tag.name === 'a' && /^\/hive\/videos\/[\w-]+\/$/.test(tag.attrs.href));
+  assert.ok(links.length > 0);
+  const paths = links.map(tag => tag.attrs.href);
+  assert.deepEqual(home.filter(tag => 'data-watch' in tag.attrs).map(tag => tag.attrs.href), [paths[0], paths[0]]);
+  const modal = home.filter(tag => tag.name === 'dialog' && 'data-player' in tag.attrs);
+  assert.equal(modal.length, 1);
+  const originals = (await readdir(path.join(root, 'public/films'))).filter(name => name.endsWith('.mp4')).sort();
+  assert.deepEqual(originals, paths.map(href => href.split('/').at(-2) + '.mp4').sort());
+  for (const [index, href] of paths.entries()) {
+    const slug = href.split('/').at(-2);
+    const page = tags(htmlPages.get(routeFile(href + 'index.html')));
+    const related = page.filter(tag => tag.name === 'a' && paths.includes(tag.attrs.href));
+    assert.deepEqual(related.map(tag => tag.attrs.href), paths.filter(item => item !== href));
+    const source = base + 'films/' + slug + '.mp4';
+    if (index === 0) assert.equal(modal[0].attrs['data-file'], source);
+    assert.equal(page.find(tag => 'data-player' in tag.attrs).attrs['data-file'], source);
+    const original = await readFile(path.join(root, 'public/films', slug + '.mp4'));
+    assert.ok(original.equals(await readFile(routeFile(source))), slug + '原片未完整复制');
+    assert.equal(original.toString('ascii', 4, 8), 'ftyp');
+    assert.ok(original.indexOf('moov') > 0 && original.indexOf('moov') < original.indexOf('mdat'), 'MP4索引应位于视频内容前');
+    const poster = new URL(page.find(tag => tag.attrs.property === 'og:image').attrs.content);
+    assert.equal(poster.origin, origin);
+    assert.ok(page.some(tag => tag.name === 'img' && tag.attrs.src === poster.pathname));
+    const cover = await readFile(routeFile(poster.pathname));
+    assert.ok(cover.length < 100_000, '视频封面需小于100KB');
+    assert.ok(cover.equals(await readFile(path.join(root, 'src/assets/videos', slug + '.webp'))));
+    const starts = page.filter(tag => 'data-start' in tag.attrs).map(tag => Number(tag.attrs['data-start']));
+    assert.equal(starts[0], 0);
+    assert.ok(starts.every((start, i) => !i || start > starts[i - 1]));
+    for (const elements of [home, page]) {
+      const videos = elements.filter(tag => tag.name === 'video');
+      assert.equal(videos.length, 1);
+      const attrs = videos[0].attrs;
+      assert.ok('controls' in attrs && 'playsinline' in attrs);
+      assert.equal(attrs.preload, 'none');
+      assert.ok(!('src' in attrs || 'autoplay' in attrs));
+      assert.ok(!elements.some(tag => tag.name === 'source' || (tag.name === 'link' && tag.attrs.as === 'video')));
+    }
+  }
+});

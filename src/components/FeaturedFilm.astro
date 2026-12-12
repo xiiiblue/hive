@@ -1,0 +1,62 @@
+---
+import Icon from './Icon.astro';
+import FilmCover from './FilmCover.astro';
+import FilmPlayer from './FilmPlayer.astro';
+import { filmPage, films } from '../lib/videos';
+import { url } from '../lib/content';
+const film = films[0];
+---
+<section class="container premiere" aria-labelledby="film-title">
+  <div class="premiere-copy">
+    <a class="eyebrow" href={url('/videos/')}>视频合集<Icon name="chevron" size={15} /></a>
+    <h2 id="film-title">{film.title}</h2>
+    <p>{film.description}</p>
+    <div class="button-row">
+      <a class="film-action" href={filmPage(film)}>分章节观看<Icon name="arrow" size={17} /></a>
+      <a class="film-action" href="#examples" data-demo>图文场景演示<Icon name="arrow" size={17} /></a>
+    </div>
+  </div>
+  <a class="premiere-cover" href={filmPage(film)} data-watch aria-haspopup="dialog"
+    aria-label={'播放完整演示《' + film.title + '》'}>
+    <FilmCover film={film} lazy />
+  </a>
+</section>
+<FilmPlayer film={film} modal />
+
+<style>
+  .premiere {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    align-items: center;
+    gap: clamp(28px, 4vw, 64px);
+    padding: clamp(24px, 3vw, 48px);
+    margin-bottom: clamp(48px, 5vw, 80px);
+    background: radial-gradient(ellipse at 80% 0%, #1e4050, transparent 68%), #0b1924;
+    color: #fff;
+    border-radius: var(--radius-xl);
+  }
+  .premiere-copy { padding-inline-start: 1vw; }
+  .premiere .eyebrow { color: var(--honey); font-size: .9rem; gap: 6px; }
+  .premiere h2 { color: inherit; margin: 16px 0; font-size: clamp(1.9rem, 3vw, 2.75rem); }
+  .premiere p { color: #c6d2d9; font-size: clamp(.93rem, 1.21vw, 1.06rem); line-height: 1.85; text-wrap: pretty; }
+  .premiere .button-row { margin-top: 24px; gap: 6px 24px; }
+  .film-action { display: inline-flex; align-items: center; gap: 6px; font-size: .92rem; font-weight: 590; min-height: 40px; }
+  .film-action:first-child { color: var(--honey); }
+  .premiere a:hover { color: #ffdb78; }
+  .premiere a:focus-visible { outline-color: var(--honey); }
+  .premiere-cover {
+    border-radius: 14px;
+    box-shadow: 0 0 0 1px #ffffff24, 0 14px 32px #040e184d;
+  }
+  @media (max-width: 900px) {
+    .premiere .button-row { gap: 0 16px; margin-top: 12px; }
+    .premiere-copy { padding: 0; }
+    .film-action { font-size: .83rem; gap: 4px; }
+  }
+  @media (max-width: 760px) {
+    .premiere { grid-template-columns: 1fr; gap: 16px; padding: 16px; border-radius: 18px; margin-bottom: 40px; }
+    .premiere-copy { padding: 4px 4px 0; }
+    .premiere h2 { margin: 10px 0; font-size: 1.75rem; }
+    .premiere-cover { border-radius: 10px; }
+  }
+</style>

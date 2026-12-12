@@ -1,0 +1,14 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import FilmList from '../../components/FilmList.astro';
+---
+<SiteLayout title="视频合集 · HiveOS蜂巢" description="从日常工作出发，跟着场景演示学习使用蜂巢。每条视频都可以分章节观看。">
+  <div class="container section">
+    <h1>视频合集</h1>
+    <FilmList />
+  </div>
+</SiteLayout>
+
+<style>
+  h1 { margin-bottom: clamp(24px, 4vw, 52px); }
+</style>
