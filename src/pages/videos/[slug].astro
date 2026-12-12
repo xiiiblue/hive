@@ -3,7 +3,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import FilmCover from '../../components/FilmCover.astro';
 import FilmPlayer from '../../components/FilmPlayer.astro';
 import Icon from '../../components/Icon.astro';
-import { films, filmPage, viewingPath, type Film } from '../../lib/videos';
+import { companyFilm, films, filmPage, viewingPath, type Film } from '../../lib/videos';
 import { url } from '../../lib/content';
 
 export function getStaticPaths() {
@@ -11,6 +11,7 @@ export function getStaticPaths() {
 }
 interface Props { film: Film }
 const { film } = Astro.props;
+const corporate = film.slug === companyFilm.slug;
 const { guide, label, next } = viewingPath(film);
 ---
 <SiteLayout title={film.title + ' · HiveOS蜂巢'} description={film.description} cover={film.poster.src}>
@@ -23,8 +24,10 @@ const { guide, label, next } = viewingPath(film);
     <h1>{film.title}</h1>
     <p>{film.description}</p>
     <FilmPlayer film={film} />
-    <a class="guide" href={guide}>
-      <Icon name="book" size={20}/><span>操作指南</span><strong>{label}</strong><Icon size={18}/>
+    {corporate && <p class="note">片中归家和清扫落叶的情节为艺术创作，部分场景采用实拍素材与三维动画演绎。</p>}
+    <a class="guide" href={guide} target={corporate ? '_blank' : undefined} rel={corporate ? 'noopener noreferrer' : undefined}>
+      <Icon name={corporate ? 'boxes' : 'book'} size={20}/>
+      <span>{corporate ? '企业官网' : '操作指南'}</span><strong>{label}</strong><Icon name={corporate ? 'external' : 'arrow'} size={18}/>
     </a>
     <section aria-label="相关视频">
       <div class="more"><h2>接着看</h2><a href={url('/videos/')}>全部视频<Icon size={17}/></a></div>
@@ -35,6 +38,7 @@ const { guide, label, next } = viewingPath(film);
   </article>
 </SiteLayout>
 <style>
+  article > .note { margin: 16px 0 0; font-size: .9rem; }
   .guide,.more,.more a{display:flex;gap:10px;align-items:center}
   .guide{margin:28px 0 52px;background:var(--accent-soft);padding:18px 22px;border-radius:14px;color:var(--accent);font-size:.94rem}
   .guide strong{color:var(--ink);margin-right:auto}

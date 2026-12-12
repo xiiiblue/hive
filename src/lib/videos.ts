@@ -41,9 +41,13 @@ export const timestamp = (seconds: number) =>
 
 export function filmBySlug(slug: string) {
   const film = films.find(item => item.slug === slug);
-  if (!film) throw new Error('未登记的演示影片 ' + slug);
+  if (!film) throw new Error('未登记的影片 ' + slug);
   return film;
 }
+
+export const companyFilm = filmBySlug('city-as-usual');
+export const companySite = 'https://www.telchina.com.cn/gywm';
+export const cityStories = ['city-lighting', 'wecom-water'].map(filmBySlug);
 
 // 推荐顺序按任务衔接，使用稳定地址，不依赖片单排序。
 const paths: Record<string, [string, string, string[]]> = {
@@ -62,6 +66,9 @@ const paths: Record<string, [string, string, string[]]> = {
   'data-boundaries': ['admin/04-systems-and-resources', '管理业务系统与共享资源', ['usage-budget','systems','knowledge']],
 };
 export function viewingPath(film: Film) {
+  if (film.slug === companyFilm.slug) {
+    return { guide: companySite, label: '了解泰华智慧', next: [films[0], ...cityStories] };
+  }
   const [path, label, next] = paths[film.slug];
   return { guide: url('/docs/' + path + '/'), label, next: next.map(filmBySlug) };
 }

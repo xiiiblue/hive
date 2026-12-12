@@ -1,7 +1,7 @@
 ---
 import FilmCover from './FilmCover.astro';
 import Icon from './Icon.astro';
-import { categories, filmPage, films } from '../lib/videos';
+import { companyFilm, categories, filmPage, films } from '../lib/videos';
 const groups = categories.map((label,i)=>({
   label, id: 'collection-'+(i+1),
   items: films.filter(f=>f.category===label)
@@ -16,12 +16,12 @@ const groups = categories.map((label,i)=>({
 <div class="match" role="status" hidden></div>
 <div class="film-list">
  {groups.map(({label,id,items})=>(
-   <section id={id} class:list={{intro:items.length===1}}>
+   <section id={id} class:list={{intro:items.length===1, company:label===companyFilm.category}}>
     <h2>{label}</h2>
     <div class="grid">
     {items.map(film=>(
       <a href={filmPage(film)} data-terms={[film.category,film.topic,film.title,film.description,...film.chapters.map(c=>c.title+' '+c.summary)].join(' ')}>
-        <FilmCover film={film} />
+        <FilmCover film={film} lazy={film === companyFilm} />
         <div class="info">
           <span class="eyebrow">{film.topic}</span>
           <h3>{film.title}</h3>
@@ -91,6 +91,13 @@ const groups = categories.map((label,i)=>({
  .intro p{font-size:1.05rem;max-width:26em}
  .inline-link{margin-top:20px}
  .grid:has(>a:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .company{margin-top:clamp(36px,5vw,64px);background:linear-gradient(115deg,#0e253b,#071421 65%);color:#fff}
+ .company h2,.company .info .eyebrow,.company .inline-link,.company .grid a:hover h3{color:#ffda96}
+ .company .info .eyebrow{font-size:.9rem;letter-spacing:.06em}
+ .company h3{color:#fffcf6;letter-spacing:.08em;font-family:"Songti SC","STSong",serif}
+ .company p{color:#d1dfea;text-wrap:balance}
+ .company .inline-link :global(svg){color:inherit}
+ .company a:focus-visible{outline-color:var(--honey)}
  @media(min-width:1050px){.grid:has(>a:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
  @media(max-width:1049px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(max-width:680px){
@@ -98,6 +105,7 @@ const groups = categories.map((label,i)=>({
   .intro a{gap:16px}
   nav{display:grid;grid-template-columns:1fr 1fr;margin:0}
   nav a{text-align:center;padding:8px}
+  nav a:last-child:nth-child(odd){grid-column:1/-1}
   .intro h3{font-size:1.45rem;margin:6px 0}
   .intro p{font-size:.96rem}
   h2{margin:36px 0 16px}

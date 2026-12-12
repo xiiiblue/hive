@@ -18,8 +18,9 @@ try {
     await page.goto(base);
     await page.screenshot({ path: ".verification/grid" + width + ".jpg" });
     const links = page.locator('nav[aria-label="按主题找视频"] a');
-    assert.equal(await links.count(), 4);
-    for (let i = 0; i < 4; i++) {
+    const groups = new Set(films.map(film => film.category));
+    assert.equal(await links.count(), groups.size);
+    for (let i = 0; i < groups.size; i++) {
       await links.nth(i).click();
       await page.waitForURL(base + "#collection-" + (i + 1));
     }
@@ -64,6 +65,13 @@ try {
         null,
         { timeout: 4000 },
       );
+      const endCard = page.locator('[data-stories]:visible');
+      const cityStory = ['city-lighting', 'wecom-water'].includes(f.slug);
+      assert.equal(await endCard.count(), cityStory ? 1 : 0);
+      if (cityStory) {
+        assert.equal(await endCard.locator('a').getAttribute('href'), '/hive/videos/city-as-usual/');
+        assert.ok(!hits.some(url => url.endsWith('city-as-usual.mp4')));
+      }
       console.log(width, f.slug);
     }
     await page.close();

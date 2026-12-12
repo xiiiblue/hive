@@ -371,7 +371,16 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
   const paths = links.map(tag => tag.attrs.href);
   const picks = home.filter(tag => 'data-watch' in tag.attrs);
   assert.equal(picks[0].attrs.href, paths[0]);
-  assert.equal(new Set(picks.map(a => a.attrs.href)).size, 5);
+  assert.equal(new Set(picks.map(a => a.attrs.href)).size, 6);
+  assert.equal(picks.at(-1).attrs.href, base + 'videos/city-as-usual/');
+  assert.ok(home.findIndex(tag => tag.attrs.id === 'telchina') > home.findIndex(tag => tag.attrs.id === 'faq-heading'));
+  const [rain] = home.filter(tag => tag.name === 'video' && 'data-rain' in tag.attrs);
+  assert.equal(rain.attrs['data-rain'], base + 'media/telchina/rain.mp4');
+  assert.equal(rain.attrs.preload, 'none');
+  assert.ok(!('src' in rain.attrs || 'autoplay' in rain.attrs));
+  assert.ok(['loop', 'muted', 'playsinline'].every(key => key in rain.attrs));
+  const loop = await readFile(routeFile(rain.attrs['data-rain']));
+  assert.ok(loop.length < 1_000_000 && loop.indexOf('moov') > 0 && loop.indexOf('moov') < loop.indexOf('mdat'));
   for (const { attrs } of picks.slice(1)) {
     assert.ok(paths.includes(attrs.href));
     assert.equal(attrs['data-source'], base+'films/'+attrs.href.split('/').at(-2)+'.mp4');
@@ -383,11 +392,20 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
   for (const [index, href] of paths.entries()) {
     const slug = href.split('/').at(-2);
     const page = tags(htmlPages.get(routeFile(href + 'index.html')));
-    const related = page.filter(tag => tag.name === 'a' && paths.includes(tag.attrs.href));
+    const recommendation = page.filter(tag => 'data-stories' in tag.attrs);
+    const cityStory = ['city-lighting','wecom-water'].includes(slug);
+    assert.equal(recommendation.length, cityStory ? 1 : 0);
+    if (cityStory) {
+      assert.ok('hidden' in recommendation[0].attrs);
+      assert.ok(page.some(t => t.attrs.href === base + 'videos/city-as-usual/'));
+    }
+    const related = page.filter(tag => tag.name === 'a' && paths.includes(tag.attrs.href) && !('data-source' in tag.attrs));
     assert.equal(related.length, 3);
     assert.equal(new Set(related.map(tag => tag.attrs.href)).size, 3);
     assert.ok(related.every(tag => tag.attrs.href !== href));
-    assert.ok(page.some(tag => tag.name === 'a' && tag.attrs.class === 'guide' && tag.attrs.href.startsWith(base+'docs/')));
+    const guide = page.find(tag => tag.name === 'a' && tag.attrs.class === 'guide').attrs.href;
+    if (slug === 'city-as-usual') assert.equal(guide, 'https://www.telchina.com.cn/gywm');
+    else assert.ok(guide.startsWith(base+'docs/'));
     const source = base + 'films/' + slug + '.mp4';
     if (index === 0) assert.equal(modal[0].attrs['data-file'], source);
     assert.equal(page.find(tag => 'data-player' in tag.attrs).attrs['data-file'], source);
@@ -405,7 +423,7 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
     assert.equal(starts[0], 0);
     assert.ok(starts.every((start, i) => !i || start > starts[i - 1]));
     for (const elements of [home, page]) {
-      const videos = elements.filter(tag => tag.name === 'video');
+      const videos = elements.filter(tag => tag.name === 'video' && tag !== rain);
       assert.equal(videos.length, 1);
       const attrs = videos[0].attrs;
       assert.ok('controls' in attrs && 'playsinline' in attrs);
@@ -419,7 +437,7 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
 test('视频片单按分类连续展示，编号唯一，全部章节均可从页面找到', async () => {
   const catalog = JSON.parse(await readFile(path.join(root, 'src/lib/films.json'), 'utf8'));
   const groups = [...new Set(catalog.map(f => f.category))];
-  assert.deepEqual(groups, ['产品介绍', '业务场景', '核心能力', '企业管理']);
+  assert.deepEqual(groups, ['产品介绍', '业务场景', '核心能力', '企业管理', '关于泰华智慧']);
   assert.deepEqual(groups.flatMap(label => catalog.filter(f => f.category === label)), catalog);
   assert.equal(new Set(catalog.map(f => f.num)).size, catalog.length);
   const list = tags(htmlPages.get(path.join(dist, 'videos/index.html')));

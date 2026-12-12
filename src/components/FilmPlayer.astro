@@ -1,12 +1,13 @@
 ---
 import Icon from './Icon.astro';
 import FilmCover from './FilmCover.astro';
-import { filmFile, filmPage, timestamp, type Film } from '../lib/videos';
+import { cityStories, companyFilm, filmFile, filmPage, timestamp, type Film } from '../lib/videos';
 
 interface Props { film: Film; modal?: boolean }
 const { film, modal = false } = Astro.props;
 const Player = modal ? 'dialog' : 'div';
 const src = filmFile(film);
+const storyFiles = cityStories.map(filmFile);
 ---
 <Player class:list={['film-player', { 'film-dialog': modal }]} aria-label={film.title} data-player data-file={src}>
   {modal && (
@@ -24,6 +25,16 @@ const src = filmFile(film);
     )}
     <video hidden controls playsinline preload="none" aria-label={film.title}></video>
     <p role="status" hidden data-film-error>播放遇到问题，<a href={src}>直接打开视频文件</a></p>
+    {(modal || storyFiles.includes(src)) && (
+      <div class="after-film" data-stories={storyFiles.join(' ')} hidden>
+        <a href={filmPage(companyFilm)} data-watch={modal || undefined}
+           data-source={filmFile(companyFilm)} data-title={companyFilm.title}>
+          <img loading="lazy" src={companyFilm.poster.src} alt="城市如常封面" aria-hidden="true" width="128" height="72" />
+          <span>想了解这些城市业务背后的故事？<strong>观看泰华智慧《{companyFilm.title}》<Icon size={16} /></strong></span>
+          <small>{timestamp(companyFilm.seconds)}</small>
+        </a>
+      </div>
+    )}
   </div>
   {!modal && (
     <nav class="chapters" aria-label="视频章节">
@@ -44,7 +55,8 @@ const src = filmFile(film);
   const dialog = player instanceof HTMLDialogElement ? player : null;
   const video = player.querySelector('video')!;
   const error = player.querySelector<HTMLElement>('[data-film-error]')!;
-  const cover = player.querySelector<HTMLElement>('[data-watch]');
+  const cover = player.querySelector<HTMLElement>('.film-stage > [data-watch]');
+  const after = player.querySelector<HTMLElement>('[data-stories]');
   const chapters = [...player.querySelectorAll<HTMLButtonElement>('[data-start]')];
   let position = 0;
   const introFile = player.dataset.file!;
@@ -63,15 +75,25 @@ const src = filmFile(film);
   function watch(start: number) {
     if (dialog && !dialog.open) dialog.showModal();
     if (cover) cover.hidden = true;
+    if (after) after.hidden = true;
     video.hidden = false;
     error.hidden = true;
     position = start;
-    if (!video.hasAttribute('src') || video.error) video.src = player.dataset.file!;
+    if (video.getAttribute('src') !== player.dataset.file || video.error) video.src = player.dataset.file!;
     if (video.readyState >= HTMLMediaElement.HAVE_METADATA) video.currentTime = position;
     // 在点击事件内请求播放，保留手机浏览器要求的用户手势。
     void video.play().catch(reason => {
       if (reason.name !== 'AbortError' && reason.name !== 'NotAllowedError') error.hidden = false;
     });
+  }
+  if (after) {
+    const stories = after.dataset.stories!.split(' ');
+    video.addEventListener('ended', () => {
+      resume.delete(player.dataset.file!);
+      after.hidden = !stories.includes(player.dataset.file!);
+    });
+    video.addEventListener('play', () => { after.hidden = true; });
+    video.addEventListener('seeking', () => { after.hidden = true; });
   }
   video.addEventListener('loadedmetadata', () => {
     if (position) video.currentTime = position;
@@ -89,12 +111,13 @@ const src = filmFile(film);
         player.dataset.file = file;
         dialog.setAttribute('aria-label', title);
         modalTitle!.textContent = title;
+        video.setAttribute('aria-label', title);
         dialog.querySelector<HTMLAnchorElement>('.film-bar a')!.href = link.href;
         error.querySelector('a')!.href = file;
         position = resume.get(file) ?? 0;
       }
       watch(position);
-      if (!dialog) video.focus({ preventScroll: true });
+      if (!dialog || link.closest('[data-stories]')) video.focus({ preventScroll: true });
     });
   });
   for (const button of chapters) {
@@ -107,6 +130,7 @@ const src = filmFile(film);
     dialog.querySelector('[data-dismiss]')!.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => {
+      if (after) after.hidden = true;
       video.pause();
       if (video.readyState >= HTMLMediaElement.HAVE_METADATA) position = video.ended ? 0 : video.currentTime;
       resume.set(player.dataset.file!, position);
@@ -130,6 +154,21 @@ const src = filmFile(film);
   video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: inherit; background: #000; }
   [data-film-error] { padding: 12px 16px; text-align: center; }
   [data-film-error] a { color: var(--honey); text-decoration: underline; }
+  .after-film a {
+    display:flex; gap:16px; align-items:center; padding:14px 18px;
+    background:#0e2334; border-radius:0 0 14px 14px; color:#d5e3ed;
+    font-size:.92rem; line-height:1.5;
+  }
+  .after-film img { width:22%; max-width:128px; height:auto; border-radius:7px; }
+  .after-film strong { display:flex; gap:6px; align-items:center; margin-top:3px; color:#ffda9c; font-size:1rem; }
+  .after-film small { margin-left:auto; font-size:.9rem; }
+  .after-film a:hover strong { text-decoration:underline; }
+  .after-film a:focus-visible { outline-color:var(--honey); outline-offset:-3px; }
+  @media(max-width:600px) {
+    .after-film a { padding:12px; gap:10px; font-size:.8rem; }
+    .after-film strong { font-size:.88rem; }
+    .after-film small { display:none; }
+  }
   .film-dialog {
     padding: 0;
     border: 0;

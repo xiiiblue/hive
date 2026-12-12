@@ -1,0 +1,143 @@
+---
+import Icon from './Icon.astro';
+import { url } from '../lib/content';
+import { companyFilm as film, companySite, filmFile, filmPage, timestamp } from '../lib/videos';
+import still from '../assets/scenes/city-as-usual.webp';
+import logo from '../assets/scenes/telchina.webp';
+---
+<section id="telchina" aria-labelledby="telchina-heading">
+  <div class="scene">
+    <img src={still.src} width={still.width} height={still.height} alt="一滴雨水映出蜿蜒的城市灯火" loading="lazy" decoding="async" />
+    <video data-rain={url('/media/telchina/rain.mp4')} muted loop playsinline preload="none" aria-hidden="true"></video>
+    <button type="button" hidden aria-label="暂停背景动画">
+      <Icon name="pause" size={16} /><Icon name="play" size={16} />
+    </button>
+  </div>
+  <div class="container">
+    <img class="logo" src={logo.src} width={logo.width} height={logo.height} loading="lazy" alt="泰华智慧" />
+    <h2 id="telchina-heading">蜂巢背后的<span>泰华智慧</span></h2>
+    <p>从一盏路灯，到一座城市。<br/>二十余年来，泰华智慧深耕城市照明、<span>市政与城市管理。</span><br/>今天，我们把这些经验带进了蜂巢。</p>
+    <div class="actions">
+      <a class="watch" href={filmPage(film)} data-watch data-title={film.title} data-source={filmFile(film)} aria-haspopup="dialog">
+        <Icon name="play" size={16} />观看《{film.title}》<span>{timestamp(film.seconds)}</span>
+      </a>
+      <a class="about" href={companySite} target="_blank" rel="noopener noreferrer">了解泰华智慧<Icon name="external" size={17}/></a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const band = document.getElementById('telchina')!;
+  const rain = band.querySelector('video')!;
+  const toggle = band.querySelector('button')!;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const connection = (navigator as Navigator & {connection?: {saveData?: boolean}}).connection;
+  let visible = false;
+  let paused = false;
+
+  function updateRain() {
+    toggle.hidden = motion.matches || !rain.hasAttribute('src');
+    if (!visible || paused || motion.matches || document.hidden || document.querySelector('dialog[open]')) {
+      rain.pause();
+      return;
+    }
+    if (!rain.hasAttribute('src')) rain.src = rain.dataset.rain!;
+    rain.muted = true;
+    void rain.play().catch(() => { if (!paused) toggle.hidden = true; });
+  }
+
+  if ('IntersectionObserver' in window && !connection?.saveData) {
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updateRain();
+    });
+    observer.observe(band);
+    motion.addEventListener('change', updateRain);
+    document.addEventListener('visibilitychange', updateRain);
+    const modal = document.querySelector('dialog[data-player]');
+    if (modal) new MutationObserver(updateRain).observe(modal, {attributeFilter: ['open']});
+    rain.addEventListener('playing', () => {
+      rain.classList.add('ready');
+      toggle.hidden = false;
+    });
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      toggle.classList.toggle('paused', paused);
+      toggle.setAttribute('aria-label', paused ? '继续背景动画' : '暂停背景动画');
+      updateRain();
+    });
+  }
+</script>
+
+<style>
+  #telchina {
+    background: #061321;
+    color: #faf8ef;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .container { padding-block: clamp(52px,5.4vw,94px); }
+  .scene { position:absolute; inset:0 0 0 26%; pointer-events:none; }
+  .scene img,.scene video,.scene::after {
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    object-position:60% 50%; z-index:-2;
+  }
+  .scene video { opacity:0; transition:opacity .12s; }
+  .scene video.ready { opacity:1; }
+  .scene::after {
+    content:""; z-index:-1;
+    background:linear-gradient(90deg,#061321,#061321f2 9%,#06132191 29%,transparent 51%),
+      linear-gradient(0deg,#07111e82,transparent 31%);
+  }
+  button {
+    position:absolute; pointer-events:auto; bottom:24px; right:clamp(20px,3vw,64px); min-width:42px; height:42px;
+    display:grid; place-items:center; color:white; border-radius:50%;
+    border:1px solid #ffffff5e; background:#0413268c;
+  }
+  button:hover { background:#0d1e30; }
+  button.paused :global(svg:first-child),button:not(.paused) :global(svg:last-child) { display:none; }
+  .logo { display:block; width:92px; height:auto; margin-bottom:24px; }
+  h2 { color:inherit; font-size:clamp(1.9rem,3.15vw,3.35rem); letter-spacing:.01em; font-weight:640; }
+  h2 span { color:#ffda9c; }
+  p { margin:20px 0 32px; color:#d5e1ec; font-size:clamp(1rem,1.13vw,1.125rem); line-height:1.95; }
+  p span { white-space:nowrap; }
+  .actions,a { display:flex; align-items:center; }
+  .actions { gap:16px 28px; flex-wrap:wrap; }
+  a { gap:6px; width:fit-content; min-height:44px; }
+  .watch { font-weight:610; color:#21190d; padding:12px 21px; background:#ffda9c; border-radius:10px; }
+  .watch :global(svg) { fill:currentColor; margin-right:3px; }
+  .watch span { padding-left:12px; border-left:1px solid #49320b52; font-size:.91rem; font-variant-numeric:tabular-nums; line-height:1.15; }
+  .watch:hover { background:#ffe7be; }
+  .about { font-size:.97rem; font-weight:540; }
+  .about:hover { color:#ffda9c; }
+  a:focus-visible,button:focus-visible { outline-color:#ffda9c; }
+  @media(min-width:2000px) {
+    .scene { left:calc(50% - 480px); max-width:1500px; }
+    .scene::after { background:linear-gradient(90deg,#061321,#061321de 18%,transparent 50%,transparent 78%,#061321); }
+  }
+  @media(min-width:761px) and (max-width:1110px) {
+    .scene { left:42%; }
+    .scene::after { background:linear-gradient(90deg,#061321,#061321d9 14%,transparent 48%); }
+    p { width:min(48vw,26em); }
+    .actions { gap:18px; }
+  }
+  @media(max-width:760px) {
+    .scene { position:relative; inset:auto; height:clamp(226px,55vw,340px); }
+    .scene img,.scene video { object-position:80% 50%; }
+    .scene::after { background:linear-gradient(0deg,#061321,transparent 37%),linear-gradient(90deg,#06132178,transparent 55%); }
+    button { bottom:auto; top:16px; right:16px; }
+    .container { position:relative; padding-block:0 40px; margin-top:-54px; }
+    .logo { width:78px; margin-bottom:20px; }
+    h2 { font-size:clamp(1.54rem,7vw,2rem); }
+    p { margin:14px 0 24px; line-height:1.8; text-wrap:pretty; }
+    .actions { gap:10px 20px; }
+    .watch { padding:10px 15px; font-size:.95rem; }
+    .about { font-size:.92rem; }
+  }
+  @media(min-width:380px) and (max-width:430px) {
+    .actions { justify-content:space-between; gap:8px; }
+    .watch { padding-inline:12px; gap:4px; }
+  }
+  @media(prefers-reduced-motion:reduce){ .scene video { display:none; } }
+</style>
