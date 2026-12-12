@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import { url } from './content';
+import meetHive from '../assets/videos/meet-hive.webp';
 import workOrders from '../assets/videos/work-orders.webp';
 
 export interface Film {
@@ -14,6 +15,20 @@ export interface Film {
 
 // 第一项为首页主推片。已发布的slug同时用于分享页和影片地址，调整顺序时保持不变。
 export const films: Film[] = [
+  {
+    slug: 'meet-hive',
+    title: '认识蜂巢',
+    topic: '产品速览',
+    description: '用一分钟看看蜂巢怎样帮员工整理工单、查阅团队指引、定时生成周报，出门后还能用手机接着问。',
+    poster: meetHive,
+    seconds: 60,
+    chapters: [
+      { start: 0, title: '认识员工的智能工作空间', summary: '从找资料、核数字和写报告说起，看看部署在企业内网的蜂巢。' },
+      { start: 17, title: '从工单里找出待办', summary: '把工单表整理成一页周报，查看待跟进的问题和负责人。' },
+      { start: 27, title: '查指引，复用团队经验', summary: '到知识库查交班要求，试用同事分享的技能，设置每周五的定时任务。' },
+      { start: 44, title: '到现场用手机接着问', summary: '打开原来的对话，确认滨江路的工单由谁跟进。' },
+    ],
+  },
   {
     slug: 'work-orders',
     title: '从工单到周报',

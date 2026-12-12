@@ -5,6 +5,9 @@ export async function checkVideo(page, go) {
   const track = request => {
     if (new URL(request.url()).pathname.endsWith('.mp4')) requests.push(request.url());
   };
+  // 透传真实请求并关闭本轮浏览器缓存，避免手机检查沿用桌面已播放的短片。
+  const passthrough = route => route.continue();
+  await page.route('**/*.mp4', passthrough);
   page.on('request', track);
   const movie = page.locator('video');
   const dialog = page.locator('dialog[data-player]');
@@ -63,6 +66,7 @@ export async function checkVideo(page, go) {
     }
   } finally {
     page.off('request', track);
+    await page.unroute('**/*.mp4', passthrough);
     await page.setViewportSize({ width: 1440, height: 1050 });
   }
 }
