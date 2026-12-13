@@ -48,7 +48,10 @@ if (layers.length !== 5 || !count) throw new Error('功能架构图的结构已�
             </div>
           </div>
         ))}
-        <a class="all" href={url('/capabilities/')}>查看全部{count}项功能<Icon size={18}/></a>
+        <div class="more">
+          <a class="all" href={url('/capabilities/')}>查看全部{count}项功能<Icon size={18}/></a>
+          <a href={url('/product/#why')}>为什么选择蜂巢<Icon size={16}/></a>
+        </div>
       </div>
     </div>
   </div>
@@ -112,7 +115,8 @@ if (layers.length !== 5 || !count) throw new Error('功能架构图的结构已�
   .examples :global(svg) { color:#ffce63; }
   a:hover { color:#ffce63; }
   a:focus-visible { outline-color:var(--honey); }
-  .all { width:fit-content; gap:10px; margin-top:18px; color:var(--honey); font-weight:610; }
+  .more { display:flex; gap:0 24px; align-items:center; flex-wrap:wrap; margin-top:18px; }
+  .all { width:fit-content; gap:10px; color:var(--honey); font-weight:610; }
   @media(prefers-reduced-motion:no-preference) {
     .stack :global(.stratum) { transition:transform .42s, color .36s, filter .36s; }
     [data-started]:not([data-settled]) .stack :global(.stratum) {
@@ -143,6 +147,7 @@ if (layers.length !== 5 || !count) throw new Error('功能架构图的结构已�
     p { line-height:1.72; font-size:.94rem; }
     .examples { margin-top:16px; }
     .examples a { font-size:clamp(.78rem,3.7vw,.92rem); gap:0; }
-    .all { margin-top:9px; }
+    .more { margin-top:9px; gap:0 16px; }
+    .more a { font-size:clamp(.8rem,3.7vw,.94rem); gap:4px; }
   }
 </style>

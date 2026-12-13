@@ -46,5 +46,3 @@ sources:
 ![任务记录可以查看执行时间、状态和对应结果](/media/manuals/employee/03-tasks.png)
 
 执行历史显示“跳过”时，当前对话可能已经有任务在跑。停机期间错过的计划会记录原因，恢复后按下一个时点安排。失败记录应先看原因及已产生的文件，再决定是否恢复计划或试运行。
-
-[下一章　复用工作方法](/docs/employee/04-skills/) · [返回目录](/docs/employee/overview/)

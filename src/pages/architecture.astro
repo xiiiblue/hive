@@ -8,12 +8,14 @@ import { url, sectionDocs } from '../lib/content';
 <SiteLayout title="系统架构 · 蜂巢" description="查看蜂巢如何执行员工任务、调用模型、查询知识库和访问业务系统，了解数据保存位置与权限范围。">
   <header class="page-intro architecture-intro container">
     <h1>系统架构</h1>
-    <a class="inline-link" href={url('/capabilities/')}>查看功能架构图<Icon name="arrow" size={16} /></a>
+    <a class="inline-link" href={url('/capabilities/')}>查看功能目录<Icon name="arrow" size={16} /></a>
     <p>切换图中的路径，查看任务如何执行、谁来核对权限、结果保存在哪里。</p>
   </header>
 
-  <div class="container">
-    <ManualDiagram name="system-architecture" />
+  <div class="container architecture-content">
+    <ManualDiagram name="system-architecture">
+      <a class="inline-link" href={url('/enterprise/')}>评估企业部署条件<Icon name="arrow" size={16} /></a>
+    </ManualDiagram>
     <dl class="architecture-notes">
       <div>
         <dt>管理员职责</dt>
@@ -65,5 +67,21 @@ import { url, sectionDocs } from '../lib/content';
   .architecture-notes dd { margin: 4px 0 0; color: var(--muted); }
   @media (max-width: 760px) {
     .architecture-notes { grid-template-columns: 1fr; }
+    /* 官网小屏阅读样式单独维护，保留可下载的完整手册原图。 */
+    .architecture-content :global(.system-atlas .atlas-network :is(small, p, strong, .flow-bypass, .flow-bypass span)) {
+      font-size: .875rem;
+      line-height: 1.5;
+      text-wrap: pretty;
+    }
+    .architecture-content :global(.system-atlas .core-service h3) { font-size: .9375rem; }
+    .architecture-content :global(.system-atlas .path-select span) { min-height: 44px; display: grid; place-items: center; }
+  }
+  @media (max-width: 400px) {
+    .architecture-content :global(.system-atlas .flow-control) { grid-template-columns: 1fr; }
+    .architecture-content :global(.system-atlas .flow-down) { height: 18px; width: 1px; }
+    .architecture-content :global(.system-atlas .flow-down::after) { right: -3px; transform: rotate(135deg); }
+    .architecture-content :global(.system-atlas .flow-bypass) { grid-template-columns: 1fr; text-align: center; }
+    .architecture-content :global(.system-atlas .flow-bypass span i) { display: none; }
+    .architecture-content :global(.system-atlas .flow-bypass span::after) { display: none; }
   }
 </style>

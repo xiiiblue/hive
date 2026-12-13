@@ -16,6 +16,20 @@ const lightbox = document.querySelector<HTMLDialogElement>('#image-lightbox');
 const lightboxImage = document.querySelector<HTMLImageElement>('#lightbox-image');
 const lightboxBody = document.querySelector<HTMLElement>('.lightbox-body');
 const zoomButton = document.querySelector<HTMLButtonElement>('[data-toggle-image-size]');
+// 手册的周报截图左侧为导航。以原图比例定位结果表，保留左右滑动和全图查看。
+let report = false;
+function setImageSize(actual: boolean) {
+  if (!lightboxBody || !zoomButton || !lightboxImage) return;
+  lightboxBody.toggleAttribute('data-actual-size', actual);
+  zoomButton.setAttribute('aria-pressed', String(actual));
+  zoomButton.textContent = report ? (actual ? '查看全图' : '放大周报') : '原始尺寸';
+  const focus = report && actual;
+  lightboxBody.scrollTo({
+    top: focus ? lightboxImage.clientHeight * .34 - lightboxBody.clientHeight * .18 : 0,
+    left: focus ? lightboxImage.clientWidth * .19 : 0,
+    behavior: 'instant',
+  });
+}
 document.querySelectorAll('[data-image-zoom]').forEach(button => button.addEventListener('click', () => {
   // 交班案例和图文演示共用同一张手册原图，弹窗关闭后焦点仍回到当前按钮。
   const sourceId = button.getAttribute('data-image-zoom');
@@ -25,14 +39,16 @@ document.querySelectorAll('[data-image-zoom]').forEach(button => button.addEvent
   lightboxImage.alt = image.alt;
   const caption = document.querySelector('#lightbox-caption');
   if (caption) caption.textContent = image.alt;
-  lightboxBody?.removeAttribute('data-actual-size');
-  if (zoomButton) zoomButton.setAttribute('aria-pressed', 'false');
+  report = sourceId === 'example-report' || !!button.closest('#example-report');
   lightbox.showModal();
+  const focus = report && matchMedia('(max-width: 760px)').matches;
+  setImageSize(focus);
+  lightboxImage.onload = () => {
+    if (focus && lightbox.open && lightboxBody?.hasAttribute('data-actual-size')) setImageSize(true);
+  };
 }));
 zoomButton?.addEventListener('click', () => {
-  const actualSize = lightboxBody?.toggleAttribute('data-actual-size') ?? false;
-  zoomButton.setAttribute('aria-pressed', String(actualSize));
-  lightboxBody?.scrollTo({ top: 0, left: 0 });
+  setImageSize(!lightboxBody?.hasAttribute('data-actual-size'));
 });
 document.querySelector('[data-close-lightbox]')?.addEventListener('click', () => lightbox?.close());
 lightbox?.addEventListener('click', event => {
@@ -60,12 +76,18 @@ document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(group => {
       if (tabPanel) tabPanel.hidden = !active;
     });
     selectedIndex = index;
+    if (group.dataset.tabs === 'enterprise') history.replaceState({ ...history.state, enterpriseTopic: tabs[index].id }, '');
     if (counter) counter.textContent = `${index + 1} / ${tabs.length}`;
     if (panel) {
       panel.classList.remove('is-tab-entering');
       void panel.offsetWidth;
       panel.classList.add('is-tab-entering');
     }
+  }
+
+  if (group.dataset.tabs === 'enterprise' && history.state?.enterpriseTopic) {
+    const saved = tabs.findIndex(tab => tab.id === history.state.enterpriseTopic);
+    if (saved >= 0) activate(saved);
   }
 
   function move(step: number) {

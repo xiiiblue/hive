@@ -85,6 +85,7 @@ function removeSourceFraming(markdown) {
     return '';
   });
   result = result.replace(/^本章依据当前[^\n]*(?:\n(?!\s*\n)[^\n]*)*\n?/gm, '');
+  result = result.replace(/^\[(?:下一章|继续学习)[^\n]+? · \[返回目录\]\([^)\n]+\)\s*$/m, '');
   result = result.replace(/^\[(?:返回目录|返回手册目录)\]\([^\n]+$/gm, '');
   return result.trim();
 }
@@ -138,7 +139,7 @@ function makeOverview(markdown) {
   body = body.replace(/^\*\*推荐打开\[HTML阅读版\]\(index\.html\)\*\*[^。\n]*。\s*/m, '');
   body = body.replace(/也可以打开\[HTML阅读版\]\(index\.html\)[^。\n]*。/g, '');
   body = body.replace(/^\|[^\n]*\]\(11-界面覆盖与维护说明\.md\)[^\n]*\n?/m, '');
-  body = body.replace(/截图来源、覆盖范围和重拍步骤见维护说明。/g, '');
+  body = body.replace(/截图来源、覆盖范围和重拍步骤见(?:维护说明|\[维护说明\]\(11-界面覆盖与维护说明\.md\))。/g, '');
   body = body.replace(/^## (?:维护与范围|本手册的范围)\s*\n[\s\S]*$/m, '');
   return body.trim();
 }

@@ -43,5 +43,3 @@ sources:
 命令行终端直接在本人的运行环境中执行命令。打开“命令行终端”，等待状态显示“已连接”。断开后可用“连接终端”重新连接。第一次可用 `pwd` 查看当前目录，使用 `ls` 查看文件名。需要检查文件时，先核对路径并执行只读命令。用过的命令和输出不要包含凭据。
 
 ![命令行终端连接状态和演示文件列表](/media/manuals/employee/07-terminal.png)
-
-[下一章　备份、导出与个人用量](/docs/employee/08-backups-and-usage/) · [返回目录](/docs/employee/overview/)

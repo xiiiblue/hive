@@ -42,5 +42,3 @@ sources:
 在“资料与规范→工作规范”选择一项已分配规范，查看它适用的场景和要求。工作规范由管理员维护。你还可以继续在[知识库](/docs/employee/05-systems-and-channels/)找详细资料，在个人技能里保存自己的操作步骤。
 
 ![工作规范的清单和只读正文](/media/manuals/employee/09-memory-rules.png)
-
-[下一章　跟做周报与排查](/docs/employee/10-workflows-and-troubleshooting/) · [返回目录](/docs/employee/overview/)

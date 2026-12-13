@@ -43,5 +43,3 @@ sources:
 ![蜂巢手机工作台的AI助手与四个底部入口](/media/manuals/employee/01-mobile.png)
 
 手机页面随企业实际部署提供。原生应用的安装和发布以企业通知为准。公用设备上结束工作时，从个人菜单退出账号。
-
-[继续学习发起与完成对话](/docs/employee/02-conversations/) · [返回目录](/docs/employee/overview/)

@@ -580,25 +580,6 @@ small {
   color: var(--ink);
 }
 
-.site-counter {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-.site-counter > span {
-  display: none;
-  white-space: nowrap;
-}
-
-.site-counter strong {
-  font-weight: 600;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
 /* 全站通用滚动显隐、聚光灯与页面首屏入场动效 */
 [data-spotlight] {
   position: relative;
@@ -710,43 +691,6 @@ html.motion-ready [data-reveal].is-visible {
 .scenario-actions a:hover {text-decoration:underline;}
 @media(max-width:480px) {
   .scenario-list > article {grid-template-columns:1fr; gap:10px;}
-}
-
-.boundary-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.boundary-grid article {
-  padding: 26px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-xs);
-}
-
-.boundary-badge {
-  display: inline-block;
-  margin-bottom: 12px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--soft);
-  color: var(--ink-secondary);
-  font-size: 0.72rem;
-  font-weight: 680;
-  letter-spacing: 0.04em;
-}
-
-.boundary-grid h3 {
-  font-size: 1.2rem;
-  margin-bottom: 10px;
-}
-
-.boundary-grid p {
-  font-size: 0.92rem;
-  color: var(--muted);
-  line-height: 1.75;
 }
 
 /* 开发对接页 */
@@ -1723,10 +1667,6 @@ body:has(dialog[open]) { overflow: hidden; }
   .doc-card-grid,
   .scenario-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .boundary-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
   }
   .developer-paths article {
     grid-template-columns: 1fr;

@@ -1,0 +1,191 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/content';
+import { filmBySlug, filmPage } from '../lib/videos';
+
+const paths = [
+  {
+    id: 'model', label: '模型服务', icon: 'layers', via: '模型网关', target: '选定的模型',
+    title: '内网部署，资料会发到外部吗？',
+    text: '模型会收到任务实际提交给它的内容。选用外部模型时，相关内容会发到该服务。即使模型在内网，也要单独核对业务接口、外部工具和网络出口。',
+    check: '信息部门列出可用服务和允许提交的资料类型，在试点前逐项确认。',
+    doc: 'architecture/model-gateway', link: '查看模型访问过程',
+  },
+  {
+    id: 'business', label: '业务系统', icon: 'shield', via: '员工业务身份', target: '工单系统',
+    title: '能查工单，就能看全公司的记录吗？',
+    text: '管理员按岗位分配系统和工具。接入蜂巢统一身份后，工单系统还要核验员工关联的业务账号。员工只能查本部门工单时，智能体也受这个范围限制。',
+    check: '用两个权限不同的测试账号查询同一张模拟工单，核对可见范围和业务日志。',
+    doc: 'developers/identity', link: '查看业务身份核验方式',
+  },
+  {
+    id: 'files', label: '文件保存', icon: 'file', via: '保存周报', target: '员工个人目录',
+    title: '换个对话，周报还在吗？',
+    text: '保存在个人目录的文件可以跨对话使用。同一员工的多个对话共用目录，改写同名文件会影响后续读取。企业共享目录和文件导出有各自的授权范围。',
+    check: '把结果另存为新文件。换个对话重新打开，核对原稿、周报和交接范围。',
+    doc: 'architecture/workspace', link: '查看文件保留范围',
+  },
+];
+const checklist = [
+  ['部署环境', '确认单节点容量、网络出口、传输保护和备份安排。', 'architecture/security', '适用限制'],
+  ['模型与资料', '列明允许使用的模型和数据类型，核对预算与调用记录。', 'admin/06-models-and-costs', '模型与费用'],
+  ['岗位授权', '核对员工能力组、业务账号和数据范围，先用只读场景验证。', 'admin/03-capabilities-and-rules', '能力分配'],
+  ['结果复核', '指定复核人，对照原表检查数字、文件和业务系统中的实际结果。', 'employee/02-conversations', '核对回答'],
+  ['离岗交接', '核查任务、定时计划与外部接入，停用账号后按授权交接资料。', 'admin/02-people', '账号停用'],
+  ['恢复演练', '分别验证员工资产恢复和平台恢复。还原文件无法撤销已发生的外部操作。', 'admin/09-operations-and-recovery', '备份与恢复'],
+];
+---
+<SiteLayout title="企业部署与数据 · 蜂巢" description="评估蜂巢的单企业内网单节点部署条件。了解数据去向、模型访问、业务权限、文件保存与员工交接，下载试点核对清单。">
+  <header class="page-intro container">
+    <a class="eyebrow" href={url('/product/')}>产品概览</a>
+    <h1>企业部署与数据</h1>
+    <div class="page-intro-bottom">
+      <p>当前指南适用于单个企业的内网单节点部署。多节点高可用尚未验证。建议先选一项可以人工核对的工作，用模拟数据验证访问范围与结果。</p>
+      <a href="#pilot" class="button primary">试点核对清单<Icon size={17} /></a>
+    </div>
+  </header>
+  <section class="container paths" aria-label="工单周报的数据流向" data-tabs="enterprise">
+    <div class="path-menu">
+      <h2>一份工单周报，数据去了哪里？</h2>
+      <div role="tablist" aria-label="选择数据流向">
+        {paths.map(({ id, label }, i) =>
+          <button type="button" role="tab" id={'topic-' + id} aria-selected={i === 0 ? 'true' : 'false'}
+            aria-controls={'route-' + id} tabindex={i === 0 ? 0 : -1}>{label}</button>
+        )}
+      </div>
+    </div>
+    {paths.map(({ id, icon, via, target, title, text, check, doc, link }, i) =>
+      <div class="route" id={'route-' + id} role="tabpanel" aria-labelledby={'topic-' + id} hidden={i !== 0}>
+        <div class="diagram">
+          <div><span><Icon name="workspace" size={30}/></span>员工工作空间</div>
+          <div class="wire">{via}<i></i></div>
+          <div><span><Icon name={icon} size={30}/></span>{target}</div>
+        </div>
+        <div class="answer">
+          <h3>{title}</h3><p>{text}</p>
+          <p class="check"><strong>试点时</strong>{check}</p>
+          <a href={url('/docs/' + doc + '/')}>{link}<Icon size={16} /></a>
+        </div>
+      </div>
+    )}
+  </section>
+  <nav class="container related" aria-label="技术资料与演示">
+    <a href={url('/architecture/')} class="inline-link">完整系统架构<Icon size={16} /></a>
+    <a href={filmPage(filmBySlug('data-boundaries'))} class="inline-link"><Icon name="demo" size={18} />观看数据权限演示</a>
+  </nav>
+  <section class="container pilot" id="pilot" aria-labelledby="pilot-title">
+    <header>
+      <span class="eyebrow">试点准备</span>
+      <h2 id="pilot-title">试点核对清单</h2>
+      <p>勾选团队已确认的事项，下载清单带到下一次讨论。勾选内容仅在本页使用。</p>
+      <div class="actions">
+        <button class="button primary" data-export type="button"><Icon name="download" size={18} />下载清单</button>
+        <output aria-live="polite">已核对0 / {checklist.length}项</output>
+      </div>
+      <a class="inline-link contact" href="https://www.telchina.com.cn/lxwm" target="_blank" rel="noopener noreferrer">
+        联系泰华智慧<Icon name="external" size={16} />
+      </a>
+    </header>
+    <ul>
+      {checklist.map(([title, text, doc, link]) => (
+        <li>
+          <label><input type="checkbox" /><span><strong>{title}</strong><span data-item>{text}</span></span></label>
+          <a class="inline-link" href={url('/docs/' + doc + '/')}>{link}<Icon name="chevron" size={15}/></a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <div class="container practice">
+    <div><h2>从12张模拟工单开始</h2><p>下载原表，试做一份周报，逐项核对3张待跟进工单。</p></div>
+    <a class="inline-link" href={url('/practice/')}>开始练习<Icon size={18}/></a>
+  </div>
+</SiteLayout>
+<script>
+  const list = document.getElementById('pilot')!;
+  const boxes = [...list.querySelectorAll('input')];
+  function count() {
+    list.querySelector('output')!.textContent = '已核对' + boxes.filter(box => box.checked).length + ' / ' + boxes.length + '项';
+  }
+  list.addEventListener('change', count);
+  window.addEventListener('pageshow', count);
+  list.querySelector('[data-export]')!.addEventListener('click', () => {
+    const lines = boxes.map(box => {
+      const row = box.closest('li')!;
+      const status = box.checked ? '[已核对]' : '[待核对]';
+      return status + ' ' + row.querySelector('strong')!.textContent + '　' + row.querySelector('[data-item]')!.textContent
+        + '\r\n' + row.querySelector('a')!.href;
+    });
+    const text = ['蜂巢企业试点核对清单', '适用范围为单企业内网单节点。清单仅用于试点准备。', ...lines].join('\r\n\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\uFEFF', text], {type: 'text/plain;charset=utf-8'}));
+    a.download = '蜂巢企业试点核对清单.txt';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  });
+</script>
+<style>
+  .paths { --ink: #fafafa; background: #11161c; color: #fafafa; border-radius: 24px; overflow: hidden; }
+  .path-menu, .related, .actions, .practice, li { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
+  .path-menu, .practice { justify-content: space-between; }
+  .path-menu { padding: 25px 4%; border-bottom: 1px solid #ffffff24; }
+  .paths :is(h2,h3) { color: #fafafa; }
+  .path-menu h2 { font-size: clamp(1.1rem,2.2vw,1.55rem); }
+  [role=tablist] { display: flex; background: #05090d; padding: 4px; border-radius: 30px; }
+  [role=tab] { border-radius: 26px; color: #ccd0d6; padding: 9px 18px; font-size: .92rem; background: transparent; min-height: 44px; }
+  [role=tab][aria-selected=true] { color: #241703; background: #ffca59; font-weight: 620; }
+  .paths :focus-visible { outline-color: #ffda92; }
+  .route:not([hidden]) { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; }
+  .answer { padding: clamp(24px,3.8vw,54px) 8% clamp(24px,3.8vw,54px) 4%; }
+  .answer h3 { font-size: clamp(1.2rem,2vw,1.6rem); line-height: 1.43; text-wrap: pretty; }
+  .answer p { color: #ced1d7; margin: 16px 0; line-height: 1.88; }
+  .answer .check { font-size: .93rem; color: #ffe7b4; }
+  .check strong { margin-right: .7em; }
+  .answer a { color: #ffcb64; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; font-weight: 580; }
+  .answer a:hover { text-decoration: underline; }
+  .diagram { align-self: stretch; display: grid; align-items: center; grid-template-columns: auto 1fr auto; gap: 12px; padding: 12% 9%; background: radial-gradient(ellipse at center, #a965152d, transparent 67%), radial-gradient(#ffffff19 1px,transparent 1.2px) center/18px 18px; }
+  .diagram div { display: grid; justify-items: center; gap: 16px; font-weight: 550; }
+  .diagram span { display: grid; place-items: center; width: 86px; aspect-ratio: 1; color: #ffd16e; border-radius: 25px; background: linear-gradient(145deg,#45321c,#1c1b1c); border: 1px solid #ffcf6b70; box-shadow: 0 6px 34px #0005,inset 0 1px 3px #fff2; }
+  .diagram .wire { color: #ffd071; gap: 12px; font-size: .85rem; transform: translateY(-2.5em); }
+  .wire i { background: #ffc86175; width: 100%; height: 2px; position: relative; }
+  .wire i::after { content: ''; position: absolute; width: 7px; height: 7px; border-top: 2px solid; border-right: 2px solid; transform: rotate(45deg); right: 0; top: -3px; }
+  @media (prefers-reduced-motion:no-preference) {
+    .wire i::before { content: ''; position: absolute; left: 0; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: #ffdf87; box-shadow: 0 0 10px 2px #ffbe43; animation: transfer 1.5s ease-in-out 3; }
+    @keyframes transfer { 0%,100% {opacity:0} 25%,75% {opacity:1} 100% {left:100%} }
+  }
+  .related { justify-content: flex-end; padding-top: 16px; }
+  .pilot { padding-block: clamp(44px,6vw,94px); display: grid; grid-template-columns: 1fr 1.7fr; gap: 5%; }
+  .pilot h2 { margin-block: 14px; }
+  .pilot p, label { color: var(--muted); line-height: 1.78; }
+  .contact { margin-top:14px; min-height:44px; }
+  .actions { margin-top: 26px; gap: 16px; }
+  output { font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .pilot ul { margin:0; padding:0; list-style:none; }
+  li { flex-wrap: nowrap; border-top: 1px solid var(--line); padding-block: 18px; }
+  label { display: flex; gap: 16px; cursor: pointer; }
+  input { margin:0; width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; margin-top: 5px; }
+  label strong { display: block; font-size: 1.08rem; color: var(--ink); }
+  li a { margin-left: auto; white-space: nowrap; font-size: .9rem; }
+  .practice { padding: clamp(24px,4vw,48px); margin-bottom: 72px; border-radius: 20px; background: var(--accent-soft); }
+  .practice h2 { font-size: clamp(1.35rem,2.3vw,1.75rem); margin-bottom: .4em; }
+  @media(max-width: 860px) {
+    .route:not([hidden]), .pilot { grid-template-columns: 1fr; gap: 0; }
+    .diagram { padding: 28px 8% 22px; }
+    .answer { padding: 16px 6% 24px; }
+    .path-menu { padding: 24px 6% 16px; }
+    .pilot ul { margin-top: 26px; }
+  }
+  @media(max-width: 600px) {
+    [role=tablist] { width: 100%; }
+    [role=tab] { flex: 1; font-size: .85rem; padding: 6px 0; }
+    .diagram { font-size: .8rem; gap: 9px; padding-inline: 5%; }
+    .diagram span { width: 58px; border-radius: 16px; }
+    .diagram span :global(svg) { width: 24px; }
+    .diagram div { gap: 9px; }
+    .diagram .wire { transform: translateY(-1.6em); font-size: .77rem; }
+    .related { gap: 6px 16px; justify-content: flex-start; }
+    .related a { min-height: 38px; font-size: .9rem; }
+    li { align-items: start; flex-direction: column; gap: 5px; }
+    li a { margin-left: 36px; min-height: 36px; }
+  }
+</style>

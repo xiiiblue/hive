@@ -16,6 +16,7 @@ const { html, headings } = renderDoc(doc.body);
 const section = sections.find(item => item.id === doc.section)!;
 const list = sectionDocs(doc.section);
 const index = list.findIndex(item => item.slug === doc.slug);
+const manual = ['employee', 'admin'].includes(doc.section);
 const previous = list[index - 1];
 const next = list[index + 1];
 const sourceFilms = films.filter(film => viewingPath(film).guide === docUrl(doc));
@@ -78,10 +79,12 @@ const sourceFilms = films.filter(film => viewingPath(film).guide === docUrl(doc)
           <Fragment set:html={html} />
         </div>
         <footer class="doc-end">
+          {index > 1 && manual &&
+            <a href={docUrl(list[0])}><Icon name="book" size={16} />返回手册目录</a>}
           <a href="https://github.com/xiiiblue/hive/issues">反馈文档问题<Icon name="external" size={15} /></a>
         </footer>
         <nav class="chapter-pagination" aria-label="前后章节">
-          {previous ? <a href={docUrl(previous)}><small>上一篇</small><strong>{previous.title}</strong></a> : <span />}
+          {previous ? <a href={docUrl(previous)}><small>{index === 1 && manual ? '返回手册目录' : '上一篇'}</small><strong>{previous.title}</strong></a> : <span />}
           {next ? <a href={docUrl(next)}><small>下一篇</small><strong>{next.title}</strong></a> : <span />}
         </nav>
       </article>

@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/content';
 import Icon from './Icon.astro';
 import { filmBySlug, filmFile, filmPage, timestamp } from '../lib/videos';
 import map from '../assets/scenes/handover.webp';
@@ -29,6 +30,7 @@ const tickets = [
       <a class="watch" id="handover-watch" href={filmPage(film)} data-watch data-source={filmFile(film)} aria-haspopup="dialog">
         <Icon name="demo" size={22}/>观看《{film.title}》<span>{timestamp(film.seconds)}</span>
       </a>
+      <a class="inline-link" href={url('/practice/')}>用同一份表练习<Icon size={16}/></a>
       <button type="button" data-image-zoom="example-report" aria-haspopup="dialog">看工作台实景<Icon name="expand" size={15}/></button>
     </div>
     <figure>
@@ -149,7 +151,8 @@ const tickets = [
     .tickets { margin-block:12px 6px; gap:0; }
     .tickets button { min-height:44px; grid-template-columns:23% 23% auto 18px; font-size:.92rem; }
     .tickets button :global(svg) { transform:rotate(-90deg); }
-    .case-actions { justify-content:space-between; gap:4px; }
+    .case-actions { gap:0 24px; }
+    .case-actions .watch { flex-basis:100%; }
     .watch { font-size:.9rem; }
     .case-actions button { font-size:.84rem; }
   }

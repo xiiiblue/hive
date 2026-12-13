@@ -37,5 +37,3 @@ Token计量的是模型处理的内容，区别输入、输入缓存和输出。
 要核实某条数据，打开设置里的“调用明细”。每行对应一次模型请求，一个任务可能产生多行。用对话链接返回对应任务，按分页查看当月记录。
 
 ![调用明细显示时间、所属对话、模型、用量和状态](/media/manuals/employee/08-usage-calls.png)
-
-[下一章　个人设置与记忆](/docs/employee/09-settings-and-memory/) · [返回目录](/docs/employee/overview/)

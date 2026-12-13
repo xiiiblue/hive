@@ -6,24 +6,31 @@ import FilmPlayer from '../components/FilmPlayer.astro';
 import SceneMotion from '../components/SceneMotion.astro';
 import assistant from '../assets/illustrations/hero.webp';
 import {filmBySlug, filmFile, filmPage, films, timestamp} from '../lib/videos';
-import DocCards from '../components/DocCards.astro';
-import { url, sectionDocs } from '../lib/content';
+import { url } from '../lib/content';
 
 const scenarios = [
-  { film: filmBySlug('work-orders'), icon: 'file', title: '把分散资料整理成报告', text: '提供工单、纪要或表格，写清时间范围和格式。核对数字和来源后，将结果文件保存在个人目录。', link: '/docs/employee/02-conversations/' },
-  { film: filmBySlug('team-skills'), icon: 'book', title: '把常用做法存为技能', text: '直接选用企业已发布的Skill，或把验证过的步骤保存为个人技能，下次直接引用。', link: '/docs/employee/04-skills/' },
-  { film: filmBySlug('schedules'), icon: 'layers', title: '定时执行重复任务', text: '先在普通对话中验证做法，再配置定时任务或来信规则，随时在任务列表核对执行历史。', link: '/docs/employee/03-automation/' },
-  { film: filmBySlug('city-lighting'), icon: 'grid', title: '从照明面板查找异常', text: '在照明看板上找出未亮路灯集中的路段，再对比两晚记录，整理早班巡查建议。', link: '/docs/employee/06-panels/' },
+  { film: filmBySlug('work-orders'), icon: 'file', title: '周报不用每周从头写', text: '把上周的报告保存在个人目录。新对话里选中它和本周工单，请蜂巢沿用格式写一份新报告，原稿留作对照。', link: '/docs/employee/02-conversations/' },
+  { film: filmBySlug('team-skills'), icon: 'book', title: '让同事也能沿用相同的做法', text: '把验证过的检查步骤保存为个人技能。提交共享并通过审核后，获得授权的同事可安装使用，省去反复讲解。', link: '/docs/employee/04-skills/' },
+  { film: filmBySlug('schedules'), icon: 'layers', title: '每周按时生成初稿', text: '先在普通对话中验证做法，再配置定时任务或来信规则，随时在任务列表核对执行历史。', link: '/docs/employee/03-automation/' },
+  { film: filmBySlug('city-lighting'), icon: 'grid', title: '用已有业务权限查找异常', text: '在照明看板上找出未亮路灯集中的路段，再对比两晚记录，整理早班巡查建议。', link: '/docs/employee/06-panels/' },
 ];
 ---
-<SiteLayout title="认识蜂巢 · 蜂巢" description="了解蜂巢的员工数字分身、持久工作空间、业务权限和常见使用场景。">
+<SiteLayout title="产品概览 · 蜂巢" description="了解蜂巢的员工数字分身、持久工作空间、业务权限和常见使用场景。">
   <section class="page-intro container product-intro">
     <div>
-      <span class="eyebrow">产品与场景</span>
-      <h1>认识蜂巢</h1>
+      <span class="eyebrow">产品概览</span>
+      <h1>企业内网里的<br/>AI工作空间</h1>
       <div class="page-intro-bottom">
-        <p>蜂巢是企业内网里的AI工作平台。每个人都有自己的工作目录，能让AI读取文件、运行脚本、调用获准的业务工具。</p>
-        <a class="button primary" href={url('/capabilities/')}>查看功能架构图<Icon name="arrow" size={17} /></a>
+        <p>把上周的文件、团队的方法和获准使用的业务工具放在一起。下次打开蜂巢，就能接着做。</p>
+        <ul class="limits">
+          <li>当前指南面向单个企业的内网单节点部署。</li>
+          <li>企业决定可连接的模型和接口。外部服务会收到提交给它的内容。</li>
+          <li>业务系统按关联账号授权，重要结果由员工本人核对。</li>
+        </ul>
+        <div class="actions">
+          <a class="button primary" href={url('/enterprise/')}>了解部署条件<Icon name="arrow" size={17} /></a>
+          <a class="inline-link" href={url('/docs/product/get-started/')}>员工入门<Icon name="arrow" size={17} /></a>
+        </div>
       </div>
     </div>
     <div class="assistant-scene">
@@ -31,16 +38,11 @@ const scenarios = [
       <SceneMotion scene="bee" />
     </div>
   </section>
-  <section class="container" data-reveal>
-    <ManualDiagram name="employee-digital-twin">
-      <a class="inline-link" href={url('/docs/product/digital-twin/')}>数字分身怎样工作<Icon name="arrow" size={16} /></a>
-    </ManualDiagram>
-  </section>
   <section class="section container">
-    <div class="section-heading" data-reveal>
+    <div class="section-heading" id="why" data-reveal>
       <div>
-        <span class="eyebrow">常用功能</span>
-        <h2>从熟悉的工作开始</h2>
+        <span class="eyebrow">为什么选择蜂巢</span>
+        <h2>让下周的工作从上周的成果开始</h2>
       </div>
       <a class="inline-link" href={url('/docs/product/scenarios/')}>阅读完整场景指南<Icon name="arrow" size={16} /></a>
     </div>
@@ -52,6 +54,7 @@ const scenarios = [
             <h3>{scenario.title}</h3><p>{scenario.text}</p>
             <div class="scenario-actions">
               <a href={filmPage(scenario.film)} data-watch data-source={filmFile(scenario.film)} aria-haspopup="dialog" aria-label={'观看《'+scenario.film.title+'》'}><Icon name="demo" size={17}/>看演示 · {timestamp(scenario.film.seconds)}</a>
+              {idx === 0 && <a href={url('/practice/')}>用同一份表练习<Icon name="chevron" size={15}/></a>}
               <a href={url(scenario.link)} aria-label={scenario.title+'操作指南'}>操作指南<Icon name="chevron" size={15}/></a>
             </div>
           </div>
@@ -59,52 +62,29 @@ const scenarios = [
       ))}
     </div>
   </section>
-  <section class="section principles">
-    <div class="container">
-      <div class="section-heading" data-reveal>
-        <div>
-          <span class="eyebrow">适用边界</span>
-          <h2>使用前需要确认什么</h2>
-        </div>
-        <p>从部署位置、账号权限到结果核对，以下三点会影响你的使用方式。</p>
-      </div>
-      <div class="boundary-grid">
-        <article data-reveal data-spotlight style="--reveal-delay: 0ms">
-          <span class="boundary-badge">01 · 部署范围</span>
-          <h3>单企业内网部署</h3>
-          <p>当前指南适用于单个企业的内网单节点部署。模型和外部接口能访问哪些服务，由企业的部署方式和网络策略决定。</p>
-        </article>
-        <article data-reveal data-spotlight style="--reveal-delay: 80ms">
-          <span class="boundary-badge">02 · 权限边界</span>
-          <h3>平台管分配，业务管授权</h3>
-          <p>员工只能使用所属能力组分配的模型、知识库、工具和系统；涉及具体业务数据时，仍由目标业务系统按本人账号鉴权。</p>
-        </article>
-        <article data-reveal data-spotlight style="--reveal-delay: 160ms">
-          <span class="boundary-badge">03 · 结果核对</span>
-          <h3>核对数据和业务结果</h3>
-          <p>任务状态仅代表智能体运行到哪一步。关键统计数字、导出文件与业务写入结果仍需由员工本人核对确认。</p>
-        </article>
-      </div>
-    </div>
-  </section>
-  <section class="section container">
-    <div class="section-heading" data-reveal>
-      <div>
-        <span class="eyebrow">深入阅读</span>
-        <h2>产品文档</h2>
-      </div>
-    </div>
-    <DocCards docs={sectionDocs('product')} />
+  <section class="container product-diagram" data-reveal>
+    <ManualDiagram name="employee-digital-twin">
+      <a class="inline-link" href={url('/docs/product/digital-twin/')}>数字分身怎样工作<Icon name="arrow" size={16} /></a>
+      <a class="inline-link" href={url('/capabilities/')}>查看功能目录<Icon name="arrow" size={16} /></a>
+    </ManualDiagram>
   </section>
   <FilmPlayer film={films[0]} modal />
 </SiteLayout>
 <style>
   .product-intro { display: grid; grid-template-columns: 1.35fr 1fr; gap: 6%; align-items: center; }
   .product-intro .page-intro-bottom { display: grid; gap: 24px; justify-items: start; }
+  h1 { font-size:clamp(2.35rem,4.5vw,4.4rem); line-height:1.16; margin:16px 0 4px; }
+  .product-intro { border-bottom: 1px solid var(--line); }
+  .product-diagram { padding-bottom: clamp(52px,6vw,92px); }
+  .limits { list-style:none; display:grid; gap:8px; color:var(--ink-secondary); padding:0; margin:0; }
+  .limits li { position:relative; padding-left:18px; line-height:1.72; }
+  .limits li::before { content:''; width:7px; height:7px; background:var(--honey); position:absolute; left:0; top:.65em; border-radius:50%; }
+  .product-intro .button { margin:0; }
+  .actions { display:flex; align-items:center; flex-wrap:wrap; gap:14px 24px; }
   .assistant-scene { position: relative; }
   .assistant-scene img { width: 100%; display: block; height: auto; }
   @media(max-width:760px) {
     .product-intro { grid-template-columns: 1fr; gap: 24px; }
-    .assistant-scene { width: min(350px,95%); justify-self: center; }
+    .assistant-scene { width: min(270px,78%); justify-self: center; }
   }
 </style>
