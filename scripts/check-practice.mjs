@@ -14,8 +14,12 @@ export async function checkPractice(page, origin) {
       await page.locator('.access').click();
       assert.equal(new URL(page.url()).hash, '#tasks');
       assert.equal(await page.locator('a[data-trial]').count(),2);
+      const presenter = page.locator('main #presenter a[data-presenter]');
+      assert.equal(await presenter.count(), 1);
+      assert.equal((await presenter.textContent()).trim(), '进入演示工作台');
+      assert(await page.locator('#presenter').getByText('仅限公司内网').isVisible());
       // 截住新标签页的导航，检查跳转行为，不访问真实内网页面。
-      for (const button of await page.locator('a[data-trial]').all()) {
+      for (const button of await page.locator('a[data-trial], a[data-presenter]').all()) {
         const href = await button.getAttribute('href');
         assert(href);
         const destination = new URL(href);

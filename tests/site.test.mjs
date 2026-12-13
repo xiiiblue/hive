@@ -344,11 +344,12 @@ test('各文档页标题正确，前后章节按同一分区的顺序连接', as
 });
 
 const trialUrl = 'http://10.10.50.220/try/';
+const presenterUrl = 'http://10.10.50.220/demo/';
 const trialPaths = new Map([['demo/index.html',2],['practice/index.html',1],['practice/reconcile/index.html',1]]);
 
-test('仅允许三页主动跳转到指定内网体验页，公开站点不含凭据、其他内网地址或私有源码链接', async () => {
+test('仅允许三页跳转到内网体验页、体验首页额外跳转一次到演示工作台，公开站点不含凭据、其他内网地址或私有源码链接', async () => {
   const patterns = [
-    ['体验工号', /\bcc(?:lab|qa)\d+\b/i],
+    ['模拟工号', /\b(?:cc(?:lab|qa)\d+|cd[1-5]0[1-3])\b/i],
     ['本机用户路径', /\/Users\/[^\s/]+|[A-Z]:\\Users\\|\/(?:private\/)?var\/folders\/|\/home\/(?!employee(?:[\s`/"'<]|$))[^\s/"'<]+/i],
     ['内网或回环IPv4', /(?<![\d.])(?:10\.(?:\d{1,3}\.){2}\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|127\.(?:\d{1,3}\.){2}\d{1,3}|0\.0\.0\.0)(?![\d.])/],
     ['GitHub凭据格式', /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/],
@@ -369,18 +370,23 @@ test('仅允许三页主动跳转到指定内网体验页，公开站点不含�
     const relative = path.relative(dist, file).replaceAll(path.sep, '/');
     let source = await readFile(file, 'utf8');
     if (trialPaths.has(relative)) {
-      const count = trialPaths.get(relative);
-      const anchors = tags(source).filter(t=>t.name === 'a' && 'data-trial' in t.attrs);
-      assert.equal(anchors.length,count);
-      for (const {attrs} of anchors) {
-        assert.equal(attrs.href,trialUrl);
-        assert.equal(attrs.target,'_blank');
-        assert.equal(attrs.rel,'noopener noreferrer');
-        assert(!('ping' in attrs || 'data-astro-prefetch' in attrs));
+      const links = tags(source).filter(t => t.name === 'a');
+      for (const [marker, url, count] of [
+        ['data-trial', trialUrl, trialPaths.get(relative)],
+        ['data-presenter', presenterUrl, relative === 'demo/index.html' ? 1 : 0],
+      ]) {
+        const anchors = links.filter(t => marker in t.attrs);
+        assert.equal(anchors.length, count);
+        for (const { attrs } of anchors) {
+          assert.equal(attrs.href, url);
+          assert.equal(attrs.target, '_blank');
+          assert.equal(attrs.rel, 'noopener noreferrer');
+          assert(!('ping' in attrs || 'data-astro-prefetch' in attrs));
+        }
+        // 只排除核对过的完整href，脚本、裸IP和额外链接仍须拒绝。
+        assert.equal(source.split(url).length - 1, count);
+        source = source.replaceAll('href="' + url + '"', 'href=""');
       }
-      // 只排除已核对的完整href。脚本、裸IP、其它路径或额外出现一次都要失败。
-      assert.equal(source.split(trialUrl).length-1,count);
-      source = source.replaceAll('href="' + trialUrl + '"','href=""');
     }
     // JSON解码后再检查，覆盖转义斜杠；不扫描压缩JavaScript或二进制图片。
     const texts = file.endsWith('.json') ? [source, ...stringValues(JSON.parse(source))] : [decodeEntities(source)];
