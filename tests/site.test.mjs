@@ -625,5 +625,9 @@ test('公开练习仅使用静态样表，不索要凭据。保留原始登记�
   assert.match(compare,/不推测表外单号/);
   assert.match(compare,/两行都保留待核/);
   assert.match(compare,/不能确认货物全部到齐/);
-  assert.match(await load('practice/index.html'), /另存为“工单周报.md”/);
+  const weekly = await load('practice/index.html');
+  assert.match(weekly, /另存为“工单周报.md”/);
+  assert.match(weekly, /无法据此判定是同一个点位/);
+  assert.match(weekly, /表里也没有处置方案/);
+  assert.doesNotMatch(compare, /读原片参考稿时请留意/);
 });
