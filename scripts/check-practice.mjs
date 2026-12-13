@@ -88,6 +88,11 @@ export async function checkPractice(page, origin) {
       await exercise.locator('a[href="#report"]').click();
       await exercise.locator('[data-report][open]').waitFor();
       assert.equal(await exercise.locator('[data-report] tbody tr:visible').count(), 15);
+      await page.waitForFunction(() => {
+        const note = document.querySelector('#report .source-note')?.getBoundingClientRect();
+        const summary = document.querySelector('[data-report] summary')?.getBoundingClientRect();
+        return note && summary && note.top >= 55 && summary.bottom < innerHeight;
+      });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '练习页应无横向溢出');
     }
   } finally {

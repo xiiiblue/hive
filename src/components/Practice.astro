@@ -114,11 +114,11 @@ const description = purchasing ? '用两张模拟样表核对采购和收货。�
         <small role="status" data-row-count>共{orders.length}张工单，已处理{orders.length - pending.length}张，待跟进{pending.length}张。</small>
       </section>}
 
-      <section class="step check">
+      <section class="step check" id="report">
         <h2><span>03</span>{purchasing ? '逐行回查收货凭证' : '对照原表检查周报'}</h2>
         <p>点击回复中的“{result}”链接，或在右侧“本次对话”中打开文件。{purchasing ? '核对每笔差额是否按相同方向计算，再找出哪些记录需要仓库确认。' : '检查每种状态的工单数量。筛出“待跟进”的工单，逐一核对编号、位置、问题和负责人。'}</p>
         {!purchasing && <p class="source-note"><strong>读原片参考稿时请留意</strong>　同一路段有两张工单，无法据此判定是同一个点位。表里也没有处置方案，是否可以复用需要另外核实。</p>}
-        <details id="report" data-report>
+        <details data-report>
           <summary>查看{caption}<Icon name="chevron" size={18} /></summary>
           <article aria-label={'模拟数据' + caption} set:html={preview.html} />
         </details>
@@ -134,7 +134,7 @@ const description = purchasing ? '用两张模拟样表核对采购和收货。�
   import { copyText } from '../lib/copy';
 
   const page = document.querySelector<HTMLElement>('[data-practice]')!;
-  const report = page.querySelector<HTMLDetailsElement>('#report')!;
+  const report = page.querySelector<HTMLDetailsElement>('[data-report]')!;
   if (location.hash === '#report') report.open = true;
   page.querySelector('a[href="#report"]')!.addEventListener('click', () => { report.open = true; });
   if (page.querySelector('[data-orders]')) {
