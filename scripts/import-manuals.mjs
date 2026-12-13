@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { verifyFilmClips } from './check-film-clips.mjs';
 import { mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -230,18 +231,19 @@ for (const article of generated) {
 
 if (process.argv.includes('--check-media')) {
   const publicRoot = path.join(websiteRoot, 'public');
+  const verifiedClips = await verifyFilmClips(publicRoot);
   const published = await readdir(publicRoot, { recursive: true, withFileTypes: true });
   for (const entry of published.filter((entry) => entry.isFile())) {
     const file = '/' + path.relative(publicRoot, path.join(entry.parentPath, entry.name)).split(path.sep).join('/');
-    if ((file.startsWith('/media/') || /\.(png|svg|webp|jpe?g|ico|avif)$/i.test(file)) && !media.has(file)) {
-      throw new Error(`官网素材没有登记产品docs来源：${file}`);
+    if ((file.startsWith('/media/') || /\.(png|svg|webp|jpe?g|ico|avif)$/i.test(file)) && !media.has(file) && !verifiedClips.has(file)) {
+      throw new Error(`官网素材没有登记手册或影片来源：${file}`);
     }
   }
   for (const [target, sourceBytes] of media) {
     const copy = await readFile(path.join(publicRoot, target));
     if (!sourceBytes.equals(copy)) throw new Error(`官网副本与产品手册不一致：${target}`);
   }
-  console.log(`${media.size}份官网素材均与产品docs原件逐字节一致。`);
+  console.log(`${media.size}份手册与品牌素材逐字节一致，${verifiedClips.size}支片段及对应原片均与登记摘要一致。`);
   process.exit(0);
 }
 

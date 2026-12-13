@@ -2,6 +2,7 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { getDocs, sections, sectionDocs, docUrl, renderDoc, url, type Doc } from '../../lib/content';
+import { films, filmPage, viewingPath } from '../../lib/videos';
 import '../../styles/reading.css';
 
 export function getStaticPaths() {
@@ -17,6 +18,7 @@ const list = sectionDocs(doc.section);
 const index = list.findIndex(item => item.slug === doc.slug);
 const previous = list[index - 1];
 const next = list[index + 1];
+const sourceFilms = films.filter(film => viewingPath(film).guide === docUrl(doc));
 ---
 <SiteLayout title={doc.title + ' · 蜂巢文档'} description={doc.description} kind="article">
   <div class="reading-progress" aria-hidden="true"></div>
@@ -39,6 +41,11 @@ const next = list[index + 1];
         <header class="doc-heading">
           <nav class="breadcrumbs" aria-label="文档位置">
             <a href={url('/docs/')}>文档中心</a><Icon name="chevron" size={13} /><a href={url('/docs/#' + section.id)}>{section.title}</a>
+            {sourceFilms.map(film => (
+              <a hidden class="return-film" data-from-film={film.slug} href={filmPage(film)}>
+                <Icon name="demo" size={16} />返回《{film.title}》
+              </a>
+            ))}
           </nav>
           <h1>{doc.title}</h1>
           <p>{doc.description}</p>
@@ -88,9 +95,50 @@ const next = list[index + 1];
     )}
   </div>
   <script>
+    // 只显示本站为这篇指南生成的影片链接，查询参数不参与构造地址。
+    const from = new URLSearchParams(location.search).get('from');
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-from-film]')) {
+      link.hidden = link.dataset.fromFilm !== from;
+      if (link.hidden) continue;
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const nav = (window as Window & { navigation?: {
+          currentEntry: NavigationHistoryEntry;
+          entries(): NavigationHistoryEntry[];
+          traverseTo(key: string): void;
+        } }).navigation;
+        if (!nav) return;
+        // 忽略本页目录留下的锚点。只回到紧邻这篇指南、明确记录了目标的同站播放器。
+        const previous = nav.entries().slice(0, nav.currentEntry.index).findLast(item => !item.sameDocument);
+        if (previous?.getState()?.hiveGuide !== location.href.split('#')[0]) return;
+        event.preventDefault();
+        nav.traverseTo(previous.key);
+      });
+    }
     document.querySelector('[data-print-page]')?.addEventListener('click', () => window.print());
     for (const link of document.querySelectorAll('.compact-toc a')) {
       link.addEventListener('click', () => link.closest('details')?.removeAttribute('open'));
     }
   </script>
 </SiteLayout>
+
+<style>
+  .breadcrumbs { flex-wrap: wrap; }
+  .return-film {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    min-height: 32px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .return-film:hover { text-decoration: underline; }
+  .return-film :global(svg) { flex: none; }
+  @media (max-width: 760px) {
+    .return-film { width: 100%; min-height: 40px; }
+  }
+  @media print {
+    .return-film { display: none; }
+  }
+</style>

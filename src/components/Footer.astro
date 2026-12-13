@@ -11,18 +11,19 @@ import { url } from '../lib/content';
     </div>
     <div>
       <span class="footer-label">了解蜂巢</span>
-      <a href={url('/product/')}>产品与场景</a>
-      <a href={url('/videos/')}>视频合集</a>
-      <a href={url('/capabilities/')}>功能架构图</a>
-      <a href={url('/architecture/')}>架构与设计</a>
-      <a href={url('/library/')}>研发实践</a>
+      <a href={url('/product/')}>产品概览</a>
+      <a href={url('/videos/')}>影片库</a>
+      <a href={Astro.url.pathname === url('/') ? '#examples' : url('/#examples')} data-demo>图文场景演示</a>
+      <a href={url('/capabilities/')}>功能目录</a>
+      <a href={url('/architecture/')}>系统架构</a>
     </div>
     <div>
       <span class="footer-label">开始使用</span>
       <a href={url('/docs/employee/overview/')}>员工工作台</a>
       <a href={url('/docs/admin/overview/')}>管理员控制台</a>
       <a href={url('/developers/')}>开发者指南</a>
-      <a href={url('/downloads/')}>下载</a>
+      <a href={url('/library/')}>研发实践</a>
+      <a href={url('/downloads/')}>下载客户端</a>
     </div>
     <div>
       <span class="footer-label">继续探索</span>

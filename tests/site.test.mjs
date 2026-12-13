@@ -1,3 +1,5 @@
+import { verifyFilmClips } from '../scripts/check-film-clips.mjs';
+import films from '../src/lib/films.json' with { type: 'json' };
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
@@ -241,8 +243,17 @@ test('公开页面使用唯一的HTTPS规范URL和正确的/hive/基础路径', 
 
 test('搜索索引覆盖每篇Markdown的标题、摘要和完整正文，包括代码示例', () => {
   assert.ok(Array.isArray(searchEntries), '搜索索引应是数组');
-  assert.equal(searchEntries.length, documents.length, '搜索索引条数与Markdown数量不一致');
-  assert.equal(new Set(searchEntries.map((entry) => entry.url)).size, documents.length, '搜索索引URL重复');
+  assert.equal(searchEntries.length, documents.length + films.length, '索引需覆盖文档和影片');
+  assert.equal(new Set(searchEntries.map((entry) => entry.url)).size, documents.length + films.length, '搜索索引URL重复');
+  for (const film of films) {
+    const record = searchEntries.find(item => item.url === base + 'videos/' + film.slug + '/');
+    assert.equal(record?.section, '影片');
+    assert.equal(record.title, film.title);
+    assert.equal(record.description, film.description);
+    for (const chapter of film.chapters) {
+      assert.ok(record.content.includes(chapter.title) && record.content.includes(chapter.summary));
+    }
+  }
   for (const doc of documents) {
     const entry = searchEntries.find((item) => item.url === doc.route);
     assert.ok(entry, `${doc.slug}没有搜索索引`);
@@ -353,7 +364,7 @@ test('官网介绍插图有明确来源，构建保留原图', async () => {
   const names = ['admin', 'developer', 'devices', 'employee', 'hero'];
   assert.deepEqual((await readdir(directory)).sort(), names.map(name => name + '.webp'));
   for (const name of names) {
-    const page = name === 'devices' ? 'downloads/index.html' : 'index.html';
+    const page = name === 'devices' ? 'downloads/index.html' : name === 'hero' ? 'product/index.html' : 'index.html';
     const original = await readFile(path.join(directory, name + '.webp'));
     const image = tags(htmlPages.get(path.join(dist, page))).find(tag =>
       tag.name === 'img' && tag.attrs.src?.includes('/_astro/' + name + '.'));
@@ -366,13 +377,41 @@ test('官网介绍插图有明确来源，构建保留原图', async () => {
 test('视频合集、独立页与首页主推片一致，影片按需加载，封面和原片完整', async () => {
   const home = tags(htmlPages.get(path.join(dist, 'index.html')));
   const list = tags(htmlPages.get(path.join(dist, 'videos/index.html')));
-  const links = list.filter(tag => tag.name === 'a' && /^\/hive\/videos\/[\w-]+\/$/.test(tag.attrs.href));
+  const links = list.filter(tag => tag.name === 'a' && 'data-terms' in tag.attrs && /^\/hive\/videos\/[\w-]+\/$/.test(tag.attrs.href));
   assert.ok(links.length > 0);
   const paths = links.map(tag => tag.attrs.href);
   const picks = home.filter(tag => 'data-watch' in tag.attrs);
   assert.equal(picks[0].attrs.href, paths[0]);
-  assert.equal(new Set(picks.map(a => a.attrs.href)).size, 6);
-  assert.equal(picks.at(-1).attrs.href, base + 'videos/city-as-usual/');
+  assert.deepEqual(paths, films.map(film => base + 'videos/' + film.slug + '/'));
+  assert.deepEqual(new Set(picks.map(a => a.attrs.href)), new Set(paths));
+  assert.equal(home.filter(t => 'data-topic' in t.attrs).length, 3);
+  assert.ok(links.every(link => 'data-watch' in link.attrs && link.attrs['aria-haspopup'] === 'dialog'));
+  for (const page of [home, list, tags(htmlPages.get(path.join(dist, 'product/index.html')))]) {
+    assert.equal(page.filter(t => t.name === 'dialog' && 'data-player' in t.attrs).length, 1);
+    const data = page.filter(t => 'data-film-info' in t.attrs);
+    assert.deepEqual(data.map(t => t.attrs['data-page']), paths);
+    for (const {attrs} of page.filter(t => 'data-watch' in t.attrs)) {
+      assert.ok(paths.includes(attrs.href));
+      assert.equal(attrs['data-source'], base + 'films/' + attrs.href.split('/').at(-2) + '.mp4');
+    }
+  }
+  const previews = home.filter(t => t.attrs['data-preview']);
+  const files = (await readdir(path.join(root, 'public/media/previews'))).filter(file => file.endsWith('.mp4'));
+  assert.equal(previews.length, files.length);
+  const clips = await verifyFilmClips(dist);
+  assert.deepEqual(clips, new Set(['/media/telchina/rain.mp4', ...files.map(file => '/media/previews/' + file)]));
+  for (const { attrs } of previews) {
+    const file = attrs.href.split('/').at(-2) + '.mp4';
+    assert.ok(files.includes(file));
+    assert.equal(attrs['data-preview'], base + 'media/previews/' + file);
+    const preview = await readFile(routeFile(attrs['data-preview']));
+    assert.ok(preview.length < 250000 && preview.indexOf('moov') > 0 && preview.indexOf('moov') < preview.indexOf('mdat'));
+    assert.ok(preview.includes('vide') && !preview.includes('soun'), '预览没有音轨');
+  }
+  const hero = home.find(t => t.attrs.class === 'hero-visual');
+  assert.ok(hero?.attrs.src.includes('/_astro/hive-glass.'));
+  const heroAsset = await readFile(routeFile(hero.attrs.src));
+  assert.ok(heroAsset.length < 200000 && heroAsset.equals(await readFile(path.join(root,'src/assets/scenes/hive-glass.webp'))));
   assert.ok(home.findIndex(tag => tag.attrs.id === 'telchina') > home.findIndex(tag => tag.attrs.id === 'faq-heading'));
   const [rain] = home.filter(tag => tag.name === 'video' && 'data-rain' in tag.attrs);
   assert.equal(rain.attrs['data-rain'], base + 'media/telchina/rain.mp4');
@@ -381,10 +420,6 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
   assert.ok(['loop', 'muted', 'playsinline'].every(key => key in rain.attrs));
   const loop = await readFile(routeFile(rain.attrs['data-rain']));
   assert.ok(loop.length < 1_000_000 && loop.indexOf('moov') > 0 && loop.indexOf('moov') < loop.indexOf('mdat'));
-  for (const { attrs } of picks.slice(1)) {
-    assert.ok(paths.includes(attrs.href));
-    assert.equal(attrs['data-source'], base+'films/'+attrs.href.split('/').at(-2)+'.mp4');
-  }
   const modal = home.filter(tag => tag.name === 'dialog' && 'data-player' in tag.attrs);
   assert.equal(modal.length, 1);
   const originals = (await readdir(path.join(root, 'public/films'))).filter(name => name.endsWith('.mp4')).sort();
@@ -412,7 +447,7 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
       assert.ok(related.some(t => t.attrs.href === base + 'videos/city-as-usual/'));
     }
     if (slug === 'city-as-usual' || slug === 'xihe') assert.equal(guide, 'https://www.telchina.com.cn/gywm');
-    else assert.ok(guide.startsWith(base+'docs/'));
+    else assert.ok(guide.startsWith(base+'docs/') && guide.endsWith('?from=' + slug));
     const source = base + 'films/' + slug + '.mp4';
     if (index === 0) assert.equal(modal[0].attrs['data-file'], source);
     assert.equal(page.find(tag => 'data-player' in tag.attrs).attrs['data-file'], source);

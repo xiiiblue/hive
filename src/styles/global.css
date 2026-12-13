@@ -319,104 +319,85 @@ small {
   backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--line);
 }
-.nav-wrap, .brand, .desktop-nav, .desktop-nav a, .search-trigger, .mobile-actions {
+.site-header.on-dark {
+  background: #0a0c0f;
+  border-color: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+.on-dark .brand-mark { filter: invert(1) hue-rotate(190deg) brightness(2.12) saturate(1.4); }
+.on-dark .nav-wrap :focus-visible:not(.nav-panel a) { outline-color: var(--honey); }
+.nav-wrap, .brand, .desktop-nav, .desktop-nav a, .nav-group summary, .search-trigger, .mobile-actions {
   display: flex;
   align-items: center;
 }
-.nav-wrap {
-  height: var(--header-height);
-  justify-content: space-between;
-  gap: clamp(24px, 5vw, 88px);
+.nav-wrap { height: var(--header-height); justify-content: space-between; gap: clamp(48px, 6vw, 100px); }
+.brand { width: fit-content; gap: 8px; font: 750 1.58rem/1 -apple-system, BlinkMacSystemFont, Arial, sans-serif; letter-spacing: -.045em; }
+.brand-mark { width: 38px; height: 38px; object-fit: contain; }
+.desktop-nav { flex: 1; gap: clamp(30px, 3vw, 50px); height: 100%; font-weight: 550; font-size: .96rem; white-space: nowrap; }
+.nav-group { position: relative; }
+.nav-group summary, .film-nav {
+  list-style: none;
+  cursor: pointer;
+  padding-block: 12px;
+  gap: 6px;
+  opacity: .84;
 }
-.brand {
-  width: fit-content;
-  gap: 8px;
-  font: 750 1.65rem/1 -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-  letter-spacing: -.045em;
-}
-.brand-mark { width: 40px; height: 40px; object-fit: contain; }
-.desktop-nav {
-  flex: 1;
-  gap: clamp(16px, 1.86vw, 32px);
-  height: 100%;
-  font-size: .94rem;
-  color: var(--ink-secondary);
-  font-weight: 520;
-  white-space: nowrap;
-}
-.desktop-nav a:not(.nav-download) { height: 100%; position: relative; }
-.desktop-nav a:not(.nav-download)::after {
+.nav-group summary::-webkit-details-marker { display: none; }
+.nav-group summary svg { transform: rotate(90deg); transition: transform .2s; }
+.nav-group[open] summary svg { transform: rotate(-90deg); }
+.nav-group[open] summary, .desktop-nav :is(summary, .film-nav):is([aria-current],:hover) { opacity: 1; color: var(--accent); }
+.on-dark :is(.nav-group[open] summary, .desktop-nav :is(summary, .film-nav):hover) { color: var(--honey); }
+.nav-panel {
   position: absolute;
-  content: "";
-  left: 0;
-  right: 0;
-  bottom: 13px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--honey);
-  transform: scaleX(0);
-  transition: transform .18s;
-}
-.desktop-nav a:is([aria-current],:hover) { color: var(--ink); }
-.desktop-nav a[aria-current] { font-weight: 650; }
-.desktop-nav a:not(.nav-download):is([aria-current],:hover)::after { transform: scaleX(1); }
-.search-trigger {
-  background: transparent;
-  padding: 6px 0;
-  margin-left: auto;
-  gap: 8px;
-  font-size: .875rem;
-  color: var(--muted);
-}
-.search-trigger:hover { color: var(--ink); }
-.search-trigger kbd {
-  font: 500 .72rem/1.7 -apple-system, BlinkMacSystemFont, sans-serif;
+  left: -20px;
+  top: calc(100% + 4px);
+  width: 192px;
+  padding: 8px;
   border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 0 5px;
+  background: white;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  border-radius: 16px;
 }
-.desktop-nav .nav-download {
+.nav-panel a { padding: 11px 14px; border-radius: 10px; font-size: .92rem; gap: 12px; }
+.nav-panel a:hover, .nav-panel a[aria-current=page], .nav-panel a:focus-visible { background: var(--accent-soft); color: var(--accent); }
+.search-trigger { background: transparent; padding: 8px 0; margin-left: auto; gap: 9px; font-size: .875rem; opacity: .78; }
+.search-trigger:hover { opacity: 1; }
+.search-trigger kbd { font: 500 .72rem/1.7 -apple-system, BlinkMacSystemFont, sans-serif; border: 1px solid #8888; border-radius: 5px; padding: 0 5px; }
+.nav-download {
   gap: 8px;
-  padding: 9px 17px;
-  border-radius: 10px;
-  background: var(--ink);
+  padding: 8px 18px;
+  border-radius: 99px;
   color: white;
+  background: var(--ink);
+  border: 1px solid transparent;
   font-size: .875rem;
-  font-weight: 550;
   transition: background .2s;
 }
-.desktop-nav .nav-download:is([aria-current],:hover) { color: var(--ink); background: var(--honey); }
+.on-dark .nav-download { background: #ffffff08; border-color: #ffffff54; }
+.nav-download:is([aria-current],:hover) { color: var(--ink); background: var(--honey); }
 .mobile-actions, .mobile-nav { display: none; }
 .mobile-actions { gap: 3px; }
 .icon-button { width: 42px; height: 42px; display: grid; place-items: center; background: transparent; border-radius: 10px; }
-.icon-button:hover, .icon-button[aria-expanded="true"] { background: var(--accent-soft); }
+.icon-button:hover, .icon-button[aria-expanded="true"] { background: #8882; }
 [data-menu-toggle][aria-expanded="false"] svg:last-child,
 [data-menu-toggle][aria-expanded="true"] svg:first-child { display: none; }
 .mobile-nav {
   position: absolute;
   inset: 100% 0 auto;
-  padding: 6px 24px 16px;
+  padding: 6px 24px 24px;
+  grid-template-columns: 1fr 1fr;
+  color: var(--ink);
   background: var(--paper);
   border-block: 1px solid var(--line);
   max-height: calc(100dvh - var(--header-height));
   overflow: auto;
-  box-shadow: 0 20px 36px rgba(17, 17, 19, 0.08);
+  box-shadow: var(--shadow);
 }
-.mobile-nav a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px 4px;
-  font-size: .95rem;
-}
-.mobile-nav a + a { border-top: 1px solid var(--soft); }
-.mobile-nav a[aria-current] { color: var(--accent); font-weight: 650; }
-@media (max-width: 1240px) {
-  .nav-wrap { gap: 28px; }
-  .desktop-nav { gap: clamp(12px,1.55vw,19px); font-size: .89rem; }
-  .search-trigger span { display: none; }
-  .search-trigger { width: 32px; justify-content: center; }
-}
+.mobile-nav strong { font-size: .82rem; color: var(--muted); }
+.mobile-nav a { display: block; padding: 10px 0; font-size: .95rem; }
+.mobile-shortcuts { grid-column: 1 / -1; display: flex; gap: 28px; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 16px; font-weight: 620; }
+.mobile-nav a[aria-current=page] { color: var(--accent); font-weight: 650; }
 
 /* 通用文档卡片 */
 .doc-card-grid {

@@ -1,5 +1,17 @@
 import './search';
 
+// 直接打开旧的首页链接时，浏览器也能找到收起的演示与原图。
+function showLinkedSection() {
+  const section = document.getElementById(location.hash.slice(1));
+  const details = section?.closest<HTMLDetailsElement>('details.supplement');
+  if (section && details && !details.open) {
+    details.open = true;
+    section.scrollIntoView({ block: 'start' });
+  }
+}
+showLinkedSection();
+window.addEventListener('hashchange', showLinkedSection);
+
 const lightbox = document.querySelector<HTMLDialogElement>('#image-lightbox');
 const lightboxImage = document.querySelector<HTMLImageElement>('#lightbox-image');
 const lightboxBody = document.querySelector<HTMLElement>('.lightbox-body');
@@ -84,6 +96,8 @@ document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(group => {
     }
     playback.addEventListener('click', () => play(timer === undefined));
     document.querySelector('[data-demo]')?.addEventListener('click', () => {
+      const disclosure = group.closest('details');
+      if (disclosure) disclosure.open = true;
       activate(0);
       play(!reduced.matches);
     });

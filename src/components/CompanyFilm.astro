@@ -23,7 +23,7 @@ import logo from '../assets/scenes/telchina.webp';
       </a>
       <a class="about" href={companySite} target="_blank" rel="noopener noreferrer">了解泰华智慧<Icon name="external" size={17}/></a>
     </div>
-    <a class="xihe" href={filmPage(xiheFilm)}>
+    <a class="xihe" href={filmPage(xiheFilm)} data-watch data-source={filmFile(xiheFilm)} aria-haspopup="dialog">
       <img src={xiheFilm.poster.src} alt="雨夜街道上的路灯与车流" loading="lazy" width="96" height="54" />
       <span>{xiheFilm.topic}<strong>《{xiheFilm.title}》 · {timestamp(xiheFilm.seconds)}</strong></span>
       <Icon name="arrow" size={18}/>

@@ -1,14 +1,14 @@
 ---
-import SceneMotion from "../components/SceneMotion.astro";
+import FilmPlayer from '../components/FilmPlayer.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Icon from '../components/Icon.astro';
 import ManualDiagram from '../components/ManualDiagram.astro';
 import CompanyFilm from '../components/CompanyFilm.astro';
 import FeaturedFilm from '../components/FeaturedFilm.astro';
-import { films, filmPage, timestamp } from '../lib/videos';
+import { films, filmFile, filmPage, timestamp } from '../lib/videos';
 import WorkScenes from '../components/WorkScenes.astro';
 import { url } from '../lib/content';
-import hero from '../assets/illustrations/hero.webp';
+import hero from '../assets/scenes/hive-glass.webp';
 import employee from '../assets/illustrations/employee.webp';
 import admin from '../assets/illustrations/admin.webp';
 import developer from '../assets/illustrations/developer.webp';
@@ -48,52 +48,55 @@ const questions = [
 ];
 ---
 <SiteLayout description="HiveOS蜂巢为企业内网的每位员工提供独立的AI工作空间。看看AI如何整理工单、更新周报、协助处理业务，查阅员工手册、管理员手册和开发指南。">
-  <section class="hero container" aria-labelledby="home-title">
-    <div class="hero-copy">
-      <p class="hero-tag"><Icon name="boxes" size={18} />蜂巢 · 企业内网智能体平台</p>
-      <h1 id="home-title">让每位员工<br />拥有专属<span>AI分身</span></h1>
-      <p class="hero-lead">让AI帮你查资料、核对工单、生成周报。<br />文件和常用做法留在工作空间，下次接着用。</p>
-      <div class="button-row">
-        <a class="button primary" href={url('/docs/product/get-started/')}>快速开始<Icon size={19} /></a>
-        <a class="button" href={filmPage(films[0])} data-watch aria-haspopup="dialog"><Icon name="demo" size={20} />认识蜂巢 · {timestamp(films[0].seconds)}</a>
+  <div class="cinema">
+    <section class="hero" aria-labelledby="home-title">
+      <img class="hero-visual" src={hero.src} width={hero.width} height={hero.height}
+        fetchpriority="high" alt="黑色蜂巢中亮起一格琥珀色的六边形" aria-hidden="true" />
+      <div class="hero-copy container">
+        <p class="hero-tag">泰华智能体蜂巢</p>
+        <h1 id="home-title">让每位员工<br/>拥有专属AI分身</h1>
+        <p class="hero-lead">在企业内网，帮你查资料、核对工单、生成周报。<br/>文件和经验留在你的工作空间，下次接着用。</p>
+        <div class="hero-actions">
+          <a class="watch-intro" href={filmPage(films[0])} data-watch data-source={filmFile(films[0])} aria-haspopup="dialog">
+            <Icon name="play" size={18} />观看《{films[0].title}》<span>{timestamp(films[0].seconds)}</span>
+          </a>
+          <a href={url('/docs/product/get-started/')}>快速开始<Icon size={18} /></a>
+        </div>
       </div>
-      <div class="hero-more">
-        <a href="#films">按场景看视频<Icon name="chevron" size={15}/></a>
-        <a href="#examples" data-demo>图文场景演示<Icon name="chevron" size={15}/></a>
-      </div>
+    </section>
+    <FeaturedFilm />
+  </div>
+
+  <section class="container learn" aria-labelledby="learn-title">
+    <div class="guide-heading">
+      <h2 id="learn-title">使用指南</h2>
+      <a class="inline-link" href={url('/docs/')}>文档中心<Icon size={17} /></a>
     </div>
-    <div class="assistant-scene">
-      <img class="hero-visual" src={hero.src} width={hero.width} height={hero.height} fetchpriority="high"
-        alt="蜂巢小助手在笔记本电脑上工作，身边连接着文件夹、代码和报表" />
-      <SceneMotion scene="bee" />
-    </div>
+    <nav class="guides" aria-label="按角色开始">
+      {guides.map(([image, title, detail, href]) => (
+        <a href={url(href)}>
+          <img src={image} alt={title + '插图'} aria-hidden="true" loading="lazy" width="80" height="80" />
+          <div><strong>{title}</strong><span>{detail}</span></div>
+          <Icon name="chevron" size={18} />
+        </a>
+      ))}
+    </nav>
   </section>
 
-  <FeaturedFilm />
-  <nav class="container guides" aria-label="按角色开始">
-    {guides.map(([image, title, detail, href]) => (
-      <a href={url(href)}>
-        <img src={image} alt={title + '插图'} aria-hidden="true" width="80" height="80" />
-        <div><strong>{title}</strong><span>{detail}</span></div>
-        <Icon name="arrow" size={20} />
-      </a>
-    ))}
-  </nav>
-
-  <WorkScenes />
-
-  <section class="container section" id="workspace-continuity" aria-labelledby="continuity-title">
-    <ManualDiagram name="workspace-continuity">
-      <a class="inline-link" href={url('/docs/employee/07-workspace/')}>工作空间和文件管理<Icon size={16} /></a>
-    </ManualDiagram>
-  </section>
-
+  <details class="supplement">
+    <summary class="container"><Icon name="workspace" size={21}/>图文演示<span>跟着工单做一次周报</span><Icon name="chevron"/></summary>
+    <WorkScenes />
+  </details>
+  <details class="supplement">
+    <summary class="container"><Icon name="layers" size={21}/>工作空间<span>看三次采购对账如何复用文件与技能</span><Icon name="chevron"/></summary>
+    <div class="container" id="workspace-continuity">
+      <ManualDiagram name="workspace-continuity">
+        <a class="inline-link" href={url('/docs/employee/07-workspace/')}>工作空间和文件管理<Icon size={16} /></a>
+      </ManualDiagram>
+    </div>
+  </details>
   <section class="container common-questions" aria-labelledby="faq-heading">
-    <div>
-      <span class="eyebrow">使用指南</span>
-      <h2 id="faq-heading">常见问题</h2>
-      <a class="inline-link" href={url('/docs/')}>浏览全部文档<Icon size={17} /></a>
-    </div>
+    <h2 id="faq-heading">常见问题</h2>
     <div class="questions">
       {questions.map(({title, text, link, action}) => (
         <details>
@@ -105,4 +108,5 @@ const questions = [
     </div>
   </section>
   <CompanyFilm />
+  <FilmPlayer film={films[0]} modal />
 </SiteLayout>

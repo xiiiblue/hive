@@ -1,124 +1,147 @@
 ---
-import SceneMotion from "./SceneMotion.astro";
+import { existsSync } from 'node:fs';
+import type { ImageMetadata } from 'astro';
 import Icon from './Icon.astro';
-import FilmPlayer from './FilmPlayer.astro';
-import { filmPage, filmFile, filmBySlug, films, timestamp } from '../lib/videos';
+import { categories, companyFilm, filmFile, filmPage, films, timestamp } from '../lib/videos';
 import { url } from '../lib/content';
-import lighting from '../assets/scenes/city-lighting.webp';
-import water from '../assets/scenes/wecom-water.webp';
-import skills from '../assets/scenes/team-skills.webp';
-import costs from '../assets/scenes/usage-budget.webp';
 
-const picks = [
-  { slug: 'city-lighting', label: '城市照明', still: lighting, title: '60盏路灯没亮，', question: '先查哪一段？',
-    copy: '从全市亮灯率查到滨江路，对比两晚的记录，找出需要优先巡查的灯杆。' },
-  { slug: 'wecom-water', label: '城管值班', still: water, title: '一夜雨后，', question: '哪些积水点待核实？',
-    copy: '跟着值班员查台账，按街道找出未办结的积水点，再看哪一处上报最早。片中单聊为示意。' },
-  { slug: 'team-skills', label: '团队协作', still: skills, title: '老同事的审查方法，', question: '新人也能用吗？',
-    copy: '把核预算、对日期、查附件的步骤做成团队技能。审核通过后，同事可以安装试用。' },
-  { slug: 'usage-budget', label: '企业管理', still: costs, title: '调用AI最多的部门，', question: '费用也最高吗？',
-    copy: '用一组模拟数据比较三个部门的用量和费用，查看预算提醒，了解硬限制的作用。' },
-].map(p => ({...p, film: filmBySlug(p.slug)}));
+const shots = import.meta.glob<{default: ImageMetadata}>('../assets/scenes/*.webp', { eager: true });
+const topics = categories.filter(name => name !== films[0].category && name !== companyFilm.category);
 ---
-<section class="container premiere" id="films" aria-labelledby="film-title">
+<section class="premiere container" id="films" aria-labelledby="film-title">
   <div class="shelf">
-    <h2 id="film-title">精选演示</h2>
-    <a href={url('/videos/')}>全部{films.length}支视频<Icon size={18} /></a>
-  </div>
-  <div class="stage">
-    <div class="selectors" aria-label="选择演示场景" role="group">
-      {picks.map(({label,film},i)=>
-        <a href={filmPage(film)} data-pick aria-controls={'story-'+film.slug} aria-current={i===0?'true':undefined}>{label}</a>
-      )}
-    </div>
-    <div aria-live="polite">
-      {picks.map(({title,question,still,copy,film}, i)=>(
-        <article hidden={i!==0} id={'story-'+film.slug}>
-          <div class="art">
-            <img src={still.src} width={still.width} height={still.height} alt={film.title+"影片画面"} decoding="async" />
-            {film.slug === "city-lighting" && <SceneMotion scene="road" />}
-          </div>
-          <div class="story">
-            <h3>{title}<br/>{question}</h3>
-            <p>{copy}</p>
-            <div class="actions">
-              <a href={filmPage(film)} data-watch data-source={filmFile(film)} data-title={film.title}
-                 aria-label={'播放《'+film.title+'》'} aria-haspopup="dialog">
-                <Icon name="play" size={16}/>播放<span>{timestamp(film.seconds)}</span>
-              </a>
-              <a href={filmPage(film)}>分章节观看<Icon name="chevron" size={16}/></a>
-            </div>
-          </div>
-        </article>
+    <h2 id="film-title">场景影片</h2>
+    <div class="topics" role="group" aria-label="选择影片分类">
+      {topics.map((label, i) => (
+        <button type="button" data-topic aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={'topic-' + i}>{label}</button>
       ))}
     </div>
+    <a class="all-films" href={url('/videos/')}>全部{films.length}支影片<Icon size={17}/></a>
   </div>
+  {topics.map((label, i) => (
+    <div id={'topic-' + i} class="reel" hidden={i !== 0}>
+      {films.filter(f => f.category === label).map(film => {
+        const still = shots['../assets/scenes/' + film.slug + '.webp']?.default ?? film.poster;
+        const preview = '/media/previews/' + film.slug + '.mp4';
+        return (
+          <a data-preview={existsSync('public' + preview) ? url(preview) : undefined}
+            data-watch data-source={filmFile(film)} href={filmPage(film)}
+            aria-haspopup="dialog" aria-label={'播放《' + film.title + '》 ' + timestamp(film.seconds)}>
+            <div class="still">
+              <img src={still.src} loading="lazy" alt={film.topic + '影片画面'} aria-hidden="true"
+                width={still.width} height={still.height} decoding="async" />
+              <span class="play"><Icon name="play" size={14} /></span>
+              <span class="time">{timestamp(film.seconds)}</span>
+            </div>
+            <h3>{film.title}</h3>
+          </a>
+        );
+      })}
+    </div>
+  ))}
 </section>
-<FilmPlayer film={films[0]} modal />
 <script>
-  const picks = document.querySelectorAll<HTMLAnchorElement>('[data-pick]');
-  for (const pick of picks) {
-    pick.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      for (const item of picks) {
-        const panel = document.getElementById(item.getAttribute('aria-controls')!)!;
-        panel.hidden = item !== pick;
-        if (item === pick) item.setAttribute('aria-current', 'true');
-        else item.removeAttribute('aria-current');
-      }
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-topic]');
+  function selectTopic(button: HTMLButtonElement) {
+    for (const item of buttons) {
+      item.setAttribute('aria-pressed', String(item === button));
+      document.getElementById(item.getAttribute('aria-controls')!)!.hidden = item !== button;
+    }
+  }
+  for (const button of buttons) {
+    if (button.getAttribute('aria-controls') === history.state?.filmTopic) selectTopic(button);
+    button.addEventListener('click', () => {
+      selectTopic(button);
+      history.replaceState({ ...history.state, filmTopic: button.getAttribute('aria-controls') }, '');
     });
   }
+
+  // 鼠标在海报上停留才取四秒无声片段。触屏、节流与减少动画模式只显示静态图。
+  const previewMode = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const preview = document.createElement('video');
+  preview.muted = true;
+  preview.playsInline = true;
+  preview.setAttribute('aria-hidden', 'true');
+  let pending: number | undefined;
+  function stopPreview() {
+    clearTimeout(pending);
+    if (!preview.isConnected) return;
+    preview.pause();
+    preview.remove();
+    preview.classList.remove('playing');
+    preview.removeAttribute('src');
+    preview.load();
+  }
+  preview.addEventListener('playing', () => preview.classList.add('playing'));
+  preview.addEventListener('ended', stopPreview);
+  for (const card of document.querySelectorAll<HTMLAnchorElement>('[data-preview]')) {
+    card.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || !previewMode.matches || connection?.saveData) return;
+      stopPreview();
+      pending = window.setTimeout(() => {
+        if (document.hidden || document.querySelector('dialog[open]') || !card.matches(':hover')) return;
+        card.querySelector('.still')!.append(preview);
+        preview.src = card.dataset.preview!;
+        void preview.play().catch(error => { if (error.name !== 'AbortError') stopPreview(); });
+      }, 400);
+    });
+    card.addEventListener('pointerleave', stopPreview);
+    card.addEventListener('click', stopPreview);
+  }
+  previewMode.addEventListener('change', stopPreview);
+  document.addEventListener('visibilitychange', stopPreview);
 </script>
 <style>
-  .premiere { margin-bottom: clamp(40px,5vw,72px); }
-  .shelf, .shelf a, .selectors, .actions, .actions a { display:flex; align-items:center; }
-  .shelf { justify-content:space-between; margin-bottom:20px; }
-  .shelf h2 { font-size:clamp(1.5rem,2.2vw,2rem); }
-  .shelf a { font-weight:600; gap:8px; font-size:.95rem; }
-  .shelf a:hover { color:var(--accent); }
-  .stage { --pad: clamp(30px,4vw,62px); position:relative; isolation:isolate; overflow:hidden; background:#081925; color:white; border-radius:var(--radius-xl); }
-  .selectors { position:relative; gap:clamp(18px,2.6vw,38px); z-index:1; margin:0 var(--pad); padding-top:calc(var(--pad)*.52); }
-  .selectors a { color:#bfd0db; font-weight:550; padding:10px 0; border-bottom:3px solid transparent; }
-  .selectors a[aria-current] { color:var(--honey); border-color:var(--honey); }
-  .stage a:hover { color:white; }
-  .stage a:focus-visible { outline-color:var(--honey); }
-  .art img { width:100%; height:100%; object-fit:cover; object-position:inherit; }
-  .art { position:absolute; right:0; top:0; height:100%; width:58%; z-index:-1; object-position:100% 50%; mask-image:linear-gradient(90deg,transparent 0%,#000 34%); }
-  #story-team-skills .art { object-position: center; width:48%; height:85%; top:7.5%; right:4%; mask-image:none; }
-  #story-team-skills img { object-fit:contain; }
-  .story { padding:clamp(24px,3vw,42px) var(--pad) var(--pad); }
-  h3 { font-size:clamp(2rem,3.36vw,3.05rem); color:#fff; letter-spacing:-.025em; line-height:1.28; }
-  p { margin:18px 0 28px; width:44%; max-width:25em; color:#cfdee6; line-height:1.8; min-height:3.6em; text-wrap:pretty; }
-  #story-city-lighting .art {object-position:center; z-index:0; pointer-events:none;}
-  #story-city-lighting .story {position:relative;pointer-events:none;}
-  #story-city-lighting h3 {width:fit-content;}
-  #story-city-lighting .story :is(h3,p,a) {pointer-events:auto;}
-  .actions { gap:26px; }
-  .actions a { gap:7px; font-size:.95rem; font-weight:600; min-height:46px; }
-  .actions a:first-child { background:var(--honey); border-radius:10px; padding:0 20px; color:var(--ink); }
-  .actions a:first-child:hover { background:#ffd04a; }
-  .actions :global(svg:first-child) { fill:currentColor; }
-  .actions span { padding-left:10px; margin-left:4px; border-left:1px solid #18191c44; font:600 .86rem/1.2 system-ui; }
-  @media (prefers-reduced-motion:no-preference) { article:not([hidden]) { animation:appear .28s ease-out; } }
-  @keyframes appear { from { opacity:.45; } }
-  @media(max-width:960px) {
-    .story p { width:48%; min-height:5.4em; font-size:.94rem; }
-    .art { width:55%; object-position:60% center; }
+  .premiere { padding: 18px 0 clamp(48px,5vw,80px); }
+  .shelf, .topics, .all-films { display: flex; align-items: center; }
+  .shelf { gap: clamp(24px,3.5vw,54px); margin-bottom: 22px; }
+  .shelf h2 { font-size: clamp(1.55rem,2.1vw,2rem); color: white; }
+  .topics { gap: clamp(18px,2.2vw,36px); }
+  .topics button, .all-films {
+    position: relative; background: none; padding: 8px 0; color: #b1b2b6; font-size: .96rem; font-weight: 540;
   }
-  @media(max-width:760px) {
-    .shelf { margin-bottom:14px; }
-    .shelf a { font-size:.87rem; }
-    .stage { --pad:clamp(16px,4.8vw,32px); border-radius:16px; }
-    .selectors { padding-top:9px; justify-content:space-between; gap:0; font-size:clamp(.74rem,3.52vw,1rem); }
-    article { position:relative; overflow:hidden; isolation:isolate; }
-    .art { width:100%; max-width:none; height:min(60vw,380px); object-position:center 47%; right:0; top:0; mask-image:linear-gradient(180deg,transparent,#000 21%,#000 52%,transparent 93%); }
-    #story-team-skills .art { width:100%; height:min(42vw,272px); top:4px; right:0; }
-    .story { padding-top:min(43vw,280px); }
-    h3 {font-size:clamp(1.58rem,6vw,2.2rem);}
-    .story p { width:100%; margin:12px 0 19px; font-size:.89rem; min-height:5.4em; }
-    .actions {gap:16px;}
-    .actions a {font-size:.86rem;}
-    .actions a:first-child {padding:0 12px;}
+  .topics button[aria-pressed=true] { color: var(--honey); }
+  .topics button[aria-pressed=true]::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: currentColor;
+  }
+  .all-films { margin-left: auto; gap: 10px; color: #d1d1d2; font-size: .9rem; }
+  .all-films:hover, .topics button:hover { color: white; }
+  .reel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px clamp(14px,1.55vw,24px); }
+  .reel a { display: block; border-radius: 12px; }
+  .still { position: relative; overflow: hidden; border-radius: 12px; aspect-ratio: 16/9; background: #16232f; }
+  .still :global(video) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; z-index: 2; transition: opacity .25s; pointer-events: none; }
+  .still :global(video.playing) { opacity: 1; }
+  .still::after {
+    position: absolute; content: ''; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #ffffff18;
+    background: linear-gradient(0deg, #02060bbc, transparent 45%);
+  }
+  .still img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .reel a[href$='/city-lighting/'] img { object-position: center 80%; }
+  .reel a[href$='/wecom-water/'] img { object-position: center 62%; }
+  .play, .time { position: absolute; z-index: 1; }
+  .time { bottom: 10px; right: 14px; font: 530 .85rem/1.6 system-ui; font-variant-numeric: tabular-nums; }
+  .play {
+    left: 13px; bottom: 12px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #ffffffa3;
+    background: #131a2266; display: grid; place-items: center; backdrop-filter: blur(8px); transition: background .2s;
+  }
+  .play :global(svg) { fill: currentColor; margin-left: 2px; }
+  .reel h3 { color: #f8f8f8; letter-spacing: 0; font-weight: 570; margin: 14px 0 0; font-size: clamp(1.02rem,1.2vw,1.14rem); line-height: 1.5; text-wrap: pretty; }
+  .reel a:is(:hover,:focus-visible) img { transform: scale(1.055); }
+  .reel a:is(:hover,:focus-visible) .play { color: var(--ink); border-color: var(--honey); background: var(--honey); }
+  @media(max-width: 960px) {
+    .reel { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+  @media(max-width: 740px) {
+    .shelf { flex-wrap: wrap; row-gap: 10px; margin-bottom: 18px; }
+    .topics { order: 1; width: 100%; gap: 24px; }
+    .all-films { font-size: .85rem; gap: 6px; }
+    .topics button { font-size: .89rem; }
+    .reel { gap: 20px 12px; }
+    .reel h3 { font-size: .92rem; margin-top: 8px; }
+    .still { border-radius: 8px; }
+    .time { bottom: 6px; right: 9px; font-size: .74rem; }
+    .play { bottom: 8px; left: 8px; width: 24px; height: 24px; }
+    .play :global(svg) { width: 10px; }
   }
 </style>

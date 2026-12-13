@@ -1,7 +1,7 @@
 ---
 import FilmCover from './FilmCover.astro';
 import Icon from './Icon.astro';
-import { companyFilm, categories, filmPage, films } from '../lib/videos';
+import { companyFilm, categories, filmFile, filmPage, films } from '../lib/videos';
 const groups = categories.map((label,i)=>({
   label, id: 'collection-'+(i+1),
   items: films.filter(f=>f.category===label)
@@ -20,13 +20,13 @@ const groups = categories.map((label,i)=>({
     <h2>{label}</h2>
     <div class="grid">
     {items.map(film=>(
-      <a href={filmPage(film)} data-terms={[film.category,film.topic,film.title,film.description,...film.chapters.map(c=>c.title+' '+c.summary)].join(' ')}>
+      <a href={filmPage(film)} aria-haspopup="dialog" data-watch data-source={filmFile(film)} data-terms={[film.category,film.topic,film.title,film.description,...film.chapters.map(c=>c.title+' '+c.summary)].join(' ')}>
         <FilmCover film={film} lazy={label === companyFilm.category} />
         <div class="info">
           <span class="eyebrow">{film.topic}</span>
           <h3>{film.title}</h3>
           <p>{film.description}</p>
-          {items.length===1 && <span class="inline-link">观看视频<Icon size={17}/></span>}
+          {items.length===1 && <span class="inline-link">播放影片<Icon size={17}/></span>}
         </div>
       </a>
     ))}
@@ -55,10 +55,19 @@ const groups = categories.map((label,i)=>({
     status.hidden = !terms.length;
     status.textContent = total ? '找到' + total + '支视频' : '没有匹配的视频。试试“照明”“知识库”或“预算”。';
   };
+  if (history.state?.filmQuery) field.value = history.state.filmQuery;
   field.addEventListener('input', update);
+  // 只在实际打开影片时保存筛选词，不为每次按键改写历史。
+  list.addEventListener('click', event => {
+    if ((event.target as Element).closest('[data-watch]')) {
+      history.replaceState({ ...history.state, filmQuery: field.value }, '');
+    }
+  }, {capture: true});
+  update();
   window.addEventListener('pageshow', update);
   document.querySelectorAll('.film-tools nav a').forEach(link => link.addEventListener('click', () => {
     field.value = '';
+    history.replaceState({ ...history.state, filmQuery: '' }, '');
     update();
   }));
 </script>
@@ -72,22 +81,22 @@ const groups = categories.map((label,i)=>({
  @media(max-width:870px){.film-tools{display:grid;grid-template-columns:1fr}input{flex:1}label{grid-row:1}}
 
  nav {display:flex; gap:10px; flex-wrap:wrap;}
- nav a{background:var(--bg-subtle);border:1px solid var(--line);padding:8px 18px;border-radius:28px;font-weight:550}
+ nav a{background:var(--bg-subtle);border:1px solid var(--line);padding:7px 15px;border-radius:28px;font-weight:550}
  nav span{margin-left:10px;color:var(--muted);font-size:.85rem}
  nav a:hover{background:var(--accent-soft);border-color:var(--accent-border)}
- h2{font-size:1.65rem;margin:52px 0 22px}
+ h2{font-size:1.5rem;margin:42px 0 20px}
  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 28px}
  .grid a{border-radius:14px;display:block;min-width:0}
  .grid a:hover h3{color:var(--accent)}
- h3{font-size:1.23rem;line-height:1.45;margin:6px 0 8px;text-wrap:pretty}
+ h3{font-size:1.1rem;line-height:1.45;margin:6px 0 8px;text-wrap:pretty}
  .info{padding-top:16px}
- p{color:var(--muted);font-size:.96rem}
- .intro{background:var(--bg-subtle);border-radius:20px;padding:clamp(20px,3vw,36px)}
- .intro h2{font-size:1rem;margin:0 0 15px;color:var(--muted)}
+ p{color:var(--muted);font-size:.9rem}
+ .intro{padding:0}
+ .intro h2{margin-top:0}
  .intro .grid{grid-template-columns:1fr}
- .intro a{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:5%}
+ .intro a{display:grid;grid-template-columns:minmax(280px,36%) 1fr;align-items:center;gap:5%}
  .intro .info{padding:0}
- .intro h3{font-size:2rem;margin:10px 0}
+ .intro h3{font-size:1.8rem;margin:10px 0}
  .intro p{font-size:1.05rem;max-width:26em}
  .inline-link{margin-top:20px}
  .grid:has(>a:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}

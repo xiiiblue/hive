@@ -4,19 +4,20 @@ import Icon from './Icon.astro';
 <dialog id="site-search" class="search-dialog" aria-labelledby="search-title">
   <div class="search-bar">
     <Icon name="search" size={23} />
-    <label for="site-query" class="sr-only" id="search-title">搜索蜂巢文档</label>
-    <input id="site-query" type="search" placeholder="搜索功能、操作或技术概念…" autocomplete="off" aria-controls="search-results" />
+    <label for="site-query" class="sr-only" id="search-title">搜索影片和文档</label>
+    <input id="site-query" type="search" placeholder="搜索影片和文档" autocomplete="off" aria-controls="search-results" />
     <button type="button" class="key-button" data-close-search aria-label="关闭搜索">Esc</button>
   </div>
   <div class="search-suggestions">
     <span>试试搜索</span>
-    {['知识库', '绑定', '开放API', '备份'].map(term => <button type="button" data-search-query={term}>{term}</button>)}
+    {['城市照明', '周报', '知识库', '开放API'].map(term => <button type="button" data-search-query={term}>{term}</button>)}
   </div>
   <div id="search-results" class="search-results">
-    <p class="search-hint">输入功能名、操作步骤或接口路径。多个关键词之间用空格分隔。</p>
+    <p class="search-hint">输入片名、章节、操作步骤或接口路径。多个关键词之间用空格分隔。</p>
   </div>
   <div class="search-foot">
-    <span id="search-status" role="status">搜索范围为全部文档</span>
+    <span id="search-status" role="status">搜索全部影片、章节和文档</span>
+    <span id="search-selection" class="sr-only" aria-live="polite"></span>
     <span>↑ ↓ 选择　↵ 打开</span>
   </div>
 </dialog>

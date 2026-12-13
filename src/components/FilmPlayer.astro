@@ -1,7 +1,8 @@
 ---
+import Link from '@lucide/astro/icons/link';
 import Icon from './Icon.astro';
 import FilmCover from './FilmCover.astro';
-import { cityStories, companyFilm, filmFile, filmPage, timestamp, type Film } from '../lib/videos';
+import { cityStories, companyFilm, filmFile, filmPage, films, timestamp, viewingPath, type Film } from '../lib/videos';
 
 interface Props { film: Film; modal?: boolean }
 const { film, modal = false } = Astro.props;
@@ -13,10 +14,15 @@ const storyFiles = cityStories.map(filmFile);
   {modal && (
     <div class="film-bar">
       <strong>{film.title}</strong>
-      <a href={filmPage(film)}>分章节观看<Icon name="external" size={16} /></a>
+      <a href={filmPage(film)} data-film-page>影片详情<Icon name="external" size={16} /></a>
+      <button type="button" data-copy-film>
+        <Link size={16} stroke-width={1.8} aria-hidden="true" />
+        <span aria-live="polite">复制链接</span>
+      </button>
       <button type="button" data-dismiss aria-label="关闭视频" autofocus><Icon name="close" size={22} /></button>
     </div>
   )}
+  {modal && <input data-film-address hidden readonly aria-label="请复制影片地址" />}
   <div class="film-stage">
     {!modal && (
       <a href={src} data-watch aria-label={'播放《' + film.title + '》'}>
@@ -36,7 +42,33 @@ const storyFiles = cityStories.map(filmFile);
       </div>
     )}
   </div>
-  {!modal && (
+  {modal ? (
+    <div class="film-sidebar">
+      <nav class="chapters" aria-label="视频章节">
+        <h2>本片章节</h2>
+        <div data-chapter-list></div>
+      </nav>
+      <a data-film-guide>
+        <Icon name="book" size={18} />
+        <span><small>操作指南</small><strong></strong></span>
+        <Icon name="external" size={16} />
+      </a>
+      {films.map(item => {
+        const { guide, label } = viewingPath(item);
+        return (
+          <template data-film-info={filmFile(item)} data-title={item.title} data-page={filmPage(item)}
+            data-poster={item.poster.src} data-guide={guide.startsWith('/') ? guide + '?from=' + item.slug : guide}
+            data-guide-label={label}>
+            {item.chapters.map(chapter => (
+              <button type="button" data-start={chapter.start}>
+                <span>{timestamp(chapter.start)}</span><strong>{chapter.title}</strong>
+              </button>
+            ))}
+          </template>
+        );
+      })}
+    </div>
+  ) : (
     <nav class="chapters" aria-label="视频章节">
       <h2>本片章节</h2>
       {film.chapters.map(chapter => (
@@ -57,30 +89,36 @@ const storyFiles = cityStories.map(filmFile);
   const error = player.querySelector<HTMLElement>('[data-film-error]')!;
   const cover = player.querySelector<HTMLElement>('.film-stage > [data-watch]');
   const after = player.querySelector<HTMLElement>('[data-stories]');
-  const chapters = [...player.querySelectorAll<HTMLButtonElement>('[data-start]')];
+  let chapters = [...player.querySelectorAll<HTMLButtonElement>('[data-start]')];
   let position = 0;
   const introFile = player.dataset.file!;
   const resume = new Map<string, number>();
-  const modalTitle = dialog?.querySelector('strong');
-  const introTitle = modalTitle?.textContent ?? '';
-
-  function highlight() {
-    const current = chapters.filter(button => Number(button.dataset.start) <= video.currentTime).at(-1);
-    for (const button of chapters) {
-      if (button === current) button.setAttribute('aria-current', 'time');
-      else button.removeAttribute('aria-current');
+  function highlight(time = video.currentTime) {
+    const current = chapters.filter(button => Number(button.dataset.start) <= time).at(-1);
+    if (!current || current.hasAttribute('aria-current')) return;
+    for (const button of chapters) button.removeAttribute('aria-current');
+    current.setAttribute('aria-current', 'time');
+    if (dialog?.open) {
+      const list = current.parentElement!;
+      const top = current.offsetTop;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (top + current.offsetHeight > list.scrollTop + list.clientHeight) {
+        list.scrollTop = top + current.offsetHeight - list.clientHeight;
+      }
     }
   }
 
-  function watch(start: number) {
-    if (dialog && !dialog.open) dialog.showModal();
+  function watch(start: number, play = true) {
     if (cover) cover.hidden = true;
     if (after) after.hidden = true;
     video.hidden = false;
     error.hidden = true;
     position = start;
+    video.preload = play ? 'none' : 'metadata';
     if (video.getAttribute('src') !== player.dataset.file || video.error) video.src = player.dataset.file!;
     if (video.readyState >= HTMLMediaElement.HAVE_METADATA) video.currentTime = position;
+    highlight(position);
+    if (!play) return;
     // 在点击事件内请求播放，保留手机浏览器要求的用户手势。
     void video.play().catch(reason => {
       if (reason.name !== 'AbortError' && reason.name !== 'NotAllowedError') error.hidden = false;
@@ -99,45 +137,136 @@ const storyFiles = cityStories.map(filmFile);
     if (position) video.currentTime = position;
     highlight();
   });
-  video.addEventListener('timeupdate', highlight);
-  video.addEventListener('error', () => { if (video.hasAttribute('src')) error.hidden = false; });
-  document.querySelectorAll<HTMLAnchorElement>('[data-watch]').forEach(link => {
-    link.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      if (dialog) {
-        const file = link.dataset.source ?? introFile;
-        const title = link.dataset.title ?? introTitle;
-        player.dataset.file = file;
-        dialog.setAttribute('aria-label', title);
-        modalTitle!.textContent = title;
-        video.setAttribute('aria-label', title);
-        dialog.querySelector<HTMLAnchorElement>('.film-bar a')!.href = link.href;
-        error.querySelector('a')!.href = file;
-        position = resume.get(file) ?? 0;
-      }
-      watch(position);
-      if (!dialog || link.closest('[data-stories]')) video.focus({ preventScroll: true });
-    });
+  video.addEventListener('timeupdate', () => {
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) highlight();
   });
-  for (const button of chapters) {
-    button.addEventListener('click', () => {
-      watch(Number(button.dataset.start));
-      video.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    });
-  }
+  video.addEventListener('error', () => { if (video.hasAttribute('src')) error.hidden = false; });
+  player.addEventListener('click', event => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-start]');
+    if (!button) return;
+    watch(Number(button.dataset.start));
+    if (!dialog) video.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  });
+
+  // 从操作指南返回时恢复当前片和进度，始终等访客主动继续播放。
+  const guideLink = document.querySelector<HTMLAnchorElement>('[data-film-guide], .guide');
+  guideLink?.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || guideLink.origin !== location.origin) return;
+    video.pause();
+    const time = video.ended ? 0 : video.readyState ? video.currentTime : position;
+    history.replaceState({ ...history.state, hiveTime: time }, '');
+    // 给这条同标签页历史记录做标记。新开手册或直接分享手册时仍用独立片页。
+    const nav = (window as Window & { navigation?: { updateCurrentEntry(options: {state: unknown}): void } }).navigation;
+    nav?.updateCurrentEntry({ state: { hiveGuide: guideLink.href } });
+  });
+
   if (dialog) {
+    const templates = new Map([...dialog.querySelectorAll<HTMLTemplateElement>('[data-film-info]')]
+      .map(template => [template.dataset.filmInfo!, template]));
+    const list = dialog.querySelector<HTMLElement>('[data-chapter-list]')!;
+    const page = dialog.querySelector<HTMLAnchorElement>('[data-film-page]')!;
+    const guide = dialog.querySelector<HTMLAnchorElement>('[data-film-guide]')!;
+    const copy = dialog.querySelector<HTMLButtonElement>('[data-copy-film]')!;
+    const copyText = copy.querySelector('span')!;
+    const address = dialog.querySelector<HTMLInputElement>('[data-film-address]')!;
+    let opener: HTMLAnchorElement | null = null;
+    let copyTimer: number | undefined;
+
+    function present(template: HTMLTemplateElement, play: boolean) {
+      const { filmInfo: file, title, guideLabel } = template.dataset;
+      player.dataset.file = file!;
+      player.setAttribute('aria-label', title!);
+      player.querySelector('.film-bar strong')!.textContent = title!;
+      video.setAttribute('aria-label', title!);
+      video.poster = template.dataset.poster!;
+      page.href = template.dataset.page!;
+      guide.href = template.dataset.guide!;
+      guide.target = guide.origin === location.origin ? '_self' : '_blank';
+      guide.rel = guide.target === '_blank' ? 'noopener noreferrer' : '';
+      guide.querySelector('small')!.textContent = guide.target === '_blank' ? '企业官网' : '操作指南';
+      guide.querySelector('strong')!.textContent = guideLabel!;
+      error.querySelector('a')!.href = file!;
+      list.replaceChildren(template.content.cloneNode(true));
+      chapters = [...list.querySelectorAll<HTMLButtonElement>('[data-start]')];
+      copyText.textContent = '复制链接';
+      address.hidden = true;
+      if (!dialog!.open) dialog!.showModal();
+      dialog!.scrollTop = list.scrollTop = 0;
+      watch(resume.get(file!) ?? 0, play);
+    }
+
+    copy.addEventListener('click', async () => {
+      const href = page.href;
+      window.clearTimeout(copyTimer);
+      try {
+        await navigator.clipboard.writeText(href);
+        if (page.href !== href) return;
+        copyText.textContent = '已复制';
+        copyTimer = window.setTimeout(() => { copyText.textContent = '复制链接'; }, 1800);
+      } catch {
+        if (page.href !== href || !dialog.open) return;
+        address.value = href;
+        address.hidden = false;
+        address.select();
+      }
+    });
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-watch]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const file = link.dataset.source ?? introFile;
+        const template = templates.get(file);
+        if (!template) return;
+        event.preventDefault();
+        // 打开播放器时只加一条同地址记录。接着看其它片子时复用，返回一次即回到原列表。
+        const state = { ...history.state, hiveFilm: file, hiveTime: 0, hiveOpener: opener?.dataset.source ?? file };
+        if (dialog.open) history.replaceState(state, '');
+        else {
+          opener = link;
+          state.hiveOpener = file;
+          history.pushState(state, '');
+        }
+        present(template, true);
+        if (link.closest('[data-stories]')) video.focus({ preventScroll: true });
+      });
+    });
+
+    function restoreFilm() {
+      const template = templates.get(history.state?.hiveFilm);
+      if (!template) dialog!.close();
+      else if (!dialog!.open) {
+        const { hiveFilm, hiveTime, hiveOpener } = history.state;
+        if (hiveTime && !resume.has(hiveFilm)) resume.set(hiveFilm, hiveTime);
+        opener = [...document.querySelectorAll<HTMLAnchorElement>('[data-watch]')]
+          .find(link => !player.contains(link) && link.dataset.source === hiveOpener) ?? null;
+        present(template, false);
+      }
+    }
+    window.addEventListener('popstate', restoreFilm);
+    if (history.state?.hiveFilm) restoreFilm();
     dialog.querySelector('[data-dismiss]')!.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => {
+      if (dialog.open) return;
       if (after) after.hidden = true;
       video.pause();
       if (video.readyState >= HTMLMediaElement.HAVE_METADATA) position = video.ended ? 0 : video.currentTime;
       resume.set(player.dataset.file!, position);
+      video.preload = 'none';
       video.removeAttribute('src');
       video.load();
       video.hidden = true;
       error.hidden = true;
+      opener?.focus({ preventScroll: true });
+      if (history.state?.hiveFilm) history.back();
+    });
+  } else {
+    if (history.state?.hiveTime) watch(history.state.hiveTime, false);
+    cover?.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      watch(0);
+      video.focus({ preventScroll: true });
     });
   }
 </script>
@@ -169,25 +298,6 @@ const storyFiles = cityStories.map(filmFile);
     .after-film strong { font-size:.88rem; }
     .after-film small { display:none; }
   }
-  .film-dialog {
-    padding: 0;
-    border: 0;
-    border-radius: 16px;
-    color: white;
-    background: #0d1d29;
-    width: min(1140px, 94vw, calc((100dvh - 104px) * 16 / 9));
-    max-width: none;
-    max-height: 96dvh;
-    box-shadow: 0 30px 110px #0006;
-  }
-  .film-dialog .film-stage { border-radius: 0; }
-  .film-dialog::backdrop { background: #030910db; backdrop-filter: blur(6px); }
-  .film-bar { display: flex; align-items: center; padding: 8px 10px 8px 22px; gap: 12px; }
-  .film-bar strong { margin-right: auto; font-size: 1.06rem; line-height: 1.35; }
-  .film-bar a { display: inline-flex; gap: 4px; align-items: center; color: #ffd35c; font-size: .88rem; white-space: nowrap; }
-  .film-bar button { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 50%; background: transparent; }
-  .film-bar button:hover { background: #ffffff1c; }
-  .film-bar :focus-visible { outline-color: var(--honey); outline-offset: 0; }
   .chapters h2 { font-size: 1.15rem; margin-bottom: 12px; }
   .chapters button {
     width: 100%;
@@ -212,11 +322,146 @@ const storyFiles = cityStories.map(filmFile);
     .chapters h2 { grid-column: 1 / -1; }
   }
   @media (max-width: 600px) {
-    .film-bar { padding: 4px 6px 4px 14px; gap: 6px; }
-    .film-bar strong { font-size: .94rem; }
-    .film-bar a { font-size: .8rem; }
     .chapters { grid-template-columns: 1fr; }
     .chapters button { padding: 12px 8px; }
     .film-stage, .film-dialog { border-radius: 12px; }
+  }
+
+  .film-dialog {
+    --rail: clamp(248px, 24vw, 316px);
+    --honey: #ffca52;
+    --ink: #f9fafb;
+    color-scheme: dark;
+    accent-color: var(--honey);
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    color: var(--ink);
+    background: #101923;
+    width: min(1360px, 94vw, calc((94dvh - 66px) * 16 / 9 + var(--rail)));
+    max-width: none;
+    max-height: 96dvh;
+    overscroll-behavior: contain;
+    box-shadow: 0 30px 110px #0006;
+  }
+  .film-dialog[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--rail);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "bar bar" "address address" "movie sidebar";
+  }
+  .film-dialog::backdrop { background: #02070de6; backdrop-filter: blur(8px); }
+  .film-dialog :focus-visible { outline-color: var(--honey); outline-offset: -2px; }
+  .film-bar {
+    grid-area: bar;
+    display: flex;
+    align-items: center;
+    padding: 8px 10px 8px 22px;
+    gap: 12px;
+    border-bottom: 1px solid #ffffff16;
+  }
+  .film-bar strong {
+    margin-right: auto;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 1.065rem;
+    line-height: 1.4;
+  }
+  .film-bar a, .film-bar button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 8px;
+    border-radius: 9px;
+    background: transparent;
+    color: #dde5ed;
+    font-size: .875rem;
+    white-space: nowrap;
+  }
+  .film-bar a:hover, .film-bar button:hover { background: #ffffff10; color: white; }
+  [data-film-address] {
+    grid-area: address;
+    min-width: 0;
+    border: 0;
+    background: #060c13;
+    color: white;
+    padding: 6px 16px;
+  }
+  .film-dialog .film-stage { grid-area: movie; position: relative; border-radius: 0; background: black; }
+  .film-dialog video { max-height: calc(96dvh - 64px); }
+  .film-dialog .after-film { position: absolute; inset: auto 12px 56px; }
+  .film-dialog .after-film a { border-radius: 10px; background: #101923f5; }
+  .film-sidebar {
+    grid-area: sidebar;
+    contain: size;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 10px;
+    padding: 18px 14px 12px;
+  }
+  .film-sidebar .chapters { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+  .film-sidebar h2 { margin: 0 10px 12px; color: #a5b3c3; font-size: .85rem; font-weight: 500; }
+  [data-chapter-list] { position: relative; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+  .film-sidebar button {
+    padding: 14px 10px;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: .93rem;
+    color: #e2e8ef;
+    align-items: baseline;
+  }
+  .film-sidebar .chapters span { color: #a5b3c3; }
+  .film-sidebar .chapters strong { font-weight: 500; }
+  .film-sidebar button:hover { background: #ffffff0b; }
+  .film-sidebar button[aria-current] { background: #ffca5217; }
+  .film-sidebar button[aria-current], .film-sidebar button[aria-current] span { color: var(--honey); }
+  [data-film-guide] {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    border-top: 1px solid #ffffff1c;
+    padding: 12px 10px 2px;
+    color: var(--honey);
+    line-height: 1.45;
+    font-size: .91rem;
+  }
+  [data-film-guide] span { margin-right: auto; }
+  [data-film-guide] small { display: block; color: #a5b3c3; }
+  [data-film-guide] strong { font-weight: 550; }
+  [data-film-guide]:hover strong { text-decoration: underline; }
+  @media (max-width: 960px), (max-height: 550px) {
+    .film-sidebar { padding: 10px 8px; gap: 6px; }
+    .film-sidebar button { font-size: .875rem; padding: 10px 8px; }
+    .film-sidebar h2 { margin-bottom: 6px; }
+    [data-film-guide] { padding-top: 6px; }
+    [data-film-guide] small { display: none; }
+    .film-bar { padding: 4px 6px 4px 14px; gap: 2px; }
+  }
+  @media (max-width: 780px) and (min-height: 551px), (max-width: 600px) {
+    .film-dialog[open] {
+      width: min(96vw, 680px);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto minmax(0, 1fr);
+      grid-template-areas: "bar" "address" "movie" "sidebar";
+    }
+    .film-dialog video { max-height: max(140px, calc(96dvh - 264px)); }
+    .film-sidebar { contain: none; min-height: 132px; padding: 12px 10px; }
+    .film-sidebar .chapters { flex: 1 1 auto; }
+    .film-bar strong { font-size: .94rem; }
+    .film-bar a, .film-bar button { font-size: .8rem; gap: 4px; padding: 0 5px; }
+    .film-dialog .after-film { inset: auto 6px 48px; }
+  }
+  @media (max-width: 480px) {
+    .film-bar { flex-wrap: wrap; }
+    .film-bar strong { width: calc(100% - 54px); }
+    .film-bar [data-dismiss] { order: 1; }
+    .film-bar a, .film-bar [data-copy-film] { order: 2; height: 36px; margin-top: -6px; }
+    .film-bar a { padding-left: 0; margin-right: 8px; }
   }
 </style>

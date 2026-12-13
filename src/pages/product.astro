@@ -2,7 +2,10 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Icon from '../components/Icon.astro';
 import ManualDiagram from '../components/ManualDiagram.astro';
-import {filmBySlug, filmPage, timestamp} from '../lib/videos';
+import FilmPlayer from '../components/FilmPlayer.astro';
+import SceneMotion from '../components/SceneMotion.astro';
+import assistant from '../assets/illustrations/hero.webp';
+import {filmBySlug, filmFile, filmPage, films, timestamp} from '../lib/videos';
 import DocCards from '../components/DocCards.astro';
 import { url, sectionDocs } from '../lib/content';
 
@@ -14,12 +17,18 @@ const scenarios = [
 ];
 ---
 <SiteLayout title="认识蜂巢 · 蜂巢" description="了解蜂巢的员工数字分身、持久工作空间、业务权限和常见使用场景。">
-  <section class="page-intro container">
-    <span class="eyebrow">产品与场景</span>
-    <h1>认识蜂巢</h1>
-    <div class="page-intro-bottom">
-      <p>蜂巢是企业内网里的AI工作平台。每个人都有自己的工作目录，能让AI读取文件、运行脚本、调用获准的业务工具。</p>
-      <a class="button primary" href={url('/capabilities/')}>查看功能架构图<Icon name="arrow" size={17} /></a>
+  <section class="page-intro container product-intro">
+    <div>
+      <span class="eyebrow">产品与场景</span>
+      <h1>认识蜂巢</h1>
+      <div class="page-intro-bottom">
+        <p>蜂巢是企业内网里的AI工作平台。每个人都有自己的工作目录，能让AI读取文件、运行脚本、调用获准的业务工具。</p>
+        <a class="button primary" href={url('/capabilities/')}>查看功能架构图<Icon name="arrow" size={17} /></a>
+      </div>
+    </div>
+    <div class="assistant-scene">
+      <img src={assistant.src} width={assistant.width} height={assistant.height} alt="蜂巢小助手在电脑上整理资料"/>
+      <SceneMotion scene="bee" />
     </div>
   </section>
   <section class="container" data-reveal>
@@ -42,7 +51,7 @@ const scenarios = [
           <div>
             <h3>{scenario.title}</h3><p>{scenario.text}</p>
             <div class="scenario-actions">
-              <a href={filmPage(scenario.film)} aria-label={'观看《'+scenario.film.title+'》'}><Icon name="demo" size={17}/>看演示 · {timestamp(scenario.film.seconds)}</a>
+              <a href={filmPage(scenario.film)} data-watch data-source={filmFile(scenario.film)} aria-haspopup="dialog" aria-label={'观看《'+scenario.film.title+'》'}><Icon name="demo" size={17}/>看演示 · {timestamp(scenario.film.seconds)}</a>
               <a href={url(scenario.link)} aria-label={scenario.title+'操作指南'}>操作指南<Icon name="chevron" size={15}/></a>
             </div>
           </div>
@@ -87,4 +96,15 @@ const scenarios = [
     </div>
     <DocCards docs={sectionDocs('product')} />
   </section>
+  <FilmPlayer film={films[0]} modal />
 </SiteLayout>
+<style>
+  .product-intro { display: grid; grid-template-columns: 1.35fr 1fr; gap: 6%; align-items: center; }
+  .product-intro .page-intro-bottom { display: grid; gap: 24px; justify-items: start; }
+  .assistant-scene { position: relative; }
+  .assistant-scene img { width: 100%; display: block; height: auto; }
+  @media(max-width:760px) {
+    .product-intro { grid-template-columns: 1fr; gap: 24px; }
+    .assistant-scene { width: min(350px,95%); justify-self: center; }
+  }
+</style>

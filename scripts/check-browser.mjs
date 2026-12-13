@@ -49,7 +49,7 @@ async function openDirectory() {
   const diagram = page.locator('main .capabilities-sheet');
   assert.equal(await page.locator('iframe, .doc-sidebar, .doc-toc').count(), 0);
   assert.equal(await page.locator('main h1').count(), 1);
-  assert.equal(await page.locator('.desktop-nav a[aria-current=page]').textContent(), '功能');
+  assert.equal(await page.locator('.desktop-nav a[aria-current=page]').textContent(), '功能目录');
   assert(await diagram.evaluate(node => getComputedStyle(node).backgroundColor === getComputedStyle(document.body).backgroundColor),
     '功能页沿用官网底色');
   const title = diagram.locator('.page-intro h1');
@@ -119,22 +119,29 @@ try {
   checks.push('桌面首页、手册、文档、架构、开发对接与功能目录');
   await go('/product/');
   const desktopNav = page.getByRole('navigation', { name: '主导航' });
-  assert.deepEqual((await desktopNav.getByRole('link').allTextContents()).slice(0, 2), ['首页', '产品']);
-  assert.equal(await desktopNav.locator('[aria-current=page]').textContent(), '产品');
+  assert.deepEqual(await desktopNav.locator('summary,.film-nav').evaluateAll(nodes =>
+    nodes.map(node => node.textContent.trim())), ['产品', '影片', '文档']);
+  await desktopNav.locator('summary').first().click();
+  assert(await desktopNav.getByRole('link', { name: '功能目录' }).isVisible());
+  await page.keyboard.press('Escape');
+  assert(!await desktopNav.getByRole('link', { name: '功能目录' }).isVisible());
+  assert.equal(await desktopNav.locator('[aria-current=page]').textContent(), '产品概览');
   await desktopNav.getByRole('link', { name: '下载客户端', exact: true }).click();
   await page.waitForURL(origin + '/hive/downloads/');
   assert.equal((await desktopNav.locator('[aria-current=page]').textContent()).trim(), '下载客户端');
   assert.equal(await page.getByRole('link', { name: '查看iOS项目' }).getAttribute('href'), 'https://github.com/xiiiblue/hive-ios');
   assert(await page.getByText('暂无Release下载', { exact: true }).isVisible());
+  await desktopNav.locator('summary').last().click();
   await desktopNav.getByRole('link', { name: '研发实践', exact: true }).click();
   await page.waitForURL(origin + '/hive/library/');
   assert.equal(await desktopNav.locator('[aria-current=page]').textContent(), '研发实践');
   assert.equal(await page.getByRole('main').getByRole('link', { name: /查看ACDL手册/ }).getAttribute('href'), 'https://www.bluexiii.com/acdl/');
   assert.equal(await page.getByRole('main').getByRole('link', { name: /查看HiveFlow案例/ }).getAttribute('href'), 'https://www.bluexiii.com/flow/');
-  const desktopHome = desktopNav.getByRole('link', { name: '首页', exact: true });
+  const desktopHome = page.getByRole('link', { name: 'HiveOS蜂巢首页', exact: true });
   await desktopHome.click();
   await page.waitForURL(origin + '/hive/');
   assert.equal(await desktopHome.getAttribute('aria-current'), 'page');
+  await page.locator('.supplement summary').first().click();
   assert.equal(await page.getByRole('tablist', { name: '工作场景' }).getAttribute('aria-orientation'), 'horizontal');
   await page.getByRole('tab', { name: '继续已有工作' }).click();
   assert(await page.locator('#example-files').isVisible());
@@ -146,7 +153,7 @@ try {
   checks.push('首页场景和架构职责切换');
 
   await go('/');
-  await page.getByRole('button', { name: '搜索全部文档' }).click();
+  await page.getByRole('button', { name: '搜索影片和文档' }).click();
   const search = page.getByRole('searchbox');
   await search.fill('绑定');
   await page.locator('.search-result').first().waitFor();
@@ -155,7 +162,11 @@ try {
   await page.keyboard.press('ArrowDown');
   assert.equal(await page.locator('.search-result.is-selected').count(), 1);
   await search.fill('不存在的蜂巢检索词ZZZZ');
-  await page.getByText('没有找到相关内容', { exact: true }).waitFor();
+  await page.locator('.search-empty strong').getByText('没有找到相关内容', {exact:true}).waitFor();
+  await search.fill('积水 上报');
+  const filmResult = page.locator('.search-result[href="/hive/videos/wecom-water/"]');
+  await filmResult.waitFor();
+  assert.equal(await filmResult.locator('.search-result-group').textContent(), '影片');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#site-search').isVisible(), false);
   await page.keyboard.press('Meta+k');
@@ -204,6 +215,7 @@ try {
     await shot(name + '-mobile');
   }
   await go('/');
+  await page.locator('.supplement summary').first().click();
   assert.equal(await page.getByRole('tablist', { name: '工作场景' }).getAttribute('aria-orientation'), 'horizontal');
   await go('/capabilities/');
   await openDirectory();
@@ -221,8 +233,8 @@ try {
   const menu = page.getByRole('button', { name: '展开导航' });
   await menu.click();
   const mobileNav = page.getByRole('navigation', { name: '手机导航' });
-  assert(await mobileNav.getByRole('link', { name: '功能', exact: true }).isVisible());
-  await mobileNav.getByRole('link', { name: '下载', exact: true }).click();
+  assert(await mobileNav.getByRole('link', { name: '功能目录', exact: true }).isVisible());
+  await mobileNav.getByRole('link', { name: '下载客户端', exact: true }).click();
   await page.waitForURL(origin + '/hive/downloads/');
   await menu.click();
   await mobileNav.getByRole('link', { name: '研发实践', exact: true }).click();
@@ -289,7 +301,9 @@ try {
     assert.equal(await page.locator('.guides a').count(), 3);
     const bounds = await visual.boundingBox();
     const title = await page.locator('#home-title').boundingBox();
-    assert(width > 760 ? bounds.x >= title.x + title.width - 1 : bounds.y > title.y + title.height, '插图与标题互不遮挡');
+    assert(bounds.width >= width - 1 && title.y >= 0 && title.x + title.width <= width, '主图铺满，标题留在视口内');
+    const action = await page.locator('.hero [data-watch]').boundingBox();
+    assert(action.y + action.height < 844, '首屏能看见播放入口');
     const distances = await visual.evaluate(stage => {
       const top = stage.getBoundingClientRect().top;
       const scrollStart = window.scrollY;
@@ -303,6 +317,7 @@ try {
     assert(Math.abs(distances.stage - distances.page) < 1, '首屏插图随页面移动');
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto',
       '页面采用自然滚动，独立的内容渐显不会延迟滚动');
+    await page.locator('.supplement summary').first().click();
     const initialLayout = await sceneLayout();
     await nextScene.click();
     assert(await page.locator('#example-files').isVisible(), '切换后立即显示所选场景');
@@ -314,7 +329,8 @@ try {
     assert(await page.locator('#example-report').isVisible());
     assert.equal(await page.locator('#example-report').getAttribute('data-slide-from'), 'left');
     assert.equal(await sceneAnimation(), 'work-image-enter');
-    assert.equal(await page.locator('.continuity-output:visible').count(), 3, '三个对账结果直接可见');
+    await page.locator('.supplement summary').last().click();
+    assert.equal(await page.locator('.continuity-output:visible').count(), 3, '展开后展示三次对账结果');
   }
   await previousScene.click();
   assert(await page.locator('#example-panels').isVisible(), '从首项向左切换可回到末项');
@@ -331,7 +347,8 @@ try {
   const demo = page.getByRole('link', { name: '场景演示' });
   const play = showcase.getByRole('button', {name: '播放轮播'});
   const pause = showcase.getByRole('button', {name: '暂停轮播'});
-  assert(await play.isVisible(), '访客未点演示时保持静止');
+  assert(!(await showcase.isVisible()), '访客未展开时收起图文演示');
+  assert.equal(await play.count(), 0);
   await demo.click();
   await page.waitForURL('**/hive/#examples');
   assert(await pause.isVisible());
@@ -367,7 +384,10 @@ try {
     await page.locator('.open-search').click();
     await search.fill('员工');
     await page.waitForFunction(() => document.querySelectorAll('.search-result').length > 20);
-    assert.equal(await page.locator('#search-status').textContent(), '找到' + await page.locator('.search-result').count() + '篇相关文档');
+    const matches = await page.locator('.search-result').count();
+    const films = await page.locator('.search-result[href^="/hive/videos/"]').count();
+    assert(films > 0 && matches - films > 20);
+    assert.equal(await page.locator('#search-status').textContent(), '找到' + films + '支影片和' + (matches - films) + '篇文档');
     await search.press('ArrowUp');
     assert(await page.locator('.search-result').last().evaluate(link => link.classList.contains('is-selected')));
     await search.fill('知识库 绑定');
@@ -386,6 +406,14 @@ try {
   }
   checks.push('手机与电脑从角色入口打开手册、切换文档主题、检索超过20篇、多关键词和手册章节');
 
+  for (const id of ['examples', 'workspace-continuity']) {
+    await go('/product/');
+    await go('/#' + id);
+    const target = page.locator('#' + id);
+    assert(await target.isVisible(), '历史首页链接直接展开' + id);
+    const bounds = await target.boundingBox();
+    assert(bounds.y < 170 && bounds.y >= 58, '标题未被固定导航遮挡');
+  }
   await checkVideo(page, go);
   checks.push('桌面和手机视频按需加载、进度跳转、关闭续播、章节选择和返回合集');
 
