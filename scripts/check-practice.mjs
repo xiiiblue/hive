@@ -13,6 +13,25 @@ export async function checkPractice(page, origin) {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.locator('.access').click();
       assert.equal(new URL(page.url()).hash, '#access');
+      // 截住新标签页的导航，验证跳转行为，不请求真实申请或登录系统。
+      for (const button of await page.locator('#access a[data-trial]').all()) {
+        const href = await button.getAttribute('href');
+        assert(href);
+        const destination = new URL(href);
+        const match = url => url.href === destination.href;
+        const intercept = route => route.fulfill({ contentType:'text/html', body:'<!doctype html><title>练习测试页</title>' });
+        await page.context().route(match,intercept);
+        try {
+          const [popup] = await Promise.all([page.waitForEvent('popup'), button.click()]);
+          await popup.waitForLoadState('domcontentloaded');
+          assert.equal(popup.url(),href);
+          assert(await popup.evaluate(() => window.opener === null && !document.referrer));
+          await popup.close();
+          assert.equal(new URL(page.url()).hash,'#access');
+        } finally {
+          await page.context().unroute(match,intercept);
+        }
+      }
       const copiedRequest = await page.locator('.letter button').evaluate(async button => {
         const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
         let value;

@@ -6,6 +6,19 @@ import city from '../assets/scenes/city-lighting.webp';
 import { url } from '../lib/content';
 import { filmBySlug, filmPage, timestamp } from '../lib/videos';
 
+// 仅在构建时读取。配置的跳转地址会出现在公开HTML中。
+function trialLink(value?: string) {
+  if (!value?.trim()) return undefined;
+  const url = new URL(value.trim());
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password ||
+      !url.hostname.includes('.') || /^(?:[\d.]+|\[.*\])$/.test(url.hostname) ||
+      url.search || url.hash) {
+    throw new Error('请使用可公开的内网域名链接，不要包含IP、登录信息、查询参数或片段。');
+  }
+  return url.href;
+}
+const applyUrl = trialLink(process.env.HIVE_TRIAL_APPLY_URL);
+const loginUrl = trialLink(process.env.HIVE_TRIAL_LOGIN_URL);
 const tasks = [
   { role:'运行值班', slug:'work-orders', page:'/practice/', title:'周五交班，哪几张工单还要跟进？', detail:'从12张工单中找出待办，回到原表核实负责人，带走一份交班周报。', output:'工单周报.md' },
   { role:'采购核对', slug:'reconcile', page:'/practice/reconcile/', title:'两边都是30箱，为什么还要核对？', detail:'对比采购和收货两张表，带着逐单差额向仓库核实。', output:'对账.md' },
@@ -20,9 +33,11 @@ const tasks = [
       <p>今天是周五。澄川路灯运维有限公司要交接本周工单，<br />采购同事也在等仓库确认收货。选一件事，从原始记录做到交付。</p>
       <div class="button-row">
         <a class="button" href="#tasks">选择练习<Icon name="arrow" size={17}/></a>
-        <a class="access" href="#access">申请体验账号与登录</a>
+        {applyUrl && <a class="quick" href={applyUrl} target="_blank" rel="noopener noreferrer">申请体验账号（内网）<Icon name="external" size={16}/></a>}
+        {loginUrl && <a class="quick" href={loginUrl} target="_blank" rel="noopener noreferrer">登录工作台（内网）<Icon name="external" size={16}/></a>}
+        <a class="access" href="#access">{applyUrl || loginUrl ? '申请与登录说明' : '申请体验账号与登录'}</a>
       </div>
-      <small>样表、影片和参考成果公开可看。实际操作需使用指定内网和个人体验账号。</small>
+      <small>样表、影片和参考成果公开可看。{applyUrl || loginUrl ? '内网链接在新标签页打开，保留本页方便对照。' : '实际操作需使用指定内网和个人体验账号。'}</small>
     </div>
   </header>
   <div class="container">
@@ -44,6 +59,11 @@ const tasks = [
       <div>
         <span class="category">工作台　/　内网预约</span>
         <h2>如何拿到自己的账号？</h2>
+        {applyUrl && <>
+          <p>接入公司内网后，打开申请页并提交预约。负责人确认时段后，会单独发放登录名和临时密码。</p>
+          <a class="button primary entry" data-trial="apply" href={applyUrl} target="_blank" rel="noopener noreferrer">申请体验账号（仅限内网）<Icon name="external" size={17}/></a>
+          <h3>无法访问内网？</h3>
+        </>}
         <p>公司同事请联系蜂巢试用负责人，受邀客户请联系本次接待的售前。还没有联系人？可先<a class="contact" href="https://www.telchina.com.cn/lxwm" target="_blank" rel="noopener noreferrer">联系泰华智慧<Icon name="external" size={14}/></a>询问安排。</p>
         <div class="letter">
           <p id="message">我想体验蜂巢的工单周报和采购核对，计划在____参加。请帮我预约独立账号，并告知内网接入方式、工作台地址和使用时段。</p>
@@ -53,8 +73,9 @@ const tasks = [
       </div>
       <div>
         <h2>收到账号后</h2>
+        {loginUrl && <a class="button entry" data-trial="login" href={loginUrl} target="_blank" rel="noopener noreferrer">登录工作台（仅限内网）<Icon name="external" size={17}/></a>}
         <ol>
-          <li>在约定时段接入指定内网，在电脑的新标签页打开负责人单独提供的工作台地址。保留本页，方便对照。</li>
+          <li>在约定时段接入公司内网，{loginUrl ? '点击上方按钮，在新标签页打开员工工作台。' : '在电脑的新标签页打开负责人单独提供的工作台地址。'}保留本页，方便对照。</li>
           <li>使用本人的登录名和临时密码，按提示设置新密码。核对显示的身份，看到别人的资料请立即停止并联系负责人。</li>
           <li>返回本页<a href="#tasks">选一道题</a>。只用模拟样表，完成后下载自己的成果、退出账号，并通知负责人收场。</li>
         </ol>
@@ -80,8 +101,10 @@ const tasks = [
   h1{margin:14px 0;color:white;font-size:clamp(1.8rem,3.65vw,3.4rem)}
   .scene p{color:#dce7ef;line-height:1.9;max-width:40em;text-wrap:pretty}
   .scene .button{background:var(--honey);border-color:transparent}
-  .access{color:white;font-weight:550}
-  .access:hover{color:var(--honey)}
+  .access,.quick{display:inline-flex;align-items:center;gap:4px;color:white;font-weight:550}
+  .access:hover,.quick:hover{color:var(--honey)}
+  .entry{margin:16px 0}
+  #access h3{font-size:1rem;margin:12px 0 4px}
   .scene small{display:block;color:#d1dee6;margin-top:18px}
   #tasks,#access{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.6vw,40px);padding-block:clamp(32px,4vw,64px);scroll-margin-top:var(--header-height)}
   article{border:1px solid var(--line);border-radius:var(--radius-lg);padding:clamp(22px,2.55vw,40px);display:flex;flex-direction:column;box-shadow:var(--shadow-xs)}

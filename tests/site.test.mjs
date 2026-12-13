@@ -605,7 +605,25 @@ test('公开练习仅使用静态样表，不索要凭据。保留原始登记�
     assert.doesNotMatch(page, /<details[^>]+open[^>]*data-report/);
   }
   assert.doesNotMatch(hub, /<form\b|type="password"|<iframe\b/);
-  assert.match(hub, /单独提供的工作台地址/);
+  const elements = tags(hub);
+  for (const [kind, value] of [['apply',process.env.HIVE_TRIAL_APPLY_URL],['login',process.env.HIVE_TRIAL_LOGIN_URL]]) {
+    const buttons = elements.filter(t => t.attrs['data-trial'] === kind);
+    if (!value?.trim()) {
+      assert.equal(buttons.length,0);
+      assert.match(hub,kind === 'apply' ? /公司同事请联系蜂巢试用负责人/ : /单独提供的工作台地址/);
+      continue;
+    }
+    assert.equal(buttons.length,1);
+    const destination = new URL(value.trim()).href;
+    assert.equal(buttons[0].attrs.href,destination);
+    const links = elements.filter(t => t.attrs.href === destination || t.attrs.src === destination);
+    assert.ok(links.length >= 2);
+    for (const {name,attrs} of links) {
+      assert.equal(name,'a');
+      assert.equal(attrs.target,'_blank');
+      assert.equal(attrs.rel,'noopener noreferrer');
+    }
+  }
   const compare = await load('practice/reconcile/index.html');
   const [orders, receipts] = await Promise.all(['purchase','receipts'].map(async id =>
     (await load('practice/' + id + '.csv')).trim().split(/\r?\n/).slice(1).map(row => row.split(','))));
