@@ -1,0 +1,257 @@
+---
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import Copy from '@lucide/astro/icons/copy';
+import FileSpreadsheet from '@lucide/astro/icons/file-spreadsheet';
+import Icon from './Icon.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import map from '../assets/scenes/handover.webp';
+import { renderDoc, url } from '../lib/content';
+import { filmBySlug, filmPage, timestamp } from '../lib/videos';
+
+import supplies from '../assets/scenes/purchase-check.svg';
+
+interface Props { purchasing?: boolean }
+const { purchasing = false } = Astro.props;
+const film = filmBySlug(purchasing ? 'reconcile' : 'work-orders');
+const chapter = film.chapters[1];
+const sample = '/practice/work-orders.csv';
+const report = purchasing ? '/practice/reconciliation.md' : '/practice/weekly-report.md';
+const image = purchasing ? supplies : map;
+const result = purchasing ? '对账.md' : '工单周报.md';
+const caption = purchasing ? '参考对账稿' : '参考周报';
+const sheets = purchasing ? [
+  { name:'采购单.csv', file:'/practice/purchase.csv' },
+  { name:'收货记录.csv', file:'/practice/receipts.csv' },
+] : [{ name:'本周工单.csv', file:sample }];
+const read = (file: string) => readFileSync(resolve('public', file.slice(1)), 'utf8').trim();
+// 这份固定样表是五列纯文本，首行含Excel识别UTF-8所需的BOM。
+const [columns, ...orders] = read(sample).split(/\r?\n/).map(line => line.split(','));
+const pending = orders.filter(row => row[3] === '待跟进');
+const original = read(report);
+const preview = renderDoc(original.replace(/^## /gm, '### '));
+const prompt = purchasing
+  ? '请按订单号逐笔核对采购和收货，差额按收货登记减采购数量计算。保留每条原始登记，重复单号的所有记录都先待核，缺少登记不代表没有到货。只说账面差额，不断言实收或欠货，不推测表外单号。逐单列出差额、收货单号和需补查的凭证，起草一句问仓库的话，不要发送。保留原件，另存为“对账.md”并给出文件链接。'
+  : '请把这份工单整理成一页周报，先列待跟进的编号、路段、问题和负责人，再按工单编号统计各状态的数量和占比。有冲突就列出原始行号，留待核实。附上原表，保留原文件。另存为“工单周报.md”，回复关键数字和文件链接。';
+const title = purchasing ? '两张表，为什么对不上？' : '从工单到周报';
+const description = purchasing ? '用两张模拟样表核对采购和收货。逐笔检查差额、重复登记和缺失凭证。' : '用《从工单到周报》的12张模拟工单练习上传文件、提出要求和检查结果。下载样表，筛选待跟进工单，查看参考周报。';
+---
+<SiteLayout title={title + ' · 蜂巢上手练习'} description={description}>
+  <div data-practice>
+    <header class="intro">
+      <div class="container">
+        <img class:list={{purchase:purchasing}} src={image.src} width={image.width} height={image.height} alt={purchasing ? "用放大镜逐行比对采购与收货两张表" : "湖滨路、文昌路和滨江路的工单位置示意图"} />
+        <div class="intro-text">
+          <a class="eyebrow" href={url('/demo/')}>在线体验　/　模拟数据</a>
+          <h1>{purchasing ? '采购和收货，逐单核对' : '把' + orders.length + '张工单整理成周报'}</h1>
+          <p>{purchasing ? '采购30箱，收货表也登记了30箱。现在能确认到齐吗？' : '周五交班，哪些路段还要跟进？谁负责？'}<br />在电脑上保留本页，另开工作台。只使用以下模拟数据。</p>
+          <div class="button-row">
+            {sheets.map(({file, name}) => <a class="button" href={url(file)} download={name} data-download-sample><Icon name="download" size={17} />{purchasing ? name : '下载工单样表 · CSV'}</a>)}
+            <a class="watch" href={filmPage(film) + '?t=' + chapter.start}><Icon name="demo" size={19} />看核对演示<span>{timestamp(chapter.start)}起</span></a>
+          </div>
+          <a class="skip" href={url('/demo/#access')}>内网账号申请与登录<Icon name="arrow" size={15}/></a>
+          <a class="skip" href="#report">直接看{caption}<Icon name="arrow" size={15}/></a>
+        </div>
+      </div>
+    </header>
+
+    <div class="exercise container">
+      <section class="step">
+        <h2><span>01</span>上传样表</h2>
+        <p>首次进入时若提示连接业务系统，可直接跳过。新建对话，点击输入框旁的“＋”，选择“上传文件”。{purchasing ? '在同一条消息里附上刚下载的采购单和收货记录，确认有两个附件。' : '添加刚下载的“本周工单.csv”，确认只有一个附件。'}</p>
+        <a class="inline-link" href={url('/docs/employee/02-conversations/#给出资料和要求')}>查看操作手册<Icon size={16} /></a>
+        <details class="help">
+          <summary>在工作台哪里上传？<Icon name="chevron" size={18}/></summary>
+          <button type="button" data-image-zoom aria-label="放大输入框操作示例">
+            <img src={url('/media/manuals/employee/02-compose-tools.png')} alt="员工工作台输入框与工具入口" loading="lazy" width="1440" height="1100" />
+          </button>
+          <small>操作示意图，点击放大。实际附件以本次下载为准。</small>
+        </details>
+      </section>
+      <section class="step">
+        <h2><span>02</span>{purchasing ? '请蜂巢逐笔对账' : '请蜂巢整理周报'}</h2>
+        <p>确认附件无误，粘贴下方的请求并发送。</p>
+        <div class="request">
+          <p data-practice-prompt>{prompt}</p>
+          <div class="button-row">
+            <button class="button" type="button" data-copy-prompt hidden><Copy size={16} aria-hidden="true" />复制请求</button>
+            <small role="status" data-copy-status></small>
+          </div>
+        </div>
+      </section>
+
+      {purchasing ? <section class="sheet" aria-label="模拟采购与收货原表">
+        {sheets.map(({name,file}) => {
+          const [head,...rows] = read(file).split(/\r?\n/).map(line => line.split(','));
+          return <div>
+            <div class="toolbar"><h2><FileSpreadsheet size={20} aria-hidden="true" />{name}</h2></div>
+            <table><caption class="sr-only">{name}</caption>
+              <thead><tr>{head.map(label => <th scope="col">{label}</th>)}</tr></thead>
+              <tbody>{rows.map(row => <tr>{row.map(cell => <td>{cell}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+        })}
+        <small>两张表的数量单位都是箱。请保留全部登记，逐行核对。</small>
+      </section> : <section class="sheet" aria-labelledby="sample-title">
+        <div class="toolbar">
+          <h2 id="sample-title"><FileSpreadsheet size={20} aria-hidden="true" />本周工单.csv</h2>
+          <div role="group" aria-label="筛选工单" data-filters hidden>
+            <button type="button" data-filter="all" aria-pressed="true" aria-controls="orders">全部 {orders.length}</button>
+            <button type="button" data-filter="pending" aria-pressed="false" aria-controls="orders">待跟进 {pending.length}</button>
+          </div>
+        </div>
+        <table id="orders" data-orders>
+          <caption class="sr-only">模拟工单原表</caption>
+          <thead><tr>{columns.map(column => <th scope="col">{column}</th>)}</tr></thead>
+          <tbody>
+            {orders.map(row => (
+              <tr data-pending={row[3] === '待跟进' ? 'true' : 'false'}>
+                {row.map(value => <td>{value}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <small role="status" data-row-count>共{orders.length}张工单，已处理{orders.length - pending.length}张，待跟进{pending.length}张。</small>
+      </section>}
+
+      <section class="step check">
+        <h2><span>03</span>{purchasing ? '逐行回查收货凭证' : '对照原表检查周报'}</h2>
+        <p>点击回复中的“{result}”链接，或在右侧“本次对话”中打开文件。{purchasing ? '核对每笔差额是否按相同方向计算，再找出哪些记录需要仓库确认。' : '检查每种状态的工单数量。筛出“待跟进”的工单，逐一核对编号、位置、问题和负责人。'}</p>
+        <details id="report" data-report>
+          <summary>查看{caption}<Icon name="chevron" size={18} /></summary>
+          <article aria-label={'模拟数据' + caption} set:html={preview.html} />
+        </details>
+        <a class="inline-link" href={url(report)} download={result} data-download-report><Icon name="download" size={16} />下载{caption} · Markdown</a>
+        <p>核对后在工作台的文件预览中点“下载”，保存自己的成果。退出工作台，关闭窗口并告知负责人。</p>
+        <a class="inline-link" href={url(purchasing ? '/practice/' : '/practice/reconcile/')}>{purchasing ? '再试工单周报' : '再试采购核对'}<Icon size={16}/></a>
+      </section>
+    </div>
+  </div>
+</SiteLayout>
+
+<script>
+  import { copyText } from '../lib/copy';
+
+  const page = document.querySelector<HTMLElement>('[data-practice]')!;
+  const report = page.querySelector<HTMLDetailsElement>('#report')!;
+  if (location.hash === '#report') report.open = true;
+  page.querySelector('a[href="#report"]')!.addEventListener('click', () => { report.open = true; });
+  if (page.querySelector('[data-orders]')) {
+    const buttons = page.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const rows = page.querySelectorAll<HTMLTableRowElement>('[data-orders] tbody tr');
+    const status = page.querySelector<HTMLElement>('[data-row-count]')!;
+    const summary = status.textContent;
+    page.querySelector<HTMLElement>('[data-filters]')!.hidden = false;
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const pendingOnly = button.dataset.filter === 'pending';
+        for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+        for (const row of rows) row.hidden = pendingOnly && row.dataset.pending !== 'true';
+        status.textContent = pendingOnly ? '当前只显示待跟进工单。下载的样表保留所有工单。' : summary;
+      });
+    }
+  }
+  const button = page.querySelector<HTMLButtonElement>('[data-copy-prompt]')!;
+  const text = page.querySelector<HTMLElement>('[data-practice-prompt]')!;
+  const feedback = page.querySelector<HTMLElement>('[data-copy-status]')!;
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    feedback.textContent = await copyText(text.textContent!.trim(), text)
+      ? '已复制，请粘贴到蜂巢对话中。'
+      : '请手动复制上面的请求。';
+  });
+</script>
+
+<style>
+  .intro { overflow:hidden; background:#0e202e; color:white; }
+  .intro .container { position:relative; isolation:isolate; }
+  .intro img {
+    position:absolute; z-index:-1; right:-5%; top:0; height:100%; width:57%; object-fit:cover;
+    mask-image:linear-gradient(90deg,transparent,#000 24%,#000 87%,transparent);
+  }
+  .intro img.purchase { object-fit:contain; }
+  .intro-text { padding-block:clamp(42px,4.7vw,68px); }
+  .intro .eyebrow,.watch span { color:#c5d5dd; }
+  h1 { color:white; font-size:clamp(2rem,3.7vw,3.3rem); margin:14px 0; }
+  .intro p { color:#d8e2e8; line-height:1.8; text-wrap:pretty; }
+  .intro .button-row { margin-top:24px; gap:8px 24px; }
+  .intro .button { background:var(--honey); border-color:transparent; }
+  .intro .button:hover { background:#ffd05a; }
+  .watch,.toolbar,.toolbar h2,summary { display:flex; align-items:center; gap:8px; }
+  .watch { min-height:44px; font-size:.92rem; font-weight:560; }
+  .skip { display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:5px; color:#e0e9ec; font-size:.88rem; }
+  .skip + .skip { margin-left:18px; }
+  .help button { display:block; width:100%; cursor:zoom-in; }
+  .help img { width:100%; height:auto; }
+  .intro .eyebrow:hover { color:white; }
+  .skip:hover,.watch:hover { color:var(--honey); }
+  .watch span { font-variant-numeric:tabular-nums; font-weight:400; }
+  .exercise {
+    display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); align-items:start;
+    gap:32px clamp(40px,6vw,96px); padding-block:clamp(36px,4vw,62px) clamp(68px,8vw,110px);
+  }
+  h2 { font-size:clamp(1.2rem,1.75vw,1.45rem); }
+  h2 span { margin-right:14px; color:var(--accent); font-size:.82em; font-variant-numeric:tabular-nums; }
+  .step > p { color:var(--muted); margin-top:10px; text-wrap:pretty; }
+  .inline-link { margin-top:8px; min-height:32px; }
+  .request { padding:18px 20px; border-left:3px solid var(--honey); background:var(--bg-subtle); margin-top:14px; }
+  .request p { user-select:all; }
+  .request .button-row { margin-top:14px; gap:6px 12px; }
+  .request .button { padding:8px 13px; min-height:40px; }
+  small { color:var(--muted); font-size:.84rem; }
+  .sheet {
+    grid-area:1 / 2 / 4 / 3; position:sticky; top:calc(var(--header-height) + 20px);
+    border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .toolbar { justify-content:space-between; flex-wrap:wrap; padding:16px 20px; }
+  .toolbar h2 { font-size:1.05rem; font-weight:640; }
+  [data-filters] { display:flex; background:var(--soft); border-radius:var(--radius-sm); padding:3px; }
+  [data-filter] { font-size:.85rem; border-radius:var(--radius-xs); background:transparent; min-height:36px; color:var(--muted); padding:4px 14px; }
+  [data-filter]:hover { color:var(--ink); }
+  [data-filter][aria-pressed=true] { background:white; color:var(--ink); box-shadow:var(--shadow-xs); font-weight:650; }
+  [data-practice] :global(table) { width:100%; border-collapse:collapse; font-size:.91rem; font-variant-numeric:tabular-nums; }
+  [data-practice] :global(:is(td,th)) { border-block:1px solid #ececef; padding:9px 6px; text-align:left; line-height:1.5; }
+  [data-practice] :global(th) { background:var(--bg-subtle); color:var(--muted); font-size:.93em; font-weight:560; }
+  .sheet :is(td,th):first-child { padding-left:20px; }
+  td:first-child { font-size:.93em; color:var(--muted); }
+  td:nth-child(4) { color:var(--muted); }
+  tr[data-pending=true] { background:var(--accent-soft); }
+  tr[data-pending=true] td:nth-child(4) { color:var(--accent); font-weight:650; }
+  .sheet small { display:block; padding:13px 20px; }
+  details { margin-top:14px; border-block:1px solid var(--line); }
+  summary { justify-content:space-between; min-height:52px; font-weight:620; cursor:pointer; }
+  summary:hover { color:var(--accent); }
+  summary::-webkit-details-marker { display:none; }
+  details[open] summary :global(svg) { transform:rotate(90deg); }
+  article { padding-bottom:16px; color:var(--ink-secondary); font-size:.92rem; overflow-wrap:anywhere; }
+  article :global(blockquote) { margin:0; }
+  article :global(h3) { margin:20px 0 10px; font-size:1.05rem; }
+  article :global(ul) { padding-left:1.3em; }
+  article :global(table) { font-size:.87rem; }
+  article :global(table + p) { margin-top:12px; }
+  @media (max-width:980px) {
+    .exercise { grid-template-columns:1fr; gap:26px; }
+    .sheet { grid-area:auto; position:static; }
+    .intro img { width:54%; right:-10%; }
+  }
+  @media (max-width:760px) {
+    .intro img { width:125%; max-width:none; right:-22%; opacity:.25; filter:blur(2px); mask-image:linear-gradient(90deg,transparent,#000); }
+    .intro-text { padding-block:32px; }
+    h1 { font-size:clamp(1.65rem,7.3vw,2.2rem); }
+    .intro p { font-size:.93rem; }
+    .intro .button-row { margin-top:18px; gap:4px 14px; }
+    .intro .button { padding-inline:12px; font-size:.86rem; }
+    .watch { font-size:.86rem; }
+    .request { padding:14px; }
+  }
+  @media (max-width:520px) {
+    .toolbar { padding:12px 10px; }
+    .toolbar h2 { font-size:.93rem; gap:4px; }
+    [data-filter] { padding-inline:9px; font-size:.8rem; }
+    [data-practice] :global(table) { font-size:clamp(.75rem,3.6vw,.88rem); }
+    [data-practice] :global(:is(td,th)) { padding-inline:3px; }
+    .sheet :is(td,th):first-child { padding-left:8px; }
+    .sheet small { padding:10px; font-size:.8rem; }
+  }
+</style>

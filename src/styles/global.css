@@ -335,7 +335,7 @@ small {
 .brand-mark { width: 38px; height: 38px; object-fit: contain; }
 .desktop-nav { flex: 1; gap: clamp(30px, 3vw, 50px); height: 100%; font-weight: 550; font-size: .96rem; white-space: nowrap; }
 .nav-group { position: relative; }
-.nav-group summary, .film-nav {
+.nav-group summary, .film-nav, .trial-nav {
   list-style: none;
   cursor: pointer;
   padding-block: 12px;
@@ -345,8 +345,8 @@ small {
 .nav-group summary::-webkit-details-marker { display: none; }
 .nav-group summary svg { transform: rotate(90deg); transition: transform .2s; }
 .nav-group[open] summary svg { transform: rotate(-90deg); }
-.nav-group[open] summary, .desktop-nav :is(summary, .film-nav):is([aria-current],:hover) { opacity: 1; color: var(--accent); }
-.on-dark :is(.nav-group[open] summary, .desktop-nav :is(summary, .film-nav):is([aria-current],:hover)) { color: var(--honey); }
+.nav-group[open] summary, .desktop-nav :is(summary, .film-nav, .trial-nav):is([aria-current],:hover) { opacity: 1; color: var(--accent); }
+.on-dark :is(.nav-group[open] summary, .desktop-nav :is(summary, .film-nav, .trial-nav):is([aria-current],:hover)) { color: var(--honey); }
 .nav-panel {
   position: absolute;
   left: -20px;
@@ -396,7 +396,7 @@ small {
 }
 .mobile-nav strong { font-size: .82rem; color: var(--muted); }
 .mobile-nav a { display: block; padding: 10px 0; font-size: .95rem; }
-.mobile-shortcuts { grid-column: 1 / -1; display: flex; gap: 28px; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 16px; font-weight: 620; }
+.mobile-shortcuts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px clamp(12px,4vw,28px); border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 16px; font-weight: 620; }
 .mobile-nav a[aria-current=page] { color: var(--accent); font-weight: 650; }
 
 /* 通用文档卡片 */

@@ -6,6 +6,46 @@ export async function checkPractice(page, origin) {
   try {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 844 });
+      const intro = await page.goto(origin + '/hive/demo/');
+      assert(intro?.ok());
+      assert.equal(await page.locator('#tasks article').count(), 2);
+      assert.equal(await page.locator('main input, main form, main iframe').count(), 0);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.locator('.access').click();
+      assert.equal(new URL(page.url()).hash, '#access');
+      const copiedRequest = await page.locator('.letter button').evaluate(async button => {
+        const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+        let value;
+        try {
+          Object.defineProperty(navigator, 'clipboard', { configurable:true, value:{ writeText: async text => { value = text; } } });
+          button.click();
+          return value;
+        } finally {
+          if (original) Object.defineProperty(navigator,'clipboard',original);
+          else delete navigator.clipboard;
+        }
+      });
+      assert.equal(copiedRequest,await page.locator('#message').textContent());
+      await page.locator('.letter [role=status]:not(:empty)').waitFor();
+      await page.locator('#tasks article').last().getByText('打开练习').click();
+      const compare = page.locator('[data-practice]');
+      assert.equal(await compare.locator('.sheet table tbody tr').count(), 6);
+      assert.equal(await compare.locator('[data-report][open]').count(), 0);
+      assert.equal(await compare.locator('a[href="/hive/videos/reconcile/?t=8"]').count(), 1);
+      const inputs = compare.locator('[data-download-sample], [data-download-report]');
+      for (const [i, file] of ['purchase.csv', 'receipts.csv', 'reconciliation.md'].entries()) {
+        const [d] = await Promise.all([page.waitForEvent('download'), inputs.nth(i).click()]);
+        assert.deepEqual(await readFile(await d.path()), await readFile('public/practice/' + file));
+        assert.equal(d.suggestedFilename(), ['采购单.csv','收货记录.csv','对账.md'][i]);
+      }
+      await compare.locator('.help summary').click();
+      await compare.locator('.help button').click();
+      await page.locator('#image-lightbox[open]').waitFor();
+      await page.keyboard.press('Escape');
+      await compare.locator('a[href="#report"]').click();
+      await compare.locator('[data-report][open]').waitFor();
+      assert.equal(await compare.locator('[data-report] tbody tr').count(), 3);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       const response = await page.goto(origin + '/hive/practice/');
       assert(response?.ok());
       const exercise = page.locator('[data-practice]');

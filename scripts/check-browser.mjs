@@ -135,7 +135,7 @@ try {
   for (const [path, name] of [
     ['/', 'home'], ['/product/', 'product'], ['/architecture/', 'architecture'],
     ['/handbooks/', 'handbooks'], ['/developers/', 'developers'], ['/docs/', 'docs'],
-    ['/downloads/', 'downloads'], ['/library/', 'library'], ['/enterprise/', 'enterprise'], ['/practice/', 'practice'], ['/videos/', 'videos'], ...filmPages,
+    ['/downloads/', 'downloads'], ['/library/', 'library'], ['/enterprise/', 'enterprise'], ['/practice/', 'practice'], ['/demo/', 'demo'], ['/practice/reconcile/', 'reconcile-practice'], ['/videos/', 'videos'], ...filmPages,
     ['/docs/employee/02-conversations/', 'employee'], ['/docs/admin/overview/', 'admin'],
     ['/docs/developers/open-api/', 'api'], ['/capabilities/', 'capabilities'],
   ]) {
@@ -156,8 +156,8 @@ try {
   checks.push('桌面首页、手册、文档、架构、开发对接与功能目录');
   await go('/product/');
   const desktopNav = page.getByRole('navigation', { name: '主导航' });
-  assert.deepEqual(await desktopNav.locator('summary,.film-nav').evaluateAll(nodes =>
-    nodes.map(node => node.textContent.trim())), ['产品', '影片', '文档']);
+  assert.deepEqual(await desktopNav.locator('summary,.film-nav,.trial-nav').evaluateAll(nodes =>
+    nodes.map(node => node.textContent.trim())), ['产品', '影片', '文档', '在线体验']);
   await desktopNav.locator('summary').first().click();
   assert(await desktopNav.getByRole('link', { name: '功能目录' }).isVisible());
   await page.keyboard.press('Escape');
@@ -512,7 +512,7 @@ try {
   await checkJourneys(page, go);
   checks.push('企业试点清单与数据流向、手机工单特写、角色选片、台词检索、字幕加载和跳播');
   await checkPractice(page, origin);
-  checks.push('模拟工单下载、复制请求、待跟进筛选及参考周报');
+  checks.push('体验预约、两题样表、复制请求、工单筛选与参考成果');
   await checkVideo(page, go);
   checks.push('桌面和手机视频按需加载、进度跳转、关闭续播、章节选择和返回合集');
 

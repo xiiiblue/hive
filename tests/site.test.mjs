@@ -11,7 +11,7 @@ const dist = path.join(root, 'dist');
 const content = path.join(root, 'content');
 const origin = 'https://www.bluexiii.com';
 const base = '/hive/';
-const mainRoutes = ['/', '/enterprise/', '/practice/', '/product/', '/capabilities/', '/architecture/', '/handbooks/', '/developers/', '/downloads/', '/library/', '/docs/'];
+const mainRoutes = ['/', '/enterprise/', '/practice/', '/practice/reconcile/', '/demo/', '/product/', '/capabilities/', '/architecture/', '/handbooks/', '/developers/', '/downloads/', '/library/', '/docs/'];
 let documents;
 let publicFiles;
 let htmlPages;
@@ -247,7 +247,7 @@ test('搜索索引覆盖站内页面、下载平台、功能锚点、影片章�
   const features = tags(directory).filter(tag => tag.name === 'li' && tag.attrs.class?.split(/\s+/).includes('entry'));
   assert.ok(features.length >= 77, '功能目录至少应保留77项');
   assert.equal(new Set(features.map(tag => tag.attrs.id)).size, features.length, '功能锚点必须唯一');
-  const pages = ['', 'product/', 'architecture/', 'videos/', 'docs/', 'handbooks/', 'developers/', 'library/', 'enterprise/', 'practice/', 'downloads/'];
+  const pages = ['', 'product/', 'architecture/', 'videos/', 'docs/', 'handbooks/', 'developers/', 'library/', 'enterprise/', 'practice/', 'practice/reconcile/', 'demo/', 'downloads/'];
   for (const route of pages) {
     assert.equal(searchEntries.find(item => item.url === base + route)?.section, '页面', '缺少站内页面：' + route);
     assert.ok(htmlPages.has(path.join(dist, route, 'index.html')), '搜索中的页面不存在：' + route);
@@ -591,4 +591,39 @@ test('手册使用统一翻页，首页、页脚和影片给出对应的下一�
     const body = htmlPages.get(path.join(dist, file)).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
     assert.ok(tags(body).some(t => t.attrs.href === base + 'practice/'), file + '缺少练习入口');
   }
+});
+
+test('公开练习仅使用静态样表，不索要凭据。保留原始登记、核对方向和待查状态', async () => {
+  const load = file => readFile(path.join(dist,file),'utf8');
+  const hub = await load('demo/index.html');
+  for (const target of ['practice/', 'practice/reconcile/']) {
+    assert.ok(hub.includes('href="' + base + target + '"'));
+    const page = await load(target + 'index.html');
+    assert.match(page, /\/demo\/#access/);
+    assert.match(page, /data-copy-prompt/);
+    assert.match(page, /data-image-zoom/);
+    assert.doesNotMatch(page, /<details[^>]+open[^>]*data-report/);
+  }
+  assert.doesNotMatch(hub, /<form\b|type="password"|<iframe\b/);
+  assert.match(hub, /单独提供的工作台地址/);
+  const compare = await load('practice/reconcile/index.html');
+  const [orders, receipts] = await Promise.all(['purchase','receipts'].map(async id =>
+    (await load('practice/' + id + '.csv')).trim().split(/\r?\n/).slice(1).map(row => row.split(','))));
+  assert.equal(orders.length,3);
+  assert.equal(receipts.filter(r=>r[0]==='R21').length,2);
+  for (const [id,name,units] of orders) {
+    const n = receipts.filter(r=>r[1]===id).reduce((total,r)=>total+Number(r[3]),0);
+    const delta=n-Number(units);
+    const change=(delta>0?'+':'−')+Math.abs(delta);
+    const row = compare.match(/<tr>[\s\S]*?<\/tr>/g)?.find(entry => entry.includes('<td>'+id+'</td>'));
+    assert.ok(row, id);
+    assert.deepEqual(Array.from(row.matchAll(/<td\b[^>]*>([^<]+)<\/td>/g), cell => cell[1]),
+      [id, name, units, String(n), change]);
+  }
+  assert.match(hub,/联系泰华智慧/);
+  assert.match(compare,/<summary\b[^>]*>查看参考对账稿/);
+  assert.match(compare,/不推测表外单号/);
+  assert.match(compare,/两行都保留待核/);
+  assert.match(compare,/不能确认货物全部到齐/);
+  assert.match(await load('practice/index.html'), /另存为“工单周报.md”/);
 });

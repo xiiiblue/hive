@@ -43,6 +43,7 @@ const filmLink = url('/videos/');
           </details>
         </>
       ))}
+      <a class="trial-nav" href={url('/demo/')} aria-current={current('/demo/')}>在线体验</a>
       <button class="search-trigger" type="button" data-open-search aria-label="搜索全站" title="搜索全站 (⌘ K / Ctrl K)">
         <Icon name="search" size={20} /><span>搜索</span><kbd>⌘ K</kbd>
       </button>
@@ -61,6 +62,7 @@ const filmLink = url('/videos/');
     <div class="mobile-shortcuts">
       <a href={url('/')} aria-current={current('/')}>首页</a>
       <a href={filmLink} aria-current={current('/videos/')}>影片</a>
+      <a href={url('/demo/')} aria-current={current('/demo/')}>在线体验</a>
       <a href={url('/downloads/')} aria-current={current('/downloads/')}>下载客户端</a>
     </div>
     {groups.map(({title, items}) => (

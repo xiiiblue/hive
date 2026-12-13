@@ -36,6 +36,7 @@ const guideUrl = corporate ? guide : guide + '?from=' + film.slug;
       <h2>用两张模拟表试一遍</h2>
       <p>把两张表上传到同一段对话里，按订单号比对数量，标出重复和缺失的收货记录。核对原始凭证后，再另存修订稿。</p>
       <div>
+        <a href={url('/practice/reconcile/')}>逐步练习与参考对账稿<Icon size={16}/></a>
         <a href={url('/practice/purchase.csv')} download="采购单.csv"><Icon name="download" size={17} />采购单.csv</a>
         <a href={url('/practice/receipts.csv')} download="收货记录.csv"><Icon name="download" size={17} />收货记录.csv</a>
         <a href={url('/#workspace-continuity')}>查看跨对话示例<Icon size={16} /></a>

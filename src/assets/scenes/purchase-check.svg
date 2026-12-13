@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" width="800" height="460">
+  <defs>
+    <radialGradient id="sky"><stop stop-color="#205162"/><stop offset="1" stop-color="#0e202e"/></radialGradient>
+    <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#205467"/><stop offset="1" stop-color="#102938"/></linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#57aab4" stroke-opacity=".14"/></pattern>
+    <g id="sheet" stroke-linecap="round">
+      <rect width="210" height="262" rx="16" fill="url(#paper)" stroke="#6da9b6" stroke-width="2"/>
+      <path d="M0 73H210 M0 119H210 M0 165H210 M0 211H210 M134 73V262" stroke="#6da9b6" opacity=".46"/>
+      <path d="M26 32h67M26 49h38" stroke="#bee4e6" stroke-width="6"/>
+      <path d="M26 96h58M26 142h79M26 188h59M26 234h68M157 96h29M157 142h29M157 188h29M157 234h29" stroke="#74bfc6" stroke-width="7"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h800v460H0z"/><path fill="url(#grid)" d="M0 0h800v460H0z"/>
+  <g fill="none" stroke="#6cc3cf" opacity=".22"><circle cx="395" cy="226" r="205"/><circle cx="395" cy="226" r="232"/></g>
+  <use href="#sheet" transform="translate(166 105) rotate(-9 105 130)"/>
+  <use href="#sheet" transform="translate(365 60) rotate(5 105 130)"/>
+  <path d="M569 321l73 69" fill="none" stroke="#ffbc0a" stroke-width="21" stroke-linecap="round"/>
+  <circle cx="506" cy="261" r="91" fill="#0b2233" stroke="#ffbc0a" stroke-width="10"/>
+  <path d="M451 223h59m17 0h28M451 261h59m17 0h28M451 299h59m17 0h28" stroke="#68bdc6" stroke-width="8" stroke-linecap="round"/>
+  <path d="M527 261h28" stroke="#ffbc0a" stroke-width="8" stroke-linecap="round"/>
+</svg>
