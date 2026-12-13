@@ -63,5 +63,10 @@
     "source": "work-orders.mp4",
     "sourceHash": "2f531af34cdfec1b4836b71c420bc1691f457e70d344ddb0648637a1f6e0d367",
     "clipHash": "466df71062a990fba73ef6c01d6a276514eca2436e314a3f8cf4712bd8fdeafa"
+  },
+  "previews/reconcile.mp4": {
+    "source": "reconcile.mp4",
+    "sourceHash": "4d74f70c5fa4effda599e04021a71e5a1f30bfa681b636982120eee8b759c017",
+    "clipHash": "bb22a75a973305b493b9976ee884d5e82022c9c7e86477d7c3d5e9e1ee905dd9"
   }
 }

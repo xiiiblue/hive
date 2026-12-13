@@ -1,0 +1,72 @@
+---
+import Icon from './Icon.astro';
+import { captionChapters } from '../lib/captions';
+import { captionFile, timestamp, type Film } from '../lib/videos';
+
+interface Props { film: Film }
+const { film } = Astro.props;
+const chapters = captionChapters(film);
+---
+<details id="transcript">
+  <summary>
+    <Icon name="file" size={19} />影片文字稿
+    <span>按时间跳转</span><Icon name="chevron" size={17} />
+  </summary>
+  <div class="tools">
+    <button type="button" data-copy-transcript aria-live="polite">复制全文</button>
+    <a href={captionFile(film)} download><Icon name="download" size={16} />下载字幕</a>
+  </div>
+  <div class="lines">
+    {chapters.map(({title, start, cues}) => (
+      <section data-transcript-start={start}>
+        <h3>{title}</h3>
+        {cues.map(cue => (
+          <p>
+            <button type="button" data-cue={cue.start} aria-label={'从' + timestamp(Math.floor(cue.start)) + '播放，' + cue.text}>
+              <Icon name="play" size={12} />{timestamp(Math.floor(cue.start))}
+            </button>
+            <span>{cue.text}</span>
+          </p>
+        ))}
+      </section>
+    ))}
+  </div>
+</details>
+
+<script>
+  import { copyText } from '../lib/copy';
+  const button = document.querySelector<HTMLButtonElement>('[data-copy-transcript]')!;
+  const lines = document.querySelector<HTMLElement>('#transcript .lines')!;
+  const details = document.querySelector<HTMLDetailsElement>('#transcript')!;
+  details.addEventListener('toggle', () => {
+    if (!details.open) return;
+    const selected = document.querySelector<HTMLButtonElement>('[data-start][aria-current="time"]');
+    if (!selected) return;
+    const chapter = lines.querySelector<HTMLElement>('[data-transcript-start="' + selected.dataset.start + '"]');
+    if (chapter) lines.scrollTop = chapter.offsetTop;
+  });
+  button.addEventListener('click', async () => {
+    const text = [...lines.querySelectorAll('h3, p span')].map(el => el.textContent).join('\n');
+    button.textContent = await copyText(text, lines) ? '已复制' : '请手动复制';
+  });
+</script>
+
+<style>
+  details { margin-top:24px; border-block:1px solid var(--line); }
+  summary,.tools,.tools a,button { display:flex; align-items:center; gap:10px; }
+  summary { list-style:none; padding:16px 0; font-weight:620; cursor:pointer; }
+  summary::-webkit-details-marker { display:none; }
+  summary span { margin-left:auto; color:var(--muted); font-size:.88rem; font-weight:450; }
+  details[open] summary :global(svg:last-child) { transform:rotate(90deg); }
+  .tools { justify-content:end; gap:24px; }
+  .tools a,button { padding:0; min-height:44px; background:none; color:var(--accent); font-size:.91rem; font-weight:580; }
+  .tools a:hover,button:hover { text-decoration:underline; }
+  .lines { position:relative; max-height:min(62dvh,34rem); overflow:auto; padding:0 12px 20px 0; }
+  h3 { position:sticky; top:0; background:var(--paper); padding:10px 0; font-size:1.04rem; margin:10px 0 4px; }
+  section:first-child h3 { margin-top:0; }
+  p { display:grid; grid-template-columns:72px 1fr; align-items:baseline; padding:0 8px; }
+  p span { padding-block:5px; color:var(--ink-secondary); }
+  p:hover,p:focus-within { background:var(--accent-soft); border-radius:8px; }
+  p button { scroll-margin-block-start:56px; font-size:.88rem; font-variant-numeric:tabular-nums; gap:6px; }
+  @media(max-width:600px) { p { grid-template-columns:62px 1fr; padding:0; font-size:.93rem; } }
+</style>

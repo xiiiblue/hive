@@ -61,6 +61,23 @@ try {
           { timeout: 6500 },
         );
       }
+      const subtitle = await page.locator("video").evaluate(async video => {
+        const track = video.querySelector("track");
+        track.track.mode = "showing";
+        if (track.readyState !== 2) await new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error("字幕加载超时")), 5000);
+          track.onload = () => { clearTimeout(timeout); resolve(); };
+          track.onerror = () => { clearTimeout(timeout); reject(new Error("字幕加载失败")); };
+        });
+        const cues = [...track.track.cues];
+        return {
+          times: cues.map(cue => cue.startTime),
+          valid: cues.every((cue, i) => cue.endTime > cue.startTime && cue.endTime <= video.duration &&
+            (!i || cue.startTime >= cues[i - 1].endTime)),
+        };
+      });
+      assert.ok(subtitle.valid && subtitle.times.length, f.slug + "字幕不可为空、重叠或超出时长");
+      assert.deepEqual(subtitle.times, await page.locator("[data-cue]").evaluateAll(links => links.map(link => Number(link.dataset.cue))));
       assert.ok(hits.some((u) => u.endsWith(f.slug + ".mp4")));
       await page.evaluate(() => {
         let v = document.querySelector("video");

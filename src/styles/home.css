@@ -42,7 +42,8 @@ html { scroll-behavior: auto; }
 .hero-actions, .hero-actions a { display: flex; align-items: center; }
 .hero-actions { gap: 34px; margin-top: 34px; }
 .hero-actions a { gap: 9px; font-weight: 580; min-height: 48px; white-space: nowrap; }
-.hero-actions a:last-child:hover { color: var(--honey); }
+.hero-paths { display: flex; gap: 24px; align-items: center; }
+.hero-paths a:hover { color: var(--honey); }
 .watch-intro { background: var(--honey); color: #201605; border-radius: 100px; padding: 10px 24px; min-height: 52px; transition: background .2s; }
 .watch-intro svg { fill: currentColor; }
 .watch-intro span { margin-left: 1px; border-left: 1px solid #20160552; padding-left: 14px; font: 600 .92rem/1.2 system-ui; }
@@ -101,6 +102,12 @@ html { scroll-behavior: auto; }
   .supplement > summary span { font-size: .8rem; text-wrap: pretty; flex: 1; }
   .learn { padding: 22px 0 15px; }
   .guides a + a { border: 0; }
+}
+@media (max-width: 540px) {
+  .hero .hero-actions { flex-direction: column; align-items: start; gap: 6px; }
+  .hero-paths { gap: 26px; }
+  .hero-paths a { min-height: 44px; }
+  .hero-copy { padding-bottom: 18px; }
 }
 @media (max-width: 365px) {
   .hero-actions { gap: 15px; font-size: .84rem; }

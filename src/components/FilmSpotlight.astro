@@ -66,7 +66,7 @@ const program = [
     <div class="billing" aria-live="polite">
       {program.map(({film, lines}, i) => (
         <div class="copy" data-feature={film.slug} hidden={i !== 0}>
-          <p class="topic"><span>城市专题</span>{film.topic}</p>
+          <p class="topic"><span>{film.category === companyFilm.category ? '泰华智慧专题' : '蜂巢产品演示'}</span>{film === xiheFilm ? '羲和照明智能体' : film === companyFilm ? '企业形象片' : film.topic}<small>{String(i+1).padStart(2,'0')} / {String(program.length).padStart(2,'0')}</small></p>
           <h2 class:list={{long: film.title.length > 8}}>{film.title}</h2>
           <p class="story">{lines[0]}<br />{lines[1]}</p>
           <a class="watch" id={'feature-' + film.slug} href={filmPage(film)} aria-haspopup="dialog"
@@ -168,6 +168,7 @@ const program = [
   @keyframes glow { 0%,55%,100% { opacity:0; } 29% { opacity:.78; } }
   .topic, .watch, .strip { display:flex; align-items:center; }
   .topic { color:#e4e7ea; font-weight:500; letter-spacing:.06em; font-size:.91rem; }
+  .topic small { white-space:nowrap; margin-left: 18px; color: #e4e7ea; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
   .topic span { color:var(--accent); display:flex; align-items:center; gap:15px; letter-spacing:.17em; }
   .topic span::after { content:''; width:30px; height:1px; background:#ffc758ad; margin-right:16px; }
   h2 {
@@ -231,5 +232,11 @@ const program = [
     .watch span { font-size:.86rem; }
     .strip { flex-direction:row; width:100%; padding-inline:3px; gap:12px; }
     .strip button { width:calc((100% - 36px) / 4); max-width:120px; }
+  }
+  @media(max-width:365px) {
+    .topic, .topic span { letter-spacing:.025em; }
+    .topic span { gap:6px; }
+    .topic span::after { width:14px; margin-right:6px; }
+    .topic small { margin-left:auto; }
   }
 </style>

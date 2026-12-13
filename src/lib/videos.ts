@@ -35,6 +35,7 @@ for (const film of films) {
 }
 
 export const filmPage = (film: Film) => url("/videos/" + film.slug + "/");
+export const captionFile = (film: Film) => url("/captions/" + film.slug + ".vtt");
 export const filmFile = (film: Film) => url("/films/" + film.slug + ".mp4");
 export const timestamp = (seconds: number) =>
   Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
@@ -54,9 +55,10 @@ export const cityStories = ['city-lighting', 'wecom-water'].map(filmBySlug);
 const paths: Record<string, [string, string, string[]]> = {
   'meet-hive': ['product/get-started', '快速开始', ['work-orders','city-lighting','usage-budget']],
   'city-lighting': ['employee/06-panels', '使用业务面板', ['xihe','energy-board','systems']],
-  'work-orders': ['employee/02-conversations', '上传文件与核对回答', ['schedules','mobile','memory']],
+  'work-orders': ['employee/02-conversations', '上传文件与核对回答', ['reconcile','schedules','mobile']],
   'energy-board': ['employee/02-conversations', '用对话处理表格和生成文件', ['city-lighting','work-orders','systems']],
   'wecom-water': ['employee/05-systems-and-channels', '绑定个人机器人', ['knowledge','mobile','systems']],
+  reconcile: ['employee/07-workspace', '用上次保存的文件继续核对', ['work-orders','team-skills','energy-board']],
   knowledge: ['employee/05-systems-and-channels', '查阅企业知识库', ['wecom-water','team-skills','memory']],
   memory: ['employee/09-settings-and-memory', '调整个人记忆', ['team-skills','work-orders','city-lighting']],
   'team-skills': ['employee/04-skills', '创建与分享技能', ['knowledge','memory','schedules']],

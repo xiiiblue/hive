@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import ManualDiagram from '../components/ManualDiagram.astro';
 import CompanyFilm from '../components/CompanyFilm.astro';
 import FeaturedFilm from '../components/FeaturedFilm.astro';
-import { films, filmFile, filmPage, timestamp } from '../lib/videos';
+import { filmBySlug, films, filmFile, filmPage, timestamp } from '../lib/videos';
 import HomeRoutes from '../components/HomeRoutes.astro';
 import HomeLayers from '../components/HomeLayers.astro';
 import HeroLight from '../components/HeroLight.astro';
@@ -18,6 +18,7 @@ import admin from '../assets/illustrations/admin.webp';
 import developer from '../assets/illustrations/developer.webp';
 import '../styles/home.css';
 
+const reconcile = filmBySlug('reconcile');
 const guides = [
   [employee.src, '员工手册', '从第一次对话到自动化任务', '/docs/employee/overview/'],
   [admin.src, '管理员手册', '管理账号、模型与访问权限', '/docs/admin/overview/'],
@@ -38,7 +39,10 @@ const guides = [
           <a class="watch-intro" href={filmPage(films[0])} data-watch data-source={filmFile(films[0])} aria-haspopup="dialog">
             <Icon name="play" size={18} />观看《{films[0].title}》<span>{timestamp(films[0].seconds)}</span>
           </a>
-          <a href={url('/docs/product/get-started/')}>快速开始<Icon size={18} /></a>
+          <div class="hero-paths">
+            <a href={url('/enterprise/')}>了解部署条件<Icon size={16} /></a>
+            <a href={url('/docs/product/get-started/')}>员工入门<Icon size={16} /></a>
+          </div>
         </div>
       </div>
     </section>
@@ -72,6 +76,9 @@ const guides = [
     <summary class="container"><Icon name="layers" size={21}/>采购对账<span>在新对话里复用文件和技能</span><Icon name="chevron"/></summary>
     <div class="container" id="workspace-continuity">
       <ManualDiagram name="workspace-continuity">
+        <a class="inline-link" id="reconcile-watch" href={filmPage(reconcile)} data-watch data-source={filmFile(reconcile)} aria-haspopup="dialog">
+          <Icon name="demo" size={18} />观看《{reconcile.title}》{timestamp(reconcile.seconds)}
+        </a>
         <a class="inline-link" href={url('/docs/employee/07-workspace/')}>工作空间和文件管理<Icon size={16} /></a>
       </ManualDiagram>
     </div>

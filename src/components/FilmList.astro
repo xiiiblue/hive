@@ -1,4 +1,6 @@
 ---
+import RoleFilms from './RoleFilms.astro';
+import { chapterTranscripts } from '../lib/captions';
 import FilmLink from './FilmLink.astro';
 import Icon from './Icon.astro';
 import List from '@lucide/astro/icons/list';
@@ -8,6 +10,7 @@ import { url } from '../lib/content';
 const shortLabels: Record<string, string> = {
   产品介绍: '介绍', 业务场景: '场景', 核心能力: '能力', 企业管理: '管理', 关于泰华智慧: '泰华',
 };
+const transcripts = new Map(films.map(film => [film.slug, chapterTranscripts(film)]));
 const chapterCount = films.reduce((total, film) => total + film.chapters.length, 0);
 ---
 <section class="container directory" id="catalog" aria-labelledby="films-title" data-view="posters">
@@ -22,7 +25,7 @@ const chapterCount = films.reduce((total, film) => total + film.chapters.length,
     </div>
     <label hidden data-filter>
       <Icon name="search" size={18}/>
-      <input type="search" placeholder="搜索片名、场景或章节" aria-label="搜索视频" />
+      <input type="search" placeholder="搜索片名、章节或台词" aria-label="搜索视频" />
     </label>
     <nav aria-label="按主题找视频">
       <a href={url('/videos/')} data-category="" aria-current="true">全部</a>
@@ -33,6 +36,7 @@ const chapterCount = films.reduce((total, film) => total + film.chapters.length,
       ))}
     </nav>
   </div>
+  <RoleFilms />
   <div class="film-list">
     {films.map(film => (
       <article data-group={film.category} aria-label={film.title}>
@@ -42,8 +46,9 @@ const chapterCount = films.reduce((total, film) => total + film.chapters.length,
           <span>{film.chapters.length}章</span><Icon name="chevron" size={16} />
         </button>
         <div class="parts" id={'parts-' + film.slug}>
-          {film.chapters.map(chapter => (
+          {film.chapters.map((chapter, i) => (
             <a href={filmPage(film) + '?t=' + chapter.start} id={'jump-' + film.slug + '-' + chapter.start}
+               data-transcript={transcripts.get(film.slug)![i].transcript}
                data-watch data-source={filmFile(film)} data-chapter-start={chapter.start} aria-haspopup="dialog">
               <span class="time">{timestamp(chapter.start)}</span>
               <span class="chapter">{chapter.title}<small>{chapter.summary}</small></span>
@@ -66,6 +71,7 @@ const chapterCount = films.reduce((total, film) => total + film.chapters.length,
   const count = directory.querySelector<HTMLElement>('[data-count]')!;
   const empty = directory.querySelector<HTMLElement>('.empty')!;
   const filters = [...directory.querySelectorAll<HTMLAnchorElement>('[data-category]')];
+  const rolePicks = directory.querySelector<HTMLElement>('#role-picks')!;
   const toolbar = directory.querySelector<HTMLElement>('.bar')!;
   const rows = [...directory.querySelectorAll('article')].map(row => {
     const button = row.querySelector('button')!;
@@ -83,18 +89,19 @@ const chapterCount = films.reduce((total, film) => total + film.chapters.length,
       else link.removeAttribute('aria-current');
     }
     const terms = field.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    rolePicks.hidden = !!active.dataset.category || !!terms.length;
     let total = 0;
     let parts = 0;
+    const inGroup = (row: HTMLElement) => !active.dataset.category || row.dataset.group === active.dataset.category;
+    const match = (text: string) => terms.every(term => text.includes(term));
+    // 有明确的片名或章节时优先展示。否则在同一章内找台词，避免把不相干的两段拼成一次命中。
     for (const { row, button, chapters, terms: text } of rows) {
-      row.hidden = (!!active.dataset.category && row.dataset.group !== active.dataset.category)
-        || !terms.every(term => text.includes(term));
+      const direct = terms.length ? chapters.filter(link => match(link.textContent.toLowerCase())) : [];
+      const matches = !terms.length || direct.length ? direct : chapters.filter(link =>
+        match((link.textContent + ' ' + link.dataset.transcript).toLowerCase()));
+      row.hidden = !inGroup(row) || (!match(text) && !matches.length);
       if (row.hidden) continue;
       total++;
-      // 只有关键词确实出现在同一章里时才缩小范围。仅匹配到片名或跨章的词仍保留全片。
-      const matches = terms.length ? chapters.filter(link => {
-        const content = link.textContent.toLowerCase();
-        return terms.every(term => content.includes(term));
-      }) : [];
       row.classList.toggle('matched', !!matches.length);
       for (const link of chapters) link.hidden = !!matches.length && !matches.includes(link);
       const size = matches.length || chapters.length;

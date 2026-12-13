@@ -1,0 +1,66 @@
+---
+import Icon from './Icon.astro';
+import { filmBySlug, filmFile, filmPage, timestamp } from '../lib/videos';
+
+const roles = [
+  ['员工', '从表格中找出待办', 'work-orders', 'reconcile'],
+  ['部门负责人', '把个人经验交给团队', 'team-skills', 'schedules'],
+  ['企业管理员', '确认数据范围和预算', 'data-boundaries', 'usage-budget'],
+  ['开发者', '连接系统与业务面板', 'systems', 'city-lighting'],
+];
+---
+<details id="role-picks">
+  <summary>按角色选片<Icon name="chevron" size={16} /></summary>
+  <div class="roles">
+    {roles.map(([role, goal, ...slugs]) => (
+      <section>
+        <h2>{role}</h2>
+        <p>{goal}</p>
+        {slugs.map(slug => filmBySlug(slug)).map(film =>
+          <a id={'role-' + film.slug} data-watch data-source={filmFile(film)} href={filmPage(film)}
+            aria-haspopup="dialog" aria-label={'播放《' + film.title + '》'}>
+            <Icon name="demo" size={17} />{film.topic}<small>{timestamp(film.seconds)}</small>
+          </a>
+        )}
+      </section>
+    ))}
+  </div>
+</details>
+<script>
+  const picks = document.querySelector<HTMLDetailsElement>('#role-picks')!;
+  picks.open = !!history.state?.roleFilms;
+  picks.addEventListener('toggle', () => {
+    history.replaceState({ ...history.state, roleFilms: picks.open }, '');
+  });
+</script>
+<style>
+  details { margin-top:12px; }
+  summary { min-height:44px; width:fit-content; cursor:pointer; list-style:none; display:flex; gap:8px; align-items:center; color:var(--accent); font-size:.92rem; font-weight:560; }
+  summary::-webkit-details-marker { display:none; }
+  details[open] summary :global(svg) { transform:rotate(90deg); }
+  .roles { display:grid; grid-template-columns:repeat(4, 1fr); gap:20px; padding:18px 0 26px; border-bottom:1px solid var(--line); }
+  section { padding-right:18px; }
+  section:not(:last-child) { border-right:1px solid var(--line); }
+  h2 { font-size:1.1rem; margin-bottom:3px; }
+  p, small { color:var(--muted); font-size:.86rem; }
+  p { margin-bottom:10px; }
+  a { display:flex; align-items:center; gap:9px; min-height:44px; font-size:.94rem; scroll-margin-top:200px; }
+  a:hover { color:var(--accent); }
+  small { margin-left:auto; font-variant-numeric:tabular-nums; }
+  @media(max-width:960px) {
+    .roles { grid-template-columns:1fr 1fr; }
+    section:nth-child(even) { padding-right:0; border:0; }
+  }
+  @media(max-width:600px) {
+    details { margin-top:4px; }
+    .roles { gap:22px 16px; padding:14px 0 20px; }
+    section { padding-right:10px; }
+    p,small { font-size:.8rem; }
+    a { font-size:.87rem; gap:5px; }
+    a :global(svg) { flex-shrink:0; }
+  }
+  @media(max-width:354px) {
+    .roles { grid-template-columns:1fr; }
+    .roles section { padding:0; border:0; }
+  }
+</style>

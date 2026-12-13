@@ -38,6 +38,7 @@ export async function checkVideo(page, go) {
       assert.equal(await dialog.locator('[aria-current=time]').getAttribute('data-start'), chapter);
     }
     assert.equal(await movie.getAttribute('src'), filmFile(slug));
+    assert.equal(await movie.locator('track').getAttribute('src'), '/hive/captions/' + slug + '.vtt');
     assert.equal(await dialog.getAttribute('aria-label'), film.title);
     assert.equal(await details.evaluate(a => a.pathname), filmPath(slug));
     assert.equal(await details.evaluate(a => a.search), chapter === null ? '' : '?t=' + chapter);

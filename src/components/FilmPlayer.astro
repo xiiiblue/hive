@@ -2,7 +2,7 @@
 import Link from '@lucide/astro/icons/link';
 import Icon from './Icon.astro';
 import FilmCover from './FilmCover.astro';
-import { cityStories, companyFilm, filmFile, filmPage, films, timestamp, viewingPath, type Film } from '../lib/videos';
+import { captionFile, cityStories, companyFilm, filmFile, filmPage, films, timestamp, viewingPath, type Film } from '../lib/videos';
 
 interface Props { film: Film; modal?: boolean }
 const { film, modal = false } = Astro.props;
@@ -14,7 +14,7 @@ const storyFiles = cityStories.map(filmFile);
   {modal && (
     <div class="film-bar">
       <strong>{film.title}</strong>
-      <a href={filmPage(film)} data-film-page>影片详情<Icon name="external" size={16} /></a>
+      <a href={filmPage(film)} data-film-page>详情与文字稿<Icon name="external" size={16} /></a>
       <button type="button" data-copy-film>
         <Link size={16} stroke-width={1.8} aria-hidden="true" />
         <span aria-live="polite">复制链接</span>
@@ -29,7 +29,9 @@ const storyFiles = cityStories.map(filmFile);
         <FilmCover film={film}><span class="cue" hidden></span></FilmCover>
       </a>
     )}
-    <video hidden controls playsinline preload="none" aria-label={film.title}></video>
+    <video hidden controls playsinline preload="none" aria-label={film.title}>
+      <track kind="captions" label="附加中文字幕" srclang="zh-CN" src={modal ? undefined : captionFile(film)} />
+    </video>
     <p role="status" hidden data-film-error>播放遇到问题，<a href={src}>直接打开视频文件</a></p>
     {(modal || storyFiles.includes(src)) && (
       <div class="after-film" data-stories={storyFiles.join(' ')} hidden>
@@ -57,7 +59,7 @@ const storyFiles = cityStories.map(filmFile);
         const { guide, label } = viewingPath(item);
         return (
           <template data-film-info={filmFile(item)} data-title={item.title} data-page={filmPage(item)}
-            data-poster={item.poster.src} data-guide={guide.startsWith('/') ? guide + '?from=' + item.slug : guide}
+            data-captions={captionFile(item)} data-poster={item.poster.src} data-guide={guide.startsWith('/') ? guide + '?from=' + item.slug : guide}
             data-guide-label={label}>
             {item.chapters.map(chapter => (
               <button type="button" data-start={chapter.start}>
@@ -194,6 +196,8 @@ const storyFiles = cityStories.map(filmFile);
       player.querySelector('.film-bar strong')!.textContent = title!;
       video.setAttribute('aria-label', title!);
       video.poster = template.dataset.poster!;
+      const track = video.querySelector('track')!;
+      if (track.getAttribute('src') !== template.dataset.captions) track.src = template.dataset.captions!;
       page.href = template.dataset.page!;
       guide.href = template.dataset.guide!;
       guide.target = guide.origin === location.origin ? '_self' : '_blank';
@@ -278,6 +282,13 @@ const storyFiles = cityStories.map(filmFile);
       if (history.state?.hiveFilm) history.back();
     });
   } else {
+    document.getElementById('transcript')?.addEventListener('click', event => {
+      const cue = (event.target as Element).closest<HTMLButtonElement>('[data-cue]');
+      if (!cue) return;
+      watch(Number(cue.dataset.cue));
+      video.focus({ preventScroll: true });
+      video.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
     // 从章节链接另开标签页时，先标明起点，点播放后再加载影片。
     const requested = new URLSearchParams(location.search).get('t');
     const selected = chapters.find(button => button.dataset.start === requested);
