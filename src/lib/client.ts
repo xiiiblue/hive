@@ -98,8 +98,6 @@ document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(group => {
     }
     playback.addEventListener('click', () => play(timer === undefined));
     document.querySelector('[data-demo]')?.addEventListener('click', () => {
-      const disclosure = group.closest('details');
-      if (disclosure) disclosure.open = true;
       activate(0);
       play(!reduced.matches);
     });

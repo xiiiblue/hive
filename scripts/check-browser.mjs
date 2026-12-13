@@ -1,4 +1,5 @@
 // 静态网站浏览器验证。运行方法见docs/内容维护.md。
+import { checkHomeMotion } from './check-home-motion.mjs';
 import { checkVideo } from './check-video.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
@@ -175,9 +176,9 @@ try {
   await desktopHome.click();
   await page.waitForURL(origin + '/hive/');
   assert.equal(await desktopHome.getAttribute('aria-current'), 'page');
-  await page.locator('.supplement summary').first().click();
+  assert(await page.locator('#examples').isVisible(), '工作台实景无需展开');
   assert.equal(await page.getByRole('tablist', { name: '工作场景' }).getAttribute('aria-orientation'), 'horizontal');
-  await page.getByRole('tab', { name: '继续已有工作' }).click();
+  await page.getByRole('tab', { name: '复用文件' }).click();
   assert(await page.locator('#example-files').isVisible());
   await page.keyboard.press('ArrowRight');
   assert(await page.locator('#example-panels').isVisible());
@@ -248,7 +249,7 @@ try {
     await shot(name + '-mobile');
   }
   await go('/');
-  await page.locator('.supplement summary').first().click();
+  assert(await page.locator('#examples').isVisible(), '工作台实景无需展开');
   assert.equal(await page.getByRole('tablist', { name: '工作场景' }).getAttribute('aria-orientation'), 'horizontal');
   await go('/architecture/');
   await checkArchitecture();
@@ -352,7 +353,7 @@ try {
     assert(Math.abs(distances.stage - distances.page) < 1, '首屏插图随页面移动');
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto',
       '页面采用自然滚动，独立的内容渐显不会延迟滚动');
-    await page.locator('.supplement summary').first().click();
+    assert(await page.locator('#examples').isVisible(), '工作台实景无需展开');
     const initialLayout = await sceneLayout();
     await nextScene.click();
     assert(await page.locator('#example-files').isVisible(), '切换后立即显示所选场景');
@@ -382,8 +383,8 @@ try {
   const demo = page.getByRole('link', { name: '场景演示' });
   const play = showcase.getByRole('button', {name: '播放轮播'});
   const pause = showcase.getByRole('button', {name: '暂停轮播'});
-  assert(!(await showcase.isVisible()), '访客未展开时收起图文演示');
-  assert.equal(await play.count(), 0);
+  assert(await showcase.isVisible(), '工作台实景直接展示');
+  assert(await play.isVisible(), '主动播放前保留第一张截图');
   await demo.click();
   await page.waitForURL('**/hive/#examples');
   assert(await pause.isVisible());
@@ -458,6 +459,8 @@ try {
     const bounds = await target.boundingBox();
     assert(bounds.y < 170 && bounds.y >= 58, '标题未被固定导航遮挡');
   }
+  await checkHomeMotion(page, go);
+  checks.push('首页光效、五层功能、请求路径、键盘与手动暂停、减少动态效果和雨滴循环');
   await checkVideo(page, go);
   checks.push('桌面和手机视频按需加载、进度跳转、关闭续播、章节选择和返回合集');
 

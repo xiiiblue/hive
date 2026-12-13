@@ -389,6 +389,29 @@ test('官网介绍插图有明确来源，构建保留原图', async () => {
   }
 });
 
+
+test('首页沿用手册中的五层功能、详细入口和三种请求路径', () => {
+  const home = htmlPages.get(path.join(dist, 'index.html'));
+  const entries = tags(home);
+  const inputs = name => entries.filter(tag => tag.name === 'input' && tag.attrs.name === name);
+  const layerMap = htmlPages.get(path.join(dist, 'media/diagrams/capabilities.html'));
+  const routes = htmlPages.get(path.join(dist, 'media/diagrams/system-architecture.html'));
+  assert.deepEqual(inputs('home-layer').map(t => t.attrs.value), ['access', 'employee', 'admin', 'connect', 'platform']);
+  assert.deepEqual(inputs('home-route').map(t => t.attrs.value), ['business', 'knowledge', 'panel']);
+  assert.equal(entries.filter(t => 'data-motion-control' in t.attrs).length, 4);
+  for (const name of ['home-layer', 'home-route']) {
+    assert.equal(inputs(name).filter(t => 'checked' in t.attrs).length, 1);
+    for (const {attrs} of inputs(name)) assert.ok(entries.some(t => t.attrs.id === attrs['aria-controls']));
+  }
+  const links = html => tags(html).filter(t => t.name === 'a' && t.attrs.href?.includes('#功能-')).map(t => t.attrs.href);
+  assert.deepEqual(links(home), links(layerMap).map(hash => base + 'capabilities/' + hash));
+  assert.equal(entries.filter(t => t.attrs.class === 'stratum').length, 5);
+  for (const {attrs} of inputs('home-route')) {
+    const heading = routes.match(new RegExp('<section class="explain-' + attrs.value + '"[^>]*><h2>([^<]+)</h2>'))[1];
+    assert.ok(home.includes(heading));
+  }
+});
+
 test('视频合集、独立页与首页主推片一致，影片按需加载，封面和原片完整', async () => {
   const home = tags(htmlPages.get(path.join(dist, 'index.html')));
   const list = tags(htmlPages.get(path.join(dist, 'videos/index.html')));
@@ -439,9 +462,9 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
   assert.ok(hero?.attrs.src.includes('/_astro/hive-glass.'));
   const heroAsset = await readFile(routeFile(hero.attrs.src));
   assert.ok(heroAsset.length < 200000 && heroAsset.equals(await readFile(path.join(root,'src/assets/scenes/hive-glass.webp'))));
-  const order = ['films', 'handover', 'learn-title', 'faq-heading', 'telchina'].map(id => home.findIndex(tag => tag.attrs.id === id));
-  assert.ok(order.every((i, n) => i >= 0 && (!n || i > order[n - 1])), '影片后展示交班示例，常见问题只保留指南入口');
-  assert.equal(home[order[3]].attrs.href, base + 'docs/product/faq/');
+  const order = ['films', 'handover', 'layers', 'examples', 'routes', 'learn-title', 'faq-heading', 'telchina'].map(id => home.findIndex(tag => tag.attrs.id === id));
+  assert.ok(order.every((i, n) => i >= 0 && (!n || i > order[n - 1])), '影片、交班、功能图、工作台实景、访问路径和指南依次展示');
+  assert.equal(home[order[6]].attrs.href, base + 'docs/product/faq/');
   assert.equal(home.filter(tag => 'data-ticket' in tag.attrs).length, 6);
   assert.deepEqual(home.filter(tag => 'data-result' in tag.attrs).map(tag => tag.attrs['data-result']), ['LD-103','LD-107','LD-110']);
   const [rain] = home.filter(tag => tag.name === 'video' && 'data-rain' in tag.attrs);

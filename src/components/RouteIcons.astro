@@ -1,0 +1,77 @@
+---
+import { readFileSync } from 'node:fs';
+// 员工运行环境直接使用总体架构图中的蜂巢，旁边的电脑、服务器与资料图标仅用于首页导航。
+const source = readFileSync('public/media/diagrams/system-architecture.html', 'utf8');
+const engine = source.match(/<svg class="hive-engine" viewBox="0 0 200 154"[^>]*>([\s\S]*?)<\/svg>/)?.[1];
+if (!engine) throw new Error('请核对总体架构图的员工运行环境图标');
+---
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="slate" x2="1" y2="1"><stop stop-color="#67717b"/><stop offset=".5" stop-color="#28313e"/><stop offset="1" stop-color="#151a24"/></linearGradient>
+    <linearGradient id="steel" x2=".8" y2=".7"><stop stop-color="#d6dbe1"/><stop offset=".7" stop-color="#8b94a2"/><stop offset="1" stop-color="#697582"/></linearGradient>
+    <linearGradient id="amber" x2=".3" y2=".9"><stop stop-color="#ffea9d"/><stop offset="1" stop-color="#ffa400"/></linearGradient>
+    <linearGradient id="wall">
+      <stop stop-color="#2f3947"/><stop offset=".49" stop-color="#4a5463"/>
+      <stop offset=".5" stop-color="#131a27"/><stop offset="1" stop-color="#2c3441"/>
+    </linearGradient>
+    <symbol id="diagram-runtime" viewBox="0 0 200 154" fill="none" set:html={engine} />
+    <symbol id="diagram-desk" viewBox="0 0 200 154">
+      <path d="M25 94l92 39 56-28v7l-56 29-92-39z" fill="#586270"/>
+      <path d="M25 94l56-28 92 39-56 28z" fill="url(#steel)" stroke="#dcdee3"/>
+      <path d="M48 88l26-13 78 33-26 13z" fill="#303949"/>
+      <path d="M60 104l10-5 23 10-10 5z" fill="#c9ced4"/>
+      <g transform="matrix(1 .423 0 .81 78 24)">
+        <rect y="-24" width="100" height="76" rx="5" fill="url(#steel)"/>
+        <rect x="-4" y="-22" width="100" height="76" rx="4" fill="#151e29"/>
+        <rect x="1" y="-16" width="90" height="64" rx="2" fill="url(#slate)"/>
+        <path d="M44 -2L63 9v7l-6 3v-6l-13-7-13 7v6l-6-3V9zM44 9l10 6v6l-10 6-10-6v-6z" fill="url(#amber)"/>
+        <path d="M28 36h35" stroke="#778391" stroke-width="4" stroke-linecap="round"/>
+        <path d="M28 36h21" stroke="#ffb521" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </symbol>
+    <symbol id="diagram-core" viewBox="0 0 200 154">
+      { [58,30,2].map((y,i) => (
+        <g transform={'translate(0 '+y+')'} stroke-linejoin="round">
+          <path d="M32 43l68 31 68-31v20l-68 32-68-32z" fill="url(#wall)" stroke="#1c2430"/>
+          <path d="M32 43l68-32 68 32-68 32z" fill="url(#slate)" stroke="#78838f"/>
+          <path d="M45 58l14 7m6 3l3 1.5" stroke="#ffd25b" stroke-width="3" stroke-linecap="round"/>
+          <path d="M115 75l40-19" stroke="#555d68" stroke-width="3"/>
+          {i===2 && <path d="M74 42l26-12 26 12-26 12z" fill="url(#amber)"/>}
+        </g>
+      ))}
+    </symbol>
+    <symbol id="diagram-business" viewBox="0 0 200 154">
+      { [68,38,8].map((y,i) => (
+        <g transform={'translate(0 '+y+')'}>
+          <path d="M41 28h118v23a59 26 0 0 1-118 0z" fill="url(#wall)" stroke="#222e3a" />
+          <ellipse cx="100" cy="28" rx="59" ry="26" fill={i===2?'url(#slate)':'#faaf17'} stroke="#919cac"/>
+          <path d="M52 50l5 3m6 3l3 1.5" stroke="#ffd76a" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      ))}
+      <ellipse cx="100" cy="36" rx="46" ry="19" fill="none" stroke="#83909c"/>
+      <path d="M83 34l14 8 23-12" stroke="#ffbf28" stroke-width="5" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="diagram-knowledge" viewBox="0 0 200 154">
+      {[64,36,8].map((y,i) => (
+        <g transform={'translate(0 '+y+')'} stroke-linejoin="round">
+          <path d="M24 41l80 37 72-34v12l-72 35-80-37z" fill="#a4aebb"/>
+          <path d="M24 39l80 37v17L24 56z" fill={i===2?'#c6790a':'#333d4a'}/>
+          <path d="M24 39L96 5l80 37-72 34z" fill={i===2?'url(#amber)':'url(#slate)'} stroke="#323948" stroke-width=".6"/>
+          <path d="M104 76l72-34m-72 51l72-35" stroke={i===2?'#f39d05':'#202734'} stroke-width="4"/>
+          <path d="M40 55l17 8" stroke="#fae4a1" stroke-width="3"/>
+        </g>
+      ))}
+    </symbol>
+    <symbol id="diagram-panel" viewBox="0 0 200 154">
+      <path d="M55 124l41-20 49 21-41 21z" fill="url(#steel)"/>
+      <path d="M86 94v28l24 11V98" fill="#3f4957"/>
+      <g transform="matrix(1 .26 0 1 32 3)">
+        <rect x="1" y="1" width="141" height="91" rx="7" fill="url(#steel)"/>
+        <rect x="-3" y="4" width="141" height="91" rx="7" fill="#151b25"/>
+        <rect x="4" y="10" width="127" height="78" rx="4" fill="url(#slate)"/>
+        <path d="M15 26h31m-31 8h19" stroke="#c4ccd4" stroke-width="3"/>
+        <path d="M20 75V56h14v19m12 0V47h14v28m12 0V52h14v23m12 0V28h14v47" fill="url(#amber)" />
+      </g>
+    </symbol>
+  </defs>
+</svg>

@@ -1,0 +1,171 @@
+---
+import { readFileSync } from 'node:fs';
+import Icon from './Icon.astro';
+import RouteIcons from './RouteIcons.astro';
+import MotionButton from './MotionButton.astro';
+import { url } from '../lib/content';
+
+const source = readFileSync('public/media/diagrams/system-architecture.html', 'utf8');
+const task = [
+  ['desk', '员工工作台', '发起任务'],
+  ['core', '平台核心', '核对身份，安排执行'],
+  ['runtime', '员工运行环境', '智能体调用获准的工具'],
+];
+const paths = [
+  {
+    key: 'business', name: '查工单',
+    nodes: [...task, ['business', '工单系统', '按业务账号权限返回结果']],
+    text: '接入蜂巢统一身份后，工单系统按员工关联账号的角色和数据范围返回记录。'
+  },
+  {
+    key: 'knowledge', name: '查知识库',
+    nodes: [...task, ['knowledge', '企业知识库', '按授权返回资料和来源']],
+    text: '智能体通过内置工具查询。平台核心按当前任务身份和能力组核对资料范围，员工可回到原文核实。'
+  },
+  {
+    key: 'panel', name: '刷新面板',
+    nodes: [['panel', '浏览器里的业务面板', '打开已获配的面板'], ['business', '业务系统', '核验权限，返回数据']],
+    text: '浏览器直接请求业务接口，由业务系统核验权限并返回数据。这次刷新不经过模型网关。'
+  },
+].map(path => {
+  const heading = source.match(new RegExp('<section class="explain-' + path.key + '"[^>]*><h2>([^<]+)</h2>'))?.[1];
+  if (!heading) throw new Error('请核对架构图中的访问路径 ' + path.key);
+  return { ...path, heading };
+});
+---
+<section id="routes" data-motion aria-labelledby="routes-title">
+  <RouteIcons />
+  <div class="container">
+    <div class="heading">
+      <div>
+        <span class="eyebrow">系统架构</span>
+        <h2 id="routes-title">一次请求，经过哪些环节？</h2>
+      </div>
+      <a class="inline-link" href={url('/architecture/')}>查看完整架构图<Icon size={18} /></a>
+    </div>
+    <div class="flow">
+      {paths.map(({ key, name, nodes, heading, text }, index) => (
+        <div class="option">
+          <input type="radio" id={'route-' + key} name="home-route" value={key} checked={index===0} aria-controls={'steps-' + key} />
+          <label for={'route-' + key}>{name}</label>
+          <div id={'steps-' + key} class="explanation">
+            <ol class:list={['nodes', {direct:key==='panel'}]} aria-label={name+'的请求路径'}>
+              {nodes.map(([icon, title, detail], step) => (
+                <li style={'--step:'+(key === 'panel' ? step * 2 : step)}>
+                  <svg class="node" viewBox="0 0 200 154" aria-hidden="true"><use href={'#diagram-' + icon} /></svg>
+                  <strong>{title}</strong>
+                  <small>{detail}</small>
+                  {step<nodes.length-1 && (
+                    <div class="wire" aria-hidden="true">
+                      <i></i>
+                      {key==='panel' && <span>直连业务接口</span>}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <div class="note">
+              <h3>{heading}</h3>
+              <p>{text}</p>
+            </div>
+          </div>
+        </div>
+      ))}
+      <MotionButton label="请求路径动画" />
+    </div>
+  </div>
+</section>
+<style>
+  #routes { background:#f7f7f5; padding-block:clamp(48px,5vw,80px); border-block:1px solid #ecebe8; }
+  .heading { display:flex; align-items:end; justify-content:space-between; gap:12px; }
+  h2 { margin-top:12px; font-size:clamp(1.7rem,2.8vw,2.75rem); }
+  .heading a { min-height:44px; }
+  .flow { display:grid; grid-template-columns:repeat(3,max-content) 1fr; align-items:center; gap:0 8px; margin-top:32px; }
+  .flow :global(.motion-control) { grid-area:1/4; justify-self:end; color:var(--ink); background:transparent; border-color:#c8cacf; }
+  .flow :global(.motion-control:hover) { background:white; }
+  .option { display:contents; }
+  input { position:absolute; width:1px; height:1px; opacity:0; }
+  label { grid-row:1; cursor:pointer; min-height:44px; display:flex; align-items:center; justify-content:center; font-size:1rem; font-weight:550; color:var(--muted); border-radius:30px; padding:0 24px; }
+  label:hover { background:#e8e8e5; }
+  input:checked + label { background:var(--ink); color:white; }
+  input:focus-visible + label { outline:2px solid var(--accent); outline-offset:4px; }
+  .explanation { grid-column:1/-1; grid-row:2; visibility:hidden; margin-top:28px; align-self:stretch; display:grid; grid-template-rows:auto 1fr; }
+  input:checked ~ .explanation { visibility:visible; }
+  .nodes {
+    display:grid; grid-template-columns:repeat(4,1fr); list-style:none; margin:0; padding:clamp(38px,4vw,64px) 0;
+    background:radial-gradient(ellipse at 58% 30%, #ffdc7926, transparent 57%),
+      radial-gradient(#d7d6cf77 .8px,transparent 1px) 0 0/18px 18px, white;
+    border:1px solid var(--line); border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+    --size:min(13vw,178px);
+  }
+  li { position:relative; text-align:center; min-width:0; }
+  .node { display:block; width:var(--size); margin:auto; filter:drop-shadow(0 10px 9px #38210321); }
+  strong,small { display:block; position:relative; line-height:1.5; }
+  strong { margin-top:21px; font-size:clamp(1rem,1.4vw,1.24rem); }
+  small { margin-top:6px; color:var(--muted); font-size:clamp(.75rem,1.1vw,.94rem); text-wrap:balance; }
+  .wire {
+    position:absolute; left:calc(50% + var(--size) * .54); right:calc(-50% + var(--size) * .54); top:calc(var(--size) * .385);
+    height:2px; background:#e6c581;
+  }
+  .wire::after { content:''; position:absolute; top:-3px; right:0; height:7px; width:7px; border:solid #ca8418; border-width:1.5px 1.5px 0 0; transform:rotate(45deg); }
+  i { position:absolute; inset:0; opacity:0; }
+  i::after { content:''; background:#ffad00; box-shadow:0 0 0 5px #ffbb2429,0 0 16px 4px #ffb5258a; border-radius:50%; position:absolute; top:-4px; left:-5px; width:10px; height:10px; }
+  .direct { grid-template-columns:repeat(2,1fr); }
+  .direct .wire { background:repeating-linear-gradient(to right,#d09334 0 7px,transparent 7px 12px); }
+  .direct .wire span { display:block; color:var(--accent); translate:0 -2.35em; font-size:.94rem; }
+  .note { display:flex; align-items:center; gap:6%; padding:30px 4%; background:#fff8e8; border:1px solid #ebdfc1; border-top:0; border-radius:0 0 var(--radius-lg) var(--radius-lg); }
+  .note h3 { font-size:clamp(1rem,1.44vw,1.25rem); letter-spacing:0; }
+  .note p { flex:1; color:#574933; text-wrap:pretty; }
+  @media(prefers-reduced-motion:no-preference) {
+    [data-running] { --play:running; }
+    [data-motion]:not([data-still]) input:checked ~ .explanation .node {
+      animation:receive 5s ease-out calc(var(--step) * 1s) infinite var(--play,paused);
+    }
+    [data-motion]:not([data-still]) input:checked ~ .explanation .wire i {
+      animation:travel 5s linear calc(.16s + var(--step) * 1s) infinite var(--play,paused);
+    }
+    [data-motion]:not([data-still]) input:checked ~ .explanation .direct .wire i { animation-name:direct; }
+    input:checked ~ .explanation .note { animation:arrive .4s ease-out; }
+    @keyframes receive {
+      0%,19%,100% { transform:none; }
+      6% { transform:translateY(-7px); }
+    }
+    @keyframes travel {
+      0% { transform:translateX(0); opacity:0; }
+      2%,15% { opacity:1; }
+      18%,100% { transform:translateX(100%); opacity:0; }
+    }
+    @keyframes direct {
+      0% { transform:translateX(0); opacity:0; }
+      2%,35% { opacity:1; }
+      38%,100% { transform:translateX(100%); opacity:0; }
+    }
+    @keyframes arrive { from { opacity:.45; } }
+  }
+  @media(max-width:900px) {
+    .note { display:block; }
+    .note p { margin-top:10px; }
+  }
+  @media(max-width:760px) {
+    #routes { padding-block:38px 28px; }
+    .container { display:flex; flex-direction:column; }
+    .heading { display:contents; }
+    h2 { font-size:clamp(1.32rem,5.6vw,1.9rem); }
+    .heading a { order:2; margin-top:14px; }
+    .flow { gap:0 2px; margin-top:22px; }
+    .flow :global(.motion-control) { width:38px; height:38px; }
+    label { padding:0 clamp(9px,3.5vw,18px); font-size:clamp(.81rem,3.6vw,.96rem); }
+    .explanation { margin-top:18px; }
+    .nodes { padding:34px 0 30px; --size:min(16vw,104px); }
+    .direct { --size:min(20vw,104px); }
+    .node { filter:drop-shadow(0 6px 4px #38210322); }
+    .wire { left:calc(50% + var(--size) * .43); right:calc(-50% + var(--size) * .43); height:1px; }
+    .wire::after { width:5px; height:5px; }
+    .wire i::after { width:7px; height:7px; top:-3px; left:-3px; }
+    .direct .wire span { font-size:.75rem; }
+    strong { margin-top:15px; font-size:clamp(.71rem,3.25vw,.95rem); }
+    small { display:none; }
+    .note { padding:20px; }
+    .note p { font-size:.91rem; }
+  }
+</style>

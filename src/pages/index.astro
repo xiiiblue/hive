@@ -6,6 +6,9 @@ import ManualDiagram from '../components/ManualDiagram.astro';
 import CompanyFilm from '../components/CompanyFilm.astro';
 import FeaturedFilm from '../components/FeaturedFilm.astro';
 import { films, filmFile, filmPage, timestamp } from '../lib/videos';
+import HomeRoutes from '../components/HomeRoutes.astro';
+import HomeLayers from '../components/HomeLayers.astro';
+import HeroLight from '../components/HeroLight.astro';
 import Handover from '../components/Handover.astro';
 import WorkScenes from '../components/WorkScenes.astro';
 import { url } from '../lib/content';
@@ -23,9 +26,10 @@ const guides = [
 ---
 <SiteLayout description="HiveOS蜂巢为企业内网的每位员工提供独立的AI工作空间。看看AI如何整理工单、更新周报、协助处理业务，查阅员工手册、管理员手册和开发指南。">
   <div class="cinema">
-    <section class="hero" aria-labelledby="home-title">
+    <section class="hero" data-motion aria-labelledby="home-title">
       <img class="hero-visual" src={hero.src} width={hero.width} height={hero.height}
         fetchpriority="high" alt="黑色蜂巢中亮起一格琥珀色的六边形" aria-hidden="true" />
+      <HeroLight />
       <div class="hero-copy container">
         <p class="hero-tag">泰华智能体蜂巢</p>
         <h1 id="home-title">让每位员工<br/>拥有专属AI分身</h1>
@@ -42,6 +46,9 @@ const guides = [
   </div>
 
   <Handover />
+  <HomeLayers />
+  <WorkScenes />
+  <HomeRoutes />
   <section class="container learn" aria-labelledby="learn-title">
     <div class="guide-heading">
       <h2 id="learn-title">使用指南</h2>
@@ -61,10 +68,6 @@ const guides = [
     </nav>
   </section>
 
-  <details class="supplement">
-    <summary class="container"><Icon name="workspace" size={21}/>工作台实景<span>查看周报、文件和业务面板</span><Icon name="chevron"/></summary>
-    <WorkScenes />
-  </details>
   <details class="supplement">
     <summary class="container"><Icon name="layers" size={21}/>采购对账<span>在新对话里复用文件和技能</span><Icon name="chevron"/></summary>
     <div class="container" id="workspace-continuity">

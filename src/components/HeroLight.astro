@@ -1,0 +1,64 @@
+---
+import MotionButton from './MotionButton.astro';
+
+// 光沿玻璃上沿分两路汇合，随后传向相邻蜂巢。坐标与静态主图像素对应。
+const rays = [
+  ['M631 529L797 457L796 440L951 394Q966 389 979 392L1111 419L1136 415L1134 303', '0s'],
+  ['M753 229L929 192L1103 227Q1122 230 1125 243L1141 299', '.45s'],
+  ['M1136 303L1340 203Q1348 199 1358 201L1629 246Q1637 247 1644 256L1726 361', '1.15s'],
+  ['M1136 303L1210 425L1500 474Q1509 477 1517 471L1727 363', '1.15s'],
+  ['M1729 362L1718 493Q1716 506 1703 509L1509 593L1503 603L1513 640L1691 678', '2.35s'],
+  ['M1208 425L1211 554L1006 643L1000 689L970 705L822 681L615 750', '1.72s'],
+  ['M1729 362L1717 504L1765 514L1906 544L1942 548', '2.45s'],
+];
+---
+<div class="lighting" aria-hidden="true">
+  <svg viewBox="0 0 1942 809" fill="none">
+    <defs>
+      <radialGradient id="glass-light"><stop stop-color="#ffdf87" stop-opacity=".72"/><stop offset="1" stop-color="#ff8900" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse class="glow" cx="1440" cy="410" rx="476" ry="283" fill="url(#glass-light)" />
+    {rays.map(([d, delay]) => (
+      <g style={'--delay:' + delay}>
+        <path d={d} pathLength="100" stroke="#ffbe33" stroke-width="13" />
+        <path d={d} pathLength="100" stroke="#fffcdb" stroke-width="4" />
+      </g>
+    ))}
+  </svg>
+</div>
+<div class="hero-pause"><MotionButton label="蜂巢光效" /></div>
+<style>
+  .lighting { position:absolute; inset:0; container-type:size; pointer-events:none; z-index:-1; mix-blend-mode:screen; }
+  /* 与主图的cover裁切保持一致，包括手机右移的构图。 */
+  svg {
+    --x:50%; position:absolute; max-width:none; width:max(100%, calc(100cqh * 1942 / 809));
+    top:50%; left:var(--x); transform:translate(calc(var(--x) * -1),-50%);
+  }
+  path,.glow { opacity:0; }
+  path { stroke-linecap:round; stroke-dasharray:14 106; stroke-dashoffset:14; }
+  path:first-child { filter:blur(7px); }
+  .hero-pause { position:absolute; right:clamp(20px,3vw,64px); bottom:30px; }
+  @media(max-width:960px) { svg { --x:56%; } }
+  @media(max-width:760px) {
+    .lighting { height:clamp(250px,68vw,350px); }
+    svg { --x:92%; }
+    .hero-pause { right:16px; top:16px; bottom:auto; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    path { animation:race 6.4s var(--delay) linear infinite paused; }
+    .glow { animation:light-up 6.4s ease-in-out infinite paused; }
+    :global(.hero[data-running]) :is(path,.glow) { animation-play-state:running; }
+    :global(.hero[data-still]) .lighting { display:none; }
+    @keyframes race {
+      0% { stroke-dashoffset:14; opacity:0; }
+      4%,16% { opacity:1; }
+      22%,100% { stroke-dashoffset:-100; opacity:0; }
+    }
+    @keyframes light-up {
+      0%,12%,80%,100% { opacity:0; }
+      32% { opacity:.7; }
+      45% { opacity:.25; }
+      54% { opacity:.38; }
+    }
+  }
+</style>

@@ -1,0 +1,148 @@
+---
+import { readFileSync } from 'node:fs';
+import { url } from '../lib/content';
+import Icon from './Icon.astro';
+import MotionButton from './MotionButton.astro';
+
+// 从同一份产品手册取五层原图、说明和示例。功能目录与筛选脚本只在详情页加载。
+const source = readFileSync('public/media/diagrams/capabilities.html', 'utf8');
+const layers = [...source.matchAll(/<section class="layer layer--([\w-]+)"[^>]*>([\s\S]*?)<\/section>/g)].map(([, id, html]) => {
+  const label = html.match(/<small>[^　]+　([^<]+)<\/small>/)?.[1];
+  const [icon, slab] = html.match(/<svg\b[^>]*>[\s\S]*?<\/svg>/g) ?? [];
+  const title = html.match(/<h3>([^<]+)<\/h3>/)?.[1];
+  const text = html.match(/<p>([^<]+)<\/p>/)?.[1];
+  const links = [...html.matchAll(/<a href="(#功能-[^"]+)">([^<]+)<\/a>/g)];
+  if (!label || !icon || !slab || !title || !text || !links.length) throw new Error('请核对功能图层 ' + id);
+  return { id, label, icon, slab, title, text, links };
+});
+const count = (source.match(/<li class="entry"/g) ?? []).length;
+if (layers.length !== 5 || !count) throw new Error('功能架构图的结构已变化，请核对首页展示');
+---
+<section id="layers" data-motion aria-labelledby="layers-title">
+  <div class="container">
+    <div class="headline">
+      <div>
+        <span class="eyebrow">产品功能</span>
+        <h2 id="layers-title">蜂巢能做什么？</h2>
+      </div>
+      <MotionButton label="功能图层演示" />
+    </div>
+    <div class="layers" data-cycle>
+      <div class="stack" role="radiogroup" aria-label="选择功能图层">
+        {layers.map(({ id, label, icon, slab }, i) => (
+          <label style={'--i:'+i}>
+            <input type="radio" name="home-layer" value={id} checked={id === 'employee'} aria-controls={'layer-info-' + id}/>
+            <span class="name"><Fragment set:html={icon} />{label}<i /></span>
+            <Fragment set:html={slab} />
+          </label>
+        ))}
+      </div>
+      <div class="copy">
+        {layers.map(({id, label, title, text, links}, i) => (
+          <div class="panel" id={'layer-info-' + id} data-info={id}>
+            <span class="number">{String(i+1).padStart(2,'0')} / 05　{label}</span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+            <div class="examples">
+              {links.map(([,hash, name]) => <a href={url('/capabilities/')+hash}>{name}<Icon name="chevron" size={16} /></a>)}
+            </div>
+          </div>
+        ))}
+        <a class="all" href={url('/capabilities/')}>查看全部{count}项功能<Icon size={18}/></a>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const stack = document.querySelector<HTMLElement>('#layers .stack')!;
+  const levels = [...stack.querySelectorAll('input')];
+  // 进度线本身就是计时器。暂停、离屏和减少动效时不另起定时任务。
+  stack.addEventListener('animationend', event => {
+    if (!(event.target instanceof HTMLElement && event.target.matches('i')) || !stack.closest('[data-running]')) return;
+    const index = levels.findIndex(level => level.checked);
+    if ((event.target as Element).closest('label') !== levels[index].closest('label')) return;
+    levels[(index + 1) % levels.length].checked = true;
+  });
+</script>
+<style>
+  #layers {
+    background:radial-gradient(ellipse 40% 76% at 35% 55%, #20242e, transparent),
+      radial-gradient(#fff1 .75px,transparent 1px) 0 0 / 18px 18px, #0e1117;
+    color:#fff; padding:clamp(46px,4.8vw,80px) 0 clamp(65px,6vw,106px); overflow:clip;
+  }
+  .headline { display:flex; align-items:center; justify-content:space-between; }
+  .eyebrow, .number { color:#ffca57; }
+  h2 { color:white; margin-top:12px; font-size:clamp(1.8rem,3vw,2.9rem); }
+  .layers { display:grid; grid-template-columns:minmax(0,1.13fr) minmax(0,1fr); align-items:center; gap:8%; margin-top:clamp(44px,4vw,70px); }
+  .stack { display:grid; grid-template-rows:repeat(5,clamp(60px,5.1vw,82px)); padding:24px 0; }
+  label { display:flex; position:relative; align-items:center; cursor:pointer; }
+  input { position:absolute; width:1px; height:1px; opacity:0; }
+  .name { display:flex; align-items:center; gap:12px; width:48%; color:#b2bdcc; font-weight:520; font-size:clamp(1rem,1.43vw,1.25rem); }
+  .name :global(svg) { width:1.16em; height:1.16em; }
+  i { flex:1; position:relative; height:1px; background:#ffffff36; }
+  i::before { content:''; position:absolute; top:-2px; width:5px; height:5px; border-radius:50%; background:currentColor; }
+  input:focus-visible + span { outline:2px solid var(--honey); outline-offset:5px; }
+  label:hover .name { color:white; }
+  input:checked + .name { color:#ffc43d; font-weight:650; }
+  input:checked + span i { background:#ffbd398c; }
+  input:checked + span i::after { content:''; position:absolute; inset:-1px 0; transform-origin:left; background:#ffca4b; box-shadow:0 0 12px #ffa300ab; }
+  .stack :global(.stratum) {
+    position:absolute; right:0; width:55%; top:50%; transform:translateY(-50%);
+    z-index:calc(6 - var(--i)); color:#303a48; --rim:#778393; --lamp:#c6d4e5;
+    filter:drop-shadow(0 12px 10px #04070aba); pointer-events:none;
+  }
+  .stack :global(.stratum path) { pointer-events:visiblePainted; }
+  label:hover :global(.stratum) { --rim:#dae2ed; color:#455162; }
+  input:checked ~ :global(.stratum) {
+    color:#ffa807; --rim:#ffe3a0; --lamp:#fff; filter:drop-shadow(0 6px 20px #ffaa0055); transform:translateY(-54%);
+  }
+  .copy { display:grid; }
+  .panel { grid-area:1/1; visibility:hidden; align-self:start; }
+  .layers:has([value=access]:checked) [data-info=access],
+  .layers:has([value=employee]:checked) [data-info=employee],
+  .layers:has([value=admin]:checked) [data-info=admin],
+  .layers:has([value=connect]:checked) [data-info=connect],
+  .layers:has([value=platform]:checked) [data-info=platform] { visibility:visible; opacity:1; translate:0; }
+  .number { font-weight:590; font-size:.92rem; letter-spacing:.04em; font-variant-numeric:tabular-nums; }
+  h3 { color:white; text-wrap:balance; font-size:clamp(1.4rem,2.15vw,2rem); font-weight:610; margin:14px 0; }
+  p { color:#c7cdd6; line-height:1.9; max-width:30em; text-wrap:pretty; }
+  .examples { display:grid; grid-template-columns:1fr 1fr; gap:0 24px; margin-top:24px; }
+  a { display:flex; align-items:center; gap:6px; min-height:48px; font-size:.94rem; }
+  .examples a { color:#e4e8ed; border-top:1px solid #ffffff26; justify-content:space-between; }
+  .examples :global(svg) { color:#ffce63; }
+  a:hover { color:#ffce63; }
+  a:focus-visible { outline-color:var(--honey); }
+  .all { width:fit-content; gap:10px; margin-top:18px; color:var(--honey); font-weight:610; }
+  @media(prefers-reduced-motion:no-preference) {
+    .stack :global(.stratum) { transition:transform .42s, color .36s, filter .36s; }
+    [data-started]:not([data-settled]) .stack :global(.stratum) {
+      animation:assemble .95s cubic-bezier(.2,.75,.2,1) calc((4 - var(--i)) * 90ms) both var(--play,paused);
+    }
+    [data-running] { --play:running; }
+    [data-motion]:not([data-still]) input:checked + span i::after { animation:layer-clock 7.5s linear both paused; }
+    [data-motion][data-running] input:checked + span i::after { animation-play-state:running; }
+    .panel { transition:opacity .35s, translate .4s; opacity:0; translate:0 8px; }
+    @keyframes assemble { from { translate:0 calc((var(--i) - 2) * -28%); opacity:.55; } to { translate:0; opacity:1; } }
+    @keyframes layer-clock { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  }
+  @media(max-width:1000px) {
+    .layers { gap:5%; grid-template-columns:1fr 1fr; }
+    .name { gap:7px; font-size:.95rem; }
+    .examples { gap:0 14px; }
+    .examples a { font-size:.86rem; }
+  }
+  @media(max-width:760px) {
+    #layers { padding:38px 0 28px; }
+    .layers { grid-template-columns:1fr; gap:22px; margin-top:18px; }
+    .stack { width:min(100%, 460px); justify-self:center; grid-template-rows:repeat(5,clamp(44px,12.4vw,59px)); }
+    .name { width:50%; }
+    .stack :global(.stratum) { width:53%; }
+    .copy { padding-top:24px; border-top:1px solid #ffffff26; }
+    .number { display:none; }
+    h3 { margin:0 0 10px; font-size:clamp(1.23rem,5.3vw,1.54rem); }
+    p { line-height:1.72; font-size:.94rem; }
+    .examples { margin-top:16px; }
+    .examples a { font-size:clamp(.78rem,3.7vw,.92rem); gap:0; }
+    .all { margin-top:9px; }
+  }
+</style>

@@ -1,17 +1,16 @@
 ---
+import MotionButton from './MotionButton.astro';
 import Icon from './Icon.astro';
 import { url } from '../lib/content';
 import { companyFilm as film, xiheFilm, companySite, filmFile, filmPage, timestamp } from '../lib/videos';
 import still from '../assets/scenes/city-as-usual.webp';
 import logo from '../assets/scenes/telchina.webp';
 ---
-<section id="telchina" aria-labelledby="telchina-heading">
+<section id="telchina" data-motion aria-labelledby="telchina-heading">
   <div class="scene">
     <img src={still.src} width={still.width} height={still.height} alt="一滴雨水映出蜿蜒的城市灯火" loading="lazy" decoding="async" />
     <video data-rain={url('/media/telchina/rain.mp4')} muted loop playsinline preload="none" aria-hidden="true"></video>
-    <button type="button" hidden aria-label="暂停背景动画">
-      <Icon name="pause" size={16} /><Icon name="play" size={16} />
-    </button>
+    <MotionButton label="背景动画" />
   </div>
   <div class="container">
     <img class="logo" src={logo.src} width={logo.width} height={logo.height} loading="lazy" alt="泰华智慧" />
@@ -30,49 +29,6 @@ import logo from '../assets/scenes/telchina.webp';
     </a>
   </div>
 </section>
-
-<script>
-  const band = document.getElementById('telchina')!;
-  const rain = band.querySelector('video')!;
-  const toggle = band.querySelector('button')!;
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const connection = (navigator as Navigator & {connection?: {saveData?: boolean}}).connection;
-  let visible = false;
-  let paused = false;
-
-  function updateRain() {
-    toggle.hidden = motion.matches || !rain.hasAttribute('src');
-    if (!visible || paused || motion.matches || document.hidden || document.querySelector('dialog[open]')) {
-      rain.pause();
-      return;
-    }
-    if (!rain.hasAttribute('src')) rain.src = rain.dataset.rain!;
-    rain.muted = true;
-    void rain.play().catch(() => { if (!paused) toggle.hidden = true; });
-  }
-
-  if ('IntersectionObserver' in window && !connection?.saveData) {
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      updateRain();
-    });
-    observer.observe(band);
-    motion.addEventListener('change', updateRain);
-    document.addEventListener('visibilitychange', updateRain);
-    const modal = document.querySelector('dialog[data-player]');
-    if (modal) new MutationObserver(updateRain).observe(modal, {attributeFilter: ['open']});
-    rain.addEventListener('playing', () => {
-      rain.classList.add('ready');
-      toggle.hidden = false;
-    });
-    toggle.addEventListener('click', () => {
-      paused = !paused;
-      toggle.classList.toggle('paused', paused);
-      toggle.setAttribute('aria-label', paused ? '继续背景动画' : '暂停背景动画');
-      updateRain();
-    });
-  }
-</script>
 
 <style>
   #telchina {
@@ -95,13 +51,8 @@ import logo from '../assets/scenes/telchina.webp';
     background:linear-gradient(90deg,#061321,#061321f2 9%,#06132191 29%,transparent 51%),
       linear-gradient(0deg,#07111e82,transparent 31%);
   }
-  button {
-    position:absolute; pointer-events:auto; bottom:24px; right:clamp(20px,3vw,64px); min-width:42px; height:42px;
-    display:grid; place-items:center; color:white; border-radius:50%;
-    border:1px solid #ffffff5e; background:#0413268c;
-  }
-  button:hover { background:#0d1e30; }
-  button.paused :global(svg:first-child),button:not(.paused) :global(svg:last-child) { display:none; }
+  .scene :global(.motion-control) { position:absolute; bottom:24px; right:clamp(20px,3vw,64px); }
+  #telchina[data-still] video { display:none; }
   .logo { display:block; width:92px; height:auto; margin-bottom:24px; }
   h2 { color:inherit; font-size:clamp(1.9rem,3.15vw,3.35rem); letter-spacing:.01em; font-weight:640; }
   h2 span { color:#ffda9c; }
@@ -120,7 +71,7 @@ import logo from '../assets/scenes/telchina.webp';
   .xihe:hover strong { text-decoration:underline; }
   .about { font-size:.97rem; font-weight:540; }
   .about:hover { color:#ffda9c; }
-  a:focus-visible,button:focus-visible { outline-color:#ffda9c; }
+  a:focus-visible,.scene :global(.motion-control:focus-visible) { outline-color:#ffda9c; }
   @media(min-width:2000px) {
     .scene { left:calc(50% - 480px); max-width:1500px; }
     .scene::after { background:linear-gradient(90deg,#061321,#061321de 18%,transparent 50%,transparent 78%,#061321); }
@@ -135,7 +86,7 @@ import logo from '../assets/scenes/telchina.webp';
     .scene { position:relative; inset:auto; height:clamp(226px,55vw,340px); }
     .scene img,.scene video { object-position:80% 50%; }
     .scene::after { background:linear-gradient(0deg,#061321,transparent 37%),linear-gradient(90deg,#06132178,transparent 55%); }
-    button { bottom:auto; top:16px; right:16px; }
+    .scene :global(.motion-control) { bottom:auto; top:16px; right:16px; }
     .container { position:relative; padding-block:0 40px; margin-top:-54px; }
     .logo { width:78px; margin-bottom:20px; }
     h2 { font-size:clamp(1.54rem,7vw,2rem); }

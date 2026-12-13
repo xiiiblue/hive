@@ -1,0 +1,91 @@
+---
+import Icon from './Icon.astro';
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<button class="motion-control" type="button" data-motion-control={label} hidden aria-label={'暂停' + label}>
+  <Icon name="pause" size={16} /><Icon name="play" size={16} />
+</button>
+
+<script>
+  // 每块演示单独记录手动暂停。临时离开画面、切换标签或打开弹窗不改变这个选择。
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
+  const blocks = [...document.querySelectorAll<HTMLElement>('[data-motion]')];
+  const visible = new Set<Element>();
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio >= .2) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    update();
+  }, { threshold: .2 }) : null;
+
+  function update() {
+    const disabled = reducedMotion.matches || connection?.saveData || !observer;
+    const obscured = document.hidden || document.querySelector('dialog[open]');
+    for (const block of blocks) {
+      const button = block.querySelector<HTMLButtonElement>('[data-motion-control]')!;
+      const paused = block.hasAttribute('data-paused');
+      const unavailable = !!disabled || block.hasAttribute('data-unavailable');
+      const running = !unavailable && !obscured && !paused && visible.has(block);
+      button.hidden = unavailable;
+      button.setAttribute('aria-label', (paused ? '继续' : '暂停') + button.dataset.motionControl);
+      block.toggleAttribute('data-running', running);
+      if (running) block.setAttribute('data-started', '');
+      if (paused || disabled) block.setAttribute('data-settled', '');
+      block.toggleAttribute('data-still', !!disabled);
+      const video = block.querySelector<HTMLVideoElement>('video[data-rain]');
+      if (!video) continue;
+      if (!running) {
+        video.pause();
+        continue;
+      }
+      if (!video.hasAttribute('src')) video.src = video.dataset.rain!;
+      video.muted = true;
+      if (video.paused) void video.play().catch(error => {
+        if (error.name !== 'AbortError') {
+          block.setAttribute('data-unavailable', '');
+          update();
+        }
+      });
+    }
+  }
+  for (const block of blocks) {
+    observer?.observe(block);
+    block.querySelector('[data-motion-control]')!.addEventListener('click', () => {
+      block.toggleAttribute('data-paused');
+      update();
+    });
+    // 访客开始操作图层或阅读相关链接时，保留当前选择，直到主动继续。
+    const cycle = block.querySelector('[data-cycle]');
+    if (cycle) {
+      const stop = () => {
+        block.setAttribute('data-paused', '');
+        update();
+      };
+      cycle.addEventListener('focusin', stop);
+      // 在手机上，轻扫也会触发pointerdown。只有点选才算接管演示。
+      cycle.addEventListener('click', stop);
+      cycle.addEventListener('change', stop);
+    }
+    const rain = block.querySelector<HTMLVideoElement>('video[data-rain]');
+    rain?.addEventListener('playing', () => rain.classList.add('ready'));
+  }
+  const dialogs = new MutationObserver(update);
+  document.querySelectorAll('dialog').forEach(dialog => dialogs.observe(dialog, { attributeFilter: ['open'] }));
+  document.addEventListener('visibilitychange', update);
+  reducedMotion.addEventListener('change', update);
+  connection?.addEventListener('change', update);
+  update();
+</script>
+
+<style>
+  button {
+    display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:50%;
+    pointer-events:auto; background:#0d111957; border:1px solid #ffffff52; color:white; padding:0;
+  }
+  button:hover { background:#242930; border-color:#ffce5c; color:#ffce5c; }
+  :global([data-motion]:not([data-paused])) button :global(svg:last-child),
+  :global([data-motion][data-paused]) button :global(svg:first-child) { display:none; }
+</style>

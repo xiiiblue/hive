@@ -4,41 +4,35 @@ import { url } from '../lib/content';
 
 const scenes = [
   {
-    key: 'report', label: '从资料到周报', icon: 'file',
-    title: '把本周工单整理成周报',
-    request: '请统计本周新增、已处理和待跟进的工单，列出待办，另存为周报。保留原表。',
-    detail: '上传工单表格后，在对话里说明要统计的项目。打开右侧的工单周报，逐项核对数字和待办。',
+    key: 'report', label: '上传表格', icon: 'file',
+    title: '从一张表开始写周报',
+    request: '按状态统计本周工单，列出待办。周报另存一份，保留原表。',
+    detail: '点输入框旁的“＋”上传工单表。周报生成后，打开右侧的“文件”，对照原表核对数字和待办。',
     image: '02-answer-files.png', alt: '员工工作台的对话与生成文件',
-    link: '/docs/employee/02-conversations/', action: '学习发起对话',
+    link: '/docs/employee/02-conversations/', action: '查看上传与保存步骤',
   },
   {
-    key: 'files', label: '继续已有工作', icon: 'workspace',
-    title: '下周沿用同一份模板',
-    request: '按上周的报告格式，整理这周的工单。把新报告单独存到周报目录。',
-    detail: '在新对话中输入@，选择上周的报告和本周的表格。文件留在自己的工作空间，随时可以预览或下载。',
+    key: 'files', label: '复用文件', icon: 'workspace',
+    title: '沿用上周的报告格式',
+    request: '照着上周的格式，整理这周的工单。新周报存到‘报告’目录。',
+    detail: '在新对话里输入@，选中上周的周报和本周的表格。打开工作空间的文件管理器，就能预览或下载新周报。',
     image: '07-files.png', alt: '员工工作台的文件管理页面',
-    link: '/docs/employee/07-workspace/', action: '查看文件操作',
+    link: '/docs/employee/07-workspace/', action: '查看文件管理方法',
   },
   {
-    key: 'panels', label: '用面板处理业务', icon: 'grid',
-    title: '把待跟进的工单放在前面',
-    request: '把待跟进的工单排在最前面，按负责人分组，保留原来的日期筛选。',
-    detail: '打开有权使用的工单面板，另存为个人副本。用对话调整布局，确认预览后保存。业务系统仍按本人的权限提供数据。',
+    key: 'panels', label: '业务面板', icon: 'grid',
+    title: '按自己的习惯调整面板',
+    request: '把待跟进的工单放在最前面，按负责人分组。',
+    detail: '将工单面板保存为个人副本，选择“聊天修改”。预览确认后再保存。业务系统仍按你的账号权限提供数据。',
     image: '06-panel-home.png', alt: '员工工作台的业务面板入口',
-    link: '/docs/employee/06-panels/', action: '了解业务面板',
+    link: '/docs/employee/06-panels/', action: '查看面板修改步骤',
   },
 ];
 ---
 <section class="work-section" aria-labelledby="examples-title">
   <div class="container" id="examples" data-tabs="gallery" tabindex="-1">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">工作场景</span>
-        <h2 id="examples-title">跟着工单做一次周报</h2>
-      </div>
-      <a class="inline-link" href={url('/capabilities/')}>查看全部功能<Icon size={17} /></a>
-    </div>
     <div class="work-toolbar">
+      <h2 id="examples-title">工作台实景</h2>
       <div class="work-tabs" role="tablist" aria-label="工作场景" aria-orientation="horizontal">
         {scenes.map((scene, index) => (
           <button id={'tab-' + scene.key} type="button" role="tab" aria-selected={index === 0 ? 'true' : 'false'} aria-controls={'example-' + scene.key} tabindex={index === 0 ? 0 : -1}>
@@ -69,7 +63,7 @@ const scenes = [
               <img src={url('/media/manuals/employee/' + scene.image)} width="1440" height="1100" alt={scene.alt} loading="lazy" decoding="async" />
               <span aria-hidden="true"><Icon name="expand" size={17} /></span>
             </button>
-            <figcaption>工作台真实界面 · 示例数据 · 点击放大</figcaption>
+            <figcaption>员工工作台 · 示例数据 · 点击放大</figcaption>
           </figure>
         </div>
       ))}
