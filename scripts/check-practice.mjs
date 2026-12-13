@@ -12,9 +12,10 @@ export async function checkPractice(page, origin) {
       assert.equal(await page.locator('main input, main form, main iframe').count(), 0);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.locator('.access').click();
-      assert.equal(new URL(page.url()).hash, '#access');
-      // 截住新标签页的导航，验证跳转行为，不请求真实申请或登录系统。
-      for (const button of await page.locator('#access a[data-trial]').all()) {
+      assert.equal(new URL(page.url()).hash, '#tasks');
+      assert.equal(await page.locator('a[data-trial]').count(),2);
+      // 截住新标签页的导航，检查跳转行为，不访问真实内网页面。
+      for (const button of await page.locator('a[data-trial]').all()) {
         const href = await button.getAttribute('href');
         assert(href);
         const destination = new URL(href);
@@ -27,25 +28,11 @@ export async function checkPractice(page, origin) {
           assert.equal(popup.url(),href);
           assert(await popup.evaluate(() => window.opener === null && !document.referrer));
           await popup.close();
-          assert.equal(new URL(page.url()).hash,'#access');
+          assert.equal(new URL(page.url()).hash,'#tasks');
         } finally {
           await page.context().unroute(match,intercept);
         }
       }
-      const copiedRequest = await page.locator('.letter button').evaluate(async button => {
-        const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
-        let value;
-        try {
-          Object.defineProperty(navigator, 'clipboard', { configurable:true, value:{ writeText: async text => { value = text; } } });
-          button.click();
-          return value;
-        } finally {
-          if (original) Object.defineProperty(navigator,'clipboard',original);
-          else delete navigator.clipboard;
-        }
-      });
-      assert.equal(copiedRequest,await page.locator('#message').textContent());
-      await page.locator('.letter [role=status]:not(:empty)').waitFor();
       await page.locator('#tasks article').last().getByText('打开练习').click();
       const compare = page.locator('[data-practice]');
       assert.equal(await compare.locator('.sheet table tbody tr').count(), 6);

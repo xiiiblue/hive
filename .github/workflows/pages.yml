@@ -28,9 +28,6 @@ jobs:
       - name: 安装锁定依赖
         run: npm ci
       - name: 类型、构建、全文检索与链接检查
-        env:
-          HIVE_TRIAL_APPLY_URL: ${{ vars.HIVE_TRIAL_APPLY_URL }}
-          HIVE_TRIAL_LOGIN_URL: ${{ vars.HIVE_TRIAL_LOGIN_URL }}
         run: npm run check
       - name: 检查公开依赖
         run: npm audit --omit=dev --registry=https://registry.npmjs.org

@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import Copy from '@lucide/astro/icons/copy';
 import FileSpreadsheet from '@lucide/astro/icons/file-spreadsheet';
 import Icon from './Icon.astro';
+import TrialLink from './TrialLink.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import map from '../assets/scenes/handover.webp';
 import { renderDoc, url } from '../lib/content';
@@ -44,12 +45,12 @@ const description = purchasing ? '用两张模拟样表核对采购和收货。�
         <div class="intro-text">
           <a class="eyebrow" href={url('/demo/')}>在线体验　/　模拟数据</a>
           <h1>{purchasing ? '采购和收货，逐单核对' : '把' + orders.length + '张工单整理成周报'}</h1>
-          <p>{purchasing ? '采购30箱，收货表也登记了30箱。现在能确认到齐吗？' : '周五交班，哪些路段还要跟进？谁负责？'}<br />在电脑上保留本页，另开工作台。只使用以下模拟数据。</p>
+          <p>{purchasing ? '采购30箱，收货表也登记了30箱。现在能确认到齐吗？' : '周五交班，哪些路段还要跟进？谁负责？'}<br />在电脑上保留本页，另开工作台。共享账号仅使用以下模拟数据。</p>
           <div class="button-row">
             {sheets.map(({file, name}) => <a class="button" href={url(file)} download={name} data-download-sample><Icon name="download" size={17} />{purchasing ? name : '下载工单样表 · CSV'}</a>)}
             <a class="watch" href={filmPage(film) + '?t=' + chapter.start}><Icon name="demo" size={19} />看核对演示<span>{timestamp(chapter.start)}起</span></a>
           </div>
-          <a class="skip" href={url('/demo/#access')}>内网账号申请与登录<Icon name="arrow" size={15}/></a>
+          <TrialLink class="skip" />
           <a class="skip" href="#report">直接看{caption}<Icon name="arrow" size={15}/></a>
         </div>
       </div>
@@ -123,7 +124,7 @@ const description = purchasing ? '用两张模拟样表核对采购和收货。�
           <article aria-label={'模拟数据' + caption} set:html={preview.html} />
         </details>
         <a class="inline-link" href={url(report)} download={result} data-download-report><Icon name="download" size={16} />下载{caption} · Markdown</a>
-        <p>核对后在工作台的文件预览中点“下载”，保存自己的成果。退出工作台，关闭窗口并告知负责人。</p>
+        <p>核对后在工作台的文件预览中点“下载”，保存自己的成果。退出工作台并关闭窗口。</p>
         <a class="inline-link" href={url(purchasing ? '/practice/' : '/practice/reconcile/')}>{purchasing ? '再试工单周报' : '再试采购核对'}<Icon size={16}/></a>
       </section>
     </div>
@@ -180,12 +181,12 @@ const description = purchasing ? '用两张模拟样表核对采购和收货。�
   .intro .button:hover { background:#ffd05a; }
   .watch,.toolbar,.toolbar h2,summary { display:flex; align-items:center; gap:8px; }
   .watch { min-height:44px; font-size:.92rem; font-weight:560; }
-  .skip { display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:5px; color:#e0e9ec; font-size:.88rem; }
-  .skip + .skip { margin-left:18px; }
+  :global(.skip) { display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:5px; color:#e0e9ec; font-size:.88rem; }
+  :global(.skip) + :global(.skip) { margin-left:18px; }
   .help button { display:block; width:100%; cursor:zoom-in; }
   .help img { width:100%; height:auto; }
   .intro .eyebrow:hover { color:white; }
-  .skip:hover,.watch:hover { color:var(--honey); }
+  :global(.skip):hover,.watch:hover { color:var(--honey); }
   .watch span { font-variant-numeric:tabular-nums; font-weight:400; }
   .exercise {
     display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); align-items:start;

@@ -343,8 +343,12 @@ test('各文档页标题正确，前后章节按同一分区的顺序连接', as
   }
 });
 
-test('公开HTML、JSON和SVG不含本机路径、内网IPv4、可用凭据格式或私有源码链接', async () => {
+const trialUrl = 'http://10.10.50.220/try/';
+const trialPaths = new Map([['demo/index.html',2],['practice/index.html',1],['practice/reconcile/index.html',1]]);
+
+test('仅允许三页主动跳转到指定内网体验页，公开站点不含凭据、其他内网地址或私有源码链接', async () => {
   const patterns = [
+    ['体验工号', /\bcc(?:lab|qa)\d+\b/i],
     ['本机用户路径', /\/Users\/[^\s/]+|[A-Z]:\\Users\\|\/(?:private\/)?var\/folders\/|\/home\/(?!employee(?:[\s`/"'<]|$))[^\s/"'<]+/i],
     ['内网或回环IPv4', /(?<![\d.])(?:10\.(?:\d{1,3}\.){2}\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|127\.(?:\d{1,3}\.){2}\d{1,3}|0\.0\.0\.0)(?![\d.])/],
     ['GitHub凭据格式', /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/],
@@ -363,7 +367,21 @@ test('公开HTML、JSON和SVG不含本机路径、内网IPv4、可用凭据格�
   assert.ok(scanned.length > documents.length, '公开内容扫描范围不完整');
   for (const file of scanned) {
     const relative = path.relative(dist, file).replaceAll(path.sep, '/');
-    const source = await readFile(file, 'utf8');
+    let source = await readFile(file, 'utf8');
+    if (trialPaths.has(relative)) {
+      const count = trialPaths.get(relative);
+      const anchors = tags(source).filter(t=>t.name === 'a' && 'data-trial' in t.attrs);
+      assert.equal(anchors.length,count);
+      for (const {attrs} of anchors) {
+        assert.equal(attrs.href,trialUrl);
+        assert.equal(attrs.target,'_blank');
+        assert.equal(attrs.rel,'noopener noreferrer');
+        assert(!('ping' in attrs || 'data-astro-prefetch' in attrs));
+      }
+      // 只排除已核对的完整href。脚本、裸IP、其它路径或额外出现一次都要失败。
+      assert.equal(source.split(trialUrl).length-1,count);
+      source = source.replaceAll('href="' + trialUrl + '"','href=""');
+    }
     // JSON解码后再检查，覆盖转义斜杠；不扫描压缩JavaScript或二进制图片。
     const texts = file.endsWith('.json') ? [source, ...stringValues(JSON.parse(source))] : [decodeEntities(source)];
     for (const [name, pattern] of patterns) {
@@ -599,31 +617,15 @@ test('公开练习仅使用静态样表，不索要凭据。保留原始登记�
   for (const target of ['practice/', 'practice/reconcile/']) {
     assert.ok(hub.includes('href="' + base + target + '"'));
     const page = await load(target + 'index.html');
-    assert.match(page, /\/demo\/#access/);
+    assert.ok(page.includes(trialUrl));
     assert.match(page, /data-copy-prompt/);
     assert.match(page, /data-image-zoom/);
     assert.doesNotMatch(page, /<details[^>]+open[^>]*data-report/);
   }
   assert.doesNotMatch(hub, /<form\b|type="password"|<iframe\b/);
-  const elements = tags(hub);
-  for (const [kind, value] of [['apply',process.env.HIVE_TRIAL_APPLY_URL],['login',process.env.HIVE_TRIAL_LOGIN_URL]]) {
-    const buttons = elements.filter(t => t.attrs['data-trial'] === kind);
-    if (!value?.trim()) {
-      assert.equal(buttons.length,0);
-      assert.match(hub,kind === 'apply' ? /公司同事请联系蜂巢试用负责人/ : /单独提供的工作台地址/);
-      continue;
-    }
-    assert.equal(buttons.length,1);
-    const destination = new URL(value.trim()).href;
-    assert.equal(buttons[0].attrs.href,destination);
-    const links = elements.filter(t => t.attrs.href === destination || t.attrs.src === destination);
-    assert.ok(links.length >= 2);
-    for (const {name,attrs} of links) {
-      assert.equal(name,'a');
-      assert.equal(attrs.target,'_blank');
-      assert.equal(attrs.rel,'noopener noreferrer');
-    }
-  }
+  assert.match(hub,/立即体验（仅限公司内网）/);
+  assert.match(hub,/同一账号的使用者可以看到/);
+  assert.doesNotMatch(hub,/复制申请|申请体验账号|首次改密|预约独立账号/);
   const compare = await load('practice/reconcile/index.html');
   const [orders, receipts] = await Promise.all(['purchase','receipts'].map(async id =>
     (await load('practice/' + id + '.csv')).trim().split(/\r?\n/).slice(1).map(row => row.split(','))));

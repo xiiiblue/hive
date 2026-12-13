@@ -512,7 +512,7 @@ try {
   await checkJourneys(page, go);
   checks.push('企业试点清单与数据流向、手机工单特写、角色选片、台词检索、字幕加载和跳播');
   await checkPractice(page, origin);
-  checks.push('体验预约、两题样表、复制请求、工单筛选与参考成果');
+  checks.push('内网体验入口、两题样表、复制请求、工单筛选与参考成果');
   await checkVideo(page, go);
   checks.push('桌面和手机视频按需加载、进度跳转、关闭续播、章节选择和返回合集');
 
