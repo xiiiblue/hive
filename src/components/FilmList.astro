@@ -1,123 +1,210 @@
 ---
-import FilmCover from './FilmCover.astro';
+import FilmLink from './FilmLink.astro';
 import Icon from './Icon.astro';
-import { companyFilm, categories, filmFile, filmPage, films } from '../lib/videos';
-const groups = categories.map((label,i)=>({
-  label, id: 'collection-'+(i+1),
-  items: films.filter(f=>f.category===label)
-})).filter(g=>g.items.length);
+import { categories, filmFile, filmPage, films, timestamp } from '../lib/videos';
+import { url } from '../lib/content';
+
+const shortLabels: Record<string, string> = {
+  产品介绍: '介绍', 业务场景: '场景', 核心能力: '能力', 企业管理: '管理', 关于泰华智慧: '泰华',
+};
+const chapterCount = films.reduce((total, film) => total + film.chapters.length, 0);
 ---
-<div class="film-tools">
-<nav aria-label="按主题找视频">
-  {groups.map(group=><a href={'#'+group.id}>{group.label}<span>{group.items.length}</span></a>)}
-</nav>
-  <label hidden data-filter><Icon name="search" size={18}/><input type="search" placeholder="搜索片名、场景或章节" aria-label="搜索视频" /></label>
-</div>
-<div class="match" role="status" hidden></div>
-<div class="film-list">
- {groups.map(({label,id,items})=>(
-   <section id={id} class:list={{intro:items.length===1, company:label===companyFilm.category}}>
-    <h2>{label}</h2>
-    <div class="grid">
-    {items.map(film=>(
-      <a href={filmPage(film)} aria-haspopup="dialog" data-watch data-source={filmFile(film)} data-terms={[film.category,film.topic,film.title,film.description,...film.chapters.map(c=>c.title+' '+c.summary)].join(' ')}>
-        <FilmCover film={film} lazy={label === companyFilm.category} />
-        <div class="info">
-          <span class="eyebrow">{film.topic}</span>
-          <h3>{film.title}</h3>
-          <p>{film.description}</p>
-          {items.length===1 && <span class="inline-link">播放影片<Icon size={17}/></span>}
-        </div>
-      </a>
-    ))}
+<section class="container directory" aria-labelledby="films-title">
+  <div class="heading">
+    <div class="title">
+      <h1 id="films-title">影片库</h1>
+      <span role="status" data-count>{films.length}支影片 · {chapterCount}个章节</span>
     </div>
-   </section>
- ))}
-</div>
+    <label hidden data-filter>
+      <Icon name="search" size={19}/>
+      <input type="search" placeholder="搜索片名、场景或章节" aria-label="搜索视频" />
+    </label>
+  </div>
+  <div class="tools">
+    <nav aria-label="按主题找视频">
+      <a href={url('/videos/')} data-category="" aria-current="true">全部</a>
+      {categories.map((label, i) => (
+        <a id={'collection-' + (i+1)} href={'#collection-' + (i+1)} data-category={label} aria-label={label}>
+          <span>{label}</span><span>{shortLabels[label] ?? label}</span>
+        </a>
+      ))}
+    </nav>
+    <span class="hint"><Icon name="demo" size={16} />点选章节，从这一段开始看</span>
+  </div>
+  <div class="film-list">
+    {films.map(film => (
+      <article data-group={film.category} aria-label={film.title}>
+        <FilmLink film={film} compact />
+        <button type="button" class="expand" aria-expanded="false" aria-controls={'parts-' + film.slug}
+                aria-label={film.title + '的章节'}>
+          <span>{film.chapters.length}章</span><Icon name="chevron" size={16} />
+        </button>
+        <div class="parts" id={'parts-' + film.slug}>
+          {film.chapters.map(chapter => (
+            <a href={filmPage(film) + '?t=' + chapter.start} id={'jump-' + film.slug + '-' + chapter.start}
+               data-watch data-source={filmFile(film)} data-chapter-start={chapter.start} aria-haspopup="dialog">
+              <span class="time">{timestamp(chapter.start)}</span>
+              <span class="chapter">{chapter.title}<small>{chapter.summary}</small></span>
+            </a>
+          ))}
+        </div>
+      </article>
+    ))}
+  </div>
+  <div class="empty" hidden>
+    <h2>没有找到相关影片</h2>
+    <p>试试“核对原表”“上报”或“预算”。</p>
+    <button type="button">清除筛选</button>
+  </div>
+</section>
 <script>
-  const search = document.querySelector<HTMLElement>('[data-filter]')!;
-  search.hidden = false;
+  const directory = document.querySelector<HTMLElement>('.directory')!;
+  const search = directory.querySelector<HTMLElement>('[data-filter]')!;
   const field = search.querySelector('input')!;
-  const status = document.querySelector<HTMLElement>('.match')!;
-  const list = document.querySelector<HTMLElement>('.film-list')!;
-  const update = () => {
+  const count = directory.querySelector<HTMLElement>('[data-count]')!;
+  const empty = directory.querySelector<HTMLElement>('.empty')!;
+  const filters = [...directory.querySelectorAll<HTMLAnchorElement>('[data-category]')];
+  const rows = [...directory.querySelectorAll('article')].map(row => {
+    const button = row.querySelector('button')!;
+    const chapters = [...row.querySelectorAll<HTMLAnchorElement>('[data-chapter-start]')];
+    const details = row.querySelector<HTMLElement>('[data-terms]')!.dataset.terms!;
+    const terms = [details, ...chapters.map(link => link.textContent)].join(' ').toLowerCase();
+    return { row, button, chapters, terms };
+  });
+
+  // 保留旧的分类地址。分类和搜索都只改变当前片单，返回键仍能离开影片库。
+  function update() {
+    const active = filters.find(link => link.hash === location.hash) ?? filters[0];
+    for (const link of filters) {
+      if (link === active) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
     const terms = field.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     let total = 0;
-    for (const group of list.querySelectorAll('section')) {
-      let found = 0;
-      for (const card of group.querySelectorAll<HTMLElement>('[data-terms]')) {
-        card.hidden = !terms.every(t => card.dataset.terms!.toLowerCase().includes(t));
-        if (!card.hidden) found++;
-      }
-      group.hidden = !found;
-      total += found;
+    let parts = 0;
+    for (const { row, button, chapters, terms: text } of rows) {
+      row.hidden = (!!active.dataset.category && row.dataset.group !== active.dataset.category)
+        || !terms.every(term => text.includes(term));
+      if (row.hidden) continue;
+      total++;
+      // 只有关键词确实出现在同一章里时才缩小范围。仅匹配到片名或跨章的词仍保留全片。
+      const matches = terms.length ? chapters.filter(link => {
+        const content = link.textContent.toLowerCase();
+        return terms.every(term => content.includes(term));
+      }) : [];
+      row.classList.toggle('matched', !!matches.length);
+      for (const link of chapters) link.hidden = !!matches.length && !matches.includes(link);
+      const size = matches.length || chapters.length;
+      parts += size;
+      button.querySelector('span')!.textContent = size + '章';
+      button.setAttribute('aria-expanded', String(!!matches.length));
     }
-    status.hidden = !terms.length;
-    status.textContent = total ? '找到' + total + '支视频' : '没有匹配的视频。试试“照明”“知识库”或“预算”。';
-  };
-  if (history.state?.filmQuery) field.value = history.state.filmQuery;
-  field.addEventListener('input', update);
-  // 只在实际打开影片时保存筛选词，不为每次按键改写历史。
-  list.addEventListener('click', event => {
-    if ((event.target as Element).closest('[data-watch]')) {
-      history.replaceState({ ...history.state, filmQuery: field.value }, '');
-    }
-  }, {capture: true});
-  update();
-  window.addEventListener('pageshow', update);
-  document.querySelectorAll('.film-tools nav a').forEach(link => link.addEventListener('click', () => {
-    field.value = '';
-    history.replaceState({ ...history.state, filmQuery: '' }, '');
+    count.textContent = total + '支影片 · ' + parts + '个章节';
+    empty.hidden = total > 0;
+  }
+  function filterBy(link: HTMLAnchorElement) {
+    history.replaceState({ ...history.state, filmQuery: field.value }, '', link.href);
     update();
-  }));
+  }
+  for (const link of filters) link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    filterBy(link);
+  });
+  for (const {button} of rows) button.addEventListener('click', () => {
+    button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+  });
+  empty.querySelector('button')!.addEventListener('click', () => {
+    field.value = '';
+    filterBy(filters[0]);
+    field.focus();
+  });
+  search.hidden = false;
+  directory.classList.add('ready');
+  field.value = history.state?.filmQuery ?? '';
+  field.addEventListener('input', update);
+  window.addEventListener('hashchange', update);
+  // 打开播放器之前记住查询词和已展开的章节。手册往返时原来的按钮仍然可见。
+  directory.addEventListener('click', event => {
+    if (!(event.target as Element).closest('[data-watch]')) return;
+    const expanded = rows.filter(({button}) => button.getAttribute('aria-expanded') === 'true')
+      .map(({button}) => button.getAttribute('aria-controls'));
+    history.replaceState({ ...history.state, filmQuery: field.value, filmExpanded: expanded }, '');
+  }, { capture: true });
+  update();
+  if (history.state?.filmExpanded) {
+    for (const {button} of rows) {
+      const open = history.state.filmExpanded.includes(button.getAttribute('aria-controls'));
+      button.setAttribute('aria-expanded', String(open));
+    }
+  }
 </script>
 <style>
- .film-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:24px 0 32px}
- label{display:flex;align-items:center;gap:9px;border:1px solid var(--line-strong);color:var(--muted);border-radius:10px;padding:8px 14px}
- label:focus-within{outline:2px solid var(--honey)}
- input{border:none;background:none;font:inherit;color:var(--ink);min-width:0;outline:none}
- .match{margin-bottom:20px;color:var(--muted)}
- .film-list [hidden],.film-tools [hidden]{display:none}
- @media(max-width:870px){.film-tools{display:grid;grid-template-columns:1fr}input{flex:1}label{grid-row:1}}
-
- nav {display:flex; gap:10px; flex-wrap:wrap;}
- nav a{background:var(--bg-subtle);border:1px solid var(--line);padding:7px 15px;border-radius:28px;font-weight:550}
- nav span{margin-left:10px;color:var(--muted);font-size:.85rem}
- nav a:hover{background:var(--accent-soft);border-color:var(--accent-border)}
- h2{font-size:1.5rem;margin:42px 0 20px}
- .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 28px}
- .grid a{border-radius:14px;display:block;min-width:0}
- .grid a:hover h3{color:var(--accent)}
- h3{font-size:1.1rem;line-height:1.45;margin:6px 0 8px;text-wrap:pretty}
- .info{padding-top:16px}
- p{color:var(--muted);font-size:.9rem}
- .intro{padding:0}
- .intro h2{margin-top:0}
- .intro .grid{grid-template-columns:1fr}
- .intro a{display:grid;grid-template-columns:minmax(280px,36%) 1fr;align-items:center;gap:5%}
- .intro .info{padding:0}
- .intro h3{font-size:1.8rem;margin:10px 0}
- .intro p{font-size:1.05rem;max-width:26em}
- .inline-link{margin-top:20px}
- .grid:has(>a:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
- .company{padding:clamp(20px,3vw,36px);border-radius:20px;margin-top:clamp(36px,5vw,64px);background:linear-gradient(115deg,#0e253b,#071421 65%);color:#fff}
- .company h2{margin:0 0 22px;font-size:1.14rem}
- .company h2,.company .info .eyebrow,.company .inline-link,.company .grid a:hover h3{color:#ffda96}
- .company .info .eyebrow{font-size:.9rem;letter-spacing:.06em}
- .company h3{color:#fffcf6;letter-spacing:.08em;font-family:"Songti SC","STSong",serif}
- .company p{color:#d1dfea;text-wrap:balance}
- .company .inline-link :global(svg){color:inherit}
- .company a:focus-visible{outline-color:var(--honey)}
- @media(min-width:1050px){.grid:has(>a:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
- @media(max-width:1049px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
- @media(max-width:680px){
-  .grid,.intro a,.grid:has(>a:nth-child(2):last-child){grid-template-columns:1fr;gap:26px}
-  .intro a{gap:16px}
-  nav{display:grid;grid-template-columns:1fr 1fr;margin:0}
-  nav a{text-align:center;padding:8px}
-  nav a:last-child:nth-child(odd){grid-column:1/-1}
-  .intro h3{font-size:1.45rem;margin:6px 0}
-  .intro p{font-size:.96rem}
-  h2{margin:36px 0 16px}
- }
+  .directory { padding-block:clamp(36px,4.3vw,66px) clamp(56px,6vw,96px); }
+  .heading, .tools, .title, label, nav, .hint { display:flex; align-items:center; }
+  .heading, .tools { justify-content:space-between; gap:18px; }
+  .title { gap:22px; align-items:baseline; }
+  h1 { font-size:clamp(2rem,3.3vw,3rem); }
+  [data-count] { font-size:.98rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  label { gap:12px; color:var(--muted); border:1px solid var(--line-strong); border-radius:12px; padding:10px 16px; width:clamp(310px,30vw,420px); }
+  label:focus-within { outline:2px solid var(--honey); border-color:transparent; }
+  input { border:none; background:none; min-width:0; flex:1; color:var(--ink); outline:none; padding:0; }
+  .tools { margin-top:30px; border-bottom:1px solid var(--line); }
+  nav { gap:clamp(24px,2.65vw,44px); }
+  nav a { scroll-margin-top:210px; padding-block:12px 16px; color:var(--muted); position:relative; font-weight:550; }
+  nav a[aria-current], nav a:hover { color:var(--ink); }
+  nav a[aria-current]::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:3px; background:var(--honey); }
+  nav a span + span, .expand { display:none; }
+  .hint { gap:6px; color:var(--muted); font-size:.87rem; }
+  article {
+    display:grid; grid-template-columns:minmax(0,40fr) minmax(0,60fr); gap:clamp(26px,4vw,64px);
+    align-items:center; padding:22px 0; border-bottom:1px solid var(--line);
+  }
+  .parts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px 12px; }
+  .parts a {
+    display:flex; align-items:baseline; gap:12px; padding:10px; min-height:44px; border-radius:8px;
+    font-size:.95rem; line-height:1.5; color:var(--ink-secondary); text-wrap:pretty;
+  }
+  .time { color:var(--accent); font-size:.87rem; font-variant-numeric:tabular-nums; font-weight:540; }
+  .parts a:is(:hover,:focus-visible) { background:var(--accent-soft); color:var(--accent-strong); }
+  .chapter small { display:none; }
+  .matched .chapter small { display:block; color:var(--muted); margin-top:5px; font-size:.85rem; line-height:1.7; font-weight:400; }
+  .matched .chapter { color:var(--ink); font-weight:550; }
+  .matched .parts a { grid-column:1/-1; }
+  .empty { padding-block:72px; text-align:center; }
+  .empty h2 { font-size:1.45rem; }
+  .empty p { color:var(--muted); margin:10px 0 20px; }
+  .empty button { background:var(--ink); padding:9px 22px; border-radius:28px; color:white; }
+  @media(max-width:1050px) {
+    .hint { display:none; }
+    article { grid-template-columns:minmax(0,38fr) minmax(0,62fr); gap:16px; }
+    .parts { gap:1px 4px; }
+    .parts a { padding:9px 6px; gap:8px; font-size:.88rem; }
+  }
+  @media(max-width:920px) {
+    article { grid-template-columns:1fr auto; padding:16px 0; gap:0 12px; }
+    .ready .expand { padding:4px 0 4px 6px; display:flex; gap:4px; align-items:center; justify-content:end; min-height:44px; font-size:.9rem; background:none; color:var(--muted); }
+    .expand :global(svg) { transform:rotate(90deg); }
+    .expand[aria-expanded=true] { color:var(--accent); }
+    .expand[aria-expanded=true] :global(svg) { transform:rotate(-90deg); }
+    .ready .expand[aria-expanded=false] + .parts { display:none; }
+    .parts { grid-column:1/-1; padding-top:12px; }
+    .parts a { font-size:.95rem; gap:12px; }
+  }
+  @media(max-width:740px) {
+    .directory { padding-block:28px 40px; }
+    .heading { align-items:stretch; flex-direction:column; gap:18px; }
+    .title { justify-content:space-between; gap:12px; align-items:center; }
+    [data-count] { font-size:.86rem; }
+    label { width:100%; padding:8px 14px; gap:8px; }
+    .tools { margin-top:12px; }
+    nav { justify-content:space-between; width:100%; gap:0; }
+    nav a { font-size:.94rem; padding:12px 4px; }
+    nav a span:first-child { display:none; }
+    nav a span + span { display:inline; }
+    article { gap:0 6px; }
+    .ready .expand { gap:0; font-size:.8rem; }
+    .parts { grid-template-columns:1fr; }
+    .parts a { padding:10px 6px; }
+  }
 </style>

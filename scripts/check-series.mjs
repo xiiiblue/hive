@@ -17,12 +17,18 @@ try {
     });
     await page.goto(base);
     await page.screenshot({ path: ".verification/grid" + width + ".jpg" });
-    const links = page.locator('nav[aria-label="按主题找视频"] a');
+    const links = page.locator('nav[aria-label="按主题找视频"] a[href^="#collection-"]');
     const groups = new Set(films.map(film => film.category));
     assert.equal(await links.count(), groups.size);
     for (let i = 0; i < groups.size; i++) {
       await links.nth(i).click();
       await page.waitForURL(base + "#collection-" + (i + 1));
+      const expected = films.filter(f => f.category === [...groups][i]);
+      const rows = page.locator(".film-list article:visible");
+      assert.deepEqual(await rows.locator("[data-terms]").evaluateAll(links => links.map(a => a.href)),
+        expected.map(f => base + f.slug + "/"));
+      assert.equal(await rows.locator("[data-chapter-start]").count(),
+        expected.reduce((sum, f) => sum + f.chapters.length, 0));
     }
     assert.equal(hits.length, 0);
     for (const f of films) {

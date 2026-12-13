@@ -21,7 +21,7 @@ const path = Astro.url.pathname;
 const home = path === url('/');
 const current = (href: string) => path === url(href) ? 'page' :
   href !== '/' && path.startsWith(url(href)) ? 'location' : undefined;
-const filmLink = home ? '#films' : url('/videos/');
+const filmLink = url('/videos/');
 ---
 <header class:list={['site-header', { 'on-dark': home }]} id="site-header">
   <div class="nav-wrap container">

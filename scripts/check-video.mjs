@@ -28,13 +28,19 @@ export async function checkVideo(page, go) {
 
   async function play(link, slug, start = 0) {
     const film = films.find(item => item.slug === slug);
-    assert.equal(await link.getAttribute('href'), filmPath(slug));
+    const chapter = await link.getAttribute('data-chapter-start');
+    assert.equal(await link.getAttribute('href'), filmPath(slug) + (chapter === null ? '' : '?t=' + chapter));
     await link.click();
     await dialog.waitFor();
-    await waitForPlayback(start);
+    await waitForPlayback(chapter === null ? start : Number(chapter));
+    if (chapter !== null) {
+      assert(await movie.evaluate((v, time) => v.currentTime < time + 4, Number(chapter)));
+      assert.equal(await dialog.locator('[aria-current=time]').getAttribute('data-start'), chapter);
+    }
     assert.equal(await movie.getAttribute('src'), filmFile(slug));
     assert.equal(await dialog.getAttribute('aria-label'), film.title);
     assert.equal(await details.evaluate(a => a.pathname), filmPath(slug));
+    assert.equal(await details.evaluate(a => a.search), chapter === null ? '' : '?t=' + chapter);
     assert(await dialog.locator('[data-copy-film]').isVisible());
     const chapters = await dialog.locator('[data-start]').evaluateAll(buttons =>
       buttons.map(button => [Number(button.dataset.start), button.querySelector('strong').textContent]));
@@ -64,6 +70,7 @@ export async function checkVideo(page, go) {
     await chapter.click();
     await waitForPlayback(start);
     assert.equal(await chapter.getAttribute('aria-current'), 'time');
+    if (await dialog.isVisible()) assert.equal(await details.evaluate(a => a.search), '?t=' + start);
     assert(await movie.evaluate((video, time) => video.currentTime < time + 5, start), '影片跳到所选章节');
   }
 
@@ -73,10 +80,12 @@ export async function checkVideo(page, go) {
       requests.length = 0;
       await go('/');
       const hero = page.locator('.hero [data-watch]');
-      const topics = page.locator('.premiere button[data-topic]');
       const covers = page.locator('.premiere [data-watch]:visible');
-      assert.equal(await topics.count(), 3);
-      assert.equal(await covers.count(), 4);
+      assert.deepEqual(await covers.evaluateAll(links => links.map(a => a.pathname)),
+        ['city-lighting', 'knowledge', 'schedules', 'usage-budget'].map(filmPath));
+      for (const nav of ['.film-nav', '.mobile-shortcuts a[href$="/videos/"]', '.all-films']) {
+        assert.equal(await page.locator(nav).getAttribute('href'), '/hive/videos/');
+      }
       assert.equal(requests.length, 0, '进入首页时不下载影片');
       if (width === 1440) {
         await covers.first().hover();
@@ -108,42 +117,33 @@ export async function checkVideo(page, go) {
       await waitForPlayback(seconds / 2);
       await close(hero);
 
-      const groups = ['业务场景', '核心能力', '企业管理'];
-      for (const [index, category] of groups.entries()) {
-        await topics.nth(index).click();
-        const paths = await covers.evaluateAll(cards => cards.map(a => a.pathname));
-        const expected = films.filter(film => film.category === category).map(film => filmPath(film.slug));
-        assert.deepEqual([...paths].sort(), expected.sort(), '仅显示所选分类的全部影片');
-        for (const [i, path] of paths.entries()) {
-          const slug = path.split('/').at(-2);
-          if (i !== 0 && !stories.includes(slug)) continue;
-          const cover = covers.nth(i);
-          await play(cover, slug);
-          assert(await movie.evaluate(video => video.currentTime < 5));
-          await lastChapter();
-          await movie.evaluate(video => { video.currentTime = video.duration - .18; });
-          await page.waitForFunction(() => document.querySelector('[data-player] video').ended);
-          const recommend = dialog.locator('[data-stories] a');
-          assert.equal(await recommend.isVisible(), stories.includes(slug));
-          if (stories.includes(slug)) {
-            await play(recommend, 'city-as-usual');
-            assert(!await recommend.isVisible());
-          }
-          await close(cover);
+      async function playToEnd(cover, slug) {
+        await play(cover, slug);
+        assert(await movie.evaluate(video => video.currentTime < 5));
+        await lastChapter();
+        await movie.evaluate(video => { video.currentTime = video.duration - .18; });
+        await page.waitForFunction(() => document.querySelector('[data-player] video').ended);
+        const recommend = dialog.locator('[data-stories] a');
+        assert.equal(await recommend.isVisible(), stories.includes(slug));
+        if (stories.includes(slug)) {
+          await play(recommend, 'city-as-usual');
+          assert(!await recommend.isVisible());
         }
+        await close(cover);
+      }
+      for (const [i, slug] of ['city-lighting', 'knowledge', 'schedules', 'usage-budget'].entries()) {
+        await playToEnd(covers.nth(i), slug);
       }
       await play(hero, 'meet-hive', seconds / 2);
       await close(hero, 'button');
-      // 访问手册后回到当前分组，不应跳到另一张影片页。
-      await topics.nth(1).click();
-      await play(covers.first(), 'knowledge');
+      // 从指南返回时焦点回到原来的精选片。
+      await play(covers.nth(1), 'knowledge');
       await lastChapter();
       await guide.click();
       await page.locator('[data-from-film="knowledge"]').click();
       await dialog.waitFor({ timeout: 5000 });
-      await close(covers.first());
-      assert.equal(await topics.nth(1).getAttribute('aria-pressed'), 'true');
-      // 同一部影片也可从交班清单打开。检查指南往返后仍能接着核对原工单。
+      await close(covers.nth(1));
+      // 从交班清单进入影片和指南，返回后仍能接着核对原工单。
       const handover = page.locator('#handover');
       for (const [id, road, owner] of [['LD-103', '湖滨路', '周宁'], ['LD-107', '文昌路', '林悦'], ['LD-110', '滨江路', '方凯']]) {
         const marker = handover.locator('.marker[data-ticket="' + id + '"]');
@@ -168,7 +168,6 @@ export async function checkVideo(page, go) {
       await dialog.waitFor({ timeout: 5000 });
       await close(handoverFilm, 'button');
       assert(await handover.locator('[data-result="LD-110"]').isVisible());
-      assert.equal(await topics.nth(1).getAttribute('aria-pressed'), 'true');
       const brand = page.locator('#telchina .watch[data-watch]');
       const xihe = page.locator('#telchina .xihe[data-watch]');
       const rain = page.locator('#telchina video');
@@ -188,13 +187,58 @@ export async function checkVideo(page, go) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
 
       requests.length = 0;
-      await go('/videos/');
+      await page.locator('.all-films').click();
+      await page.waitForURL('**/hive/videos/');
       const input = page.locator('[data-filter] input');
       const matches = page.locator('[data-terms]:visible');
+      const categories = page.locator('[data-category]');
+      const groups = [...new Set(films.map(film => film.category))];
+      for (const [index, category] of groups.entries()) {
+        await categories.nth(index + 1).click();
+        assert.deepEqual(await matches.evaluateAll(links => links.map(a => a.pathname)),
+          films.filter(film => film.category === category).map(film => filmPath(film.slug)));
+        assert.equal(new URL(page.url()).hash, '#collection-' + (index + 1));
+      }
+      await categories.first().click();
+      assert.equal(await matches.count(), films.length);
+      assert.equal(requests.length, 0, '影片分类筛选不加载视频');
+
+      // 轻点章节可覆盖整片进度。从手册返回时恢复原分类、展开项与该章的焦点。
+      await categories.nth(2).click();
+      const work = page.locator('article:has(#play-work-orders)');
+      const jump = page.locator('#jump-work-orders-51');
+      if (width === 390) {
+        assert(!await jump.isVisible());
+        await work.locator('.expand').click();
+      }
+      await play(jump, 'work-orders');
+      assert.equal(await dialog.locator('[data-copy-film]').innerText(), '复制章节链接');
+      await guide.click();
+      await page.locator('[data-from-film="work-orders"]').click();
+      await dialog.waitFor({timeout:5000});
+      assert.equal(await details.evaluate(a => a.search), '?t=51');
+      await close(jump, 'button');
+      assert(await jump.isVisible());
+      assert.equal(new URL(page.url()).hash, '#collection-2');
+      await play(page.locator('#jump-work-orders-0'), 'work-orders');
+      await close(page.locator('#jump-work-orders-0'));
+      await categories.first().click();
+
+      requests.length = 0;
+      await input.fill('交班 核对原表');
+      assert.equal(await page.locator('[data-chapter-start]:visible').count(), 1);
+      assert(await jump.isVisible());
+      await input.fill('预算 80%');
+      assert(await page.locator('#jump-usage-budget-86').isVisible());
       await input.fill('积水 上报');
+      const water = page.locator('#jump-wecom-water-74');
+      assert(await water.isVisible());
+      assert.equal(await page.locator('[data-chapter-start]:visible').count(), 1);
       assert.equal(await matches.count(), 1);
-      assert.equal(requests.length, 0, '浏览和筛选合集时不下载影片');
-      await play(matches, 'wecom-water');
+      assert.equal(requests.length, 0, '搜索章节时不下载影片');
+      await play(water, 'wecom-water');
+      await close(water);
+      await play(matches, 'wecom-water', 74);
       await lastChapter();
       await close(matches, 'back');
       assert.equal(await input.inputValue(), '积水 上报');
@@ -233,8 +277,10 @@ export async function checkVideo(page, go) {
       assert.equal(await matches.getAttribute('href'), filmPath('xihe'));
       await input.fill('xyznotfound');
       assert.equal(await matches.count(), 0);
-      await input.clear();
+      await page.locator('.empty button').click();
+      assert.equal(await input.inputValue(), '');
       assert.equal(await matches.count(), films.length);
+      await playToEnd(page.locator('#play-wecom-water'), 'wecom-water');
       await play(matches.first(), 'meet-hive');
       await details.click();
       await page.waitForURL('**' + filmPath('meet-hive'));
@@ -250,6 +296,15 @@ export async function checkVideo(page, go) {
       await waitForPlayback();
       await page.locator('.film-meta a').click();
       await page.waitForURL('**/hive/videos/');
+
+      requests.length = 0;
+      await go('/videos/knowledge/?t=55');
+      assert.equal(requests.length, 0, '分享章节不会提前请求视频');
+      assert.equal(await page.locator('[data-start][aria-current=time]').getAttribute('data-start'), '55');
+      assert.equal(await page.locator('.cue').innerText(), '从0:55开始播放');
+      await page.locator('.film-stage > [data-watch]').click();
+      await waitForPlayback(55);
+      assert(await movie.evaluate(v => v.currentTime < 60));
     }
   } finally {
     page.off('request', track);

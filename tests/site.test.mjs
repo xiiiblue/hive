@@ -398,19 +398,31 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
   const picks = home.filter(tag => 'data-watch' in tag.attrs);
   assert.equal(picks[0].attrs.href, paths[0]);
   assert.deepEqual(paths, films.map(film => base + 'videos/' + film.slug + '/'));
-  assert.deepEqual(new Set(picks.map(a => a.attrs.href)), new Set(paths));
-  assert.equal(home.filter(t => 'data-topic' in t.attrs).length, 3);
+  const featured = home.filter(t => t.attrs['data-preview']).map(t => t.attrs.href);
+  assert.deepEqual(featured, ['city-lighting', 'knowledge', 'schedules', 'usage-budget'].map(slug => base + 'videos/' + slug + '/'));
+  assert.ok(!home.some(t => 'data-topic' in t.attrs), '首页只保留精选，分类集中在影片库');
+  assert.equal(picks.filter(a => a.attrs.href === base + 'videos/work-orders/').length, 1);
+  for (const page of [home, list]) {
+    const nav = page.find(t => t.attrs.class === 'film-nav');
+    assert.equal(nav.attrs.href, base + 'videos/');
+  }
+  const jumps = list.filter(t => 'data-chapter-start' in t.attrs);
+  assert.deepEqual(jumps.map(t => t.attrs.href),
+    films.flatMap((film, i) => film.chapters.map(chapter => paths[i] + '?t=' + chapter.start)));
+  assert.ok(jumps.every(t => t.attrs['aria-haspopup'] === 'dialog' && t.attrs['data-chapter-start'] === t.attrs.href.split('?t=')[1]));
+  assert.equal(new Set(jumps.map(t => t.attrs.id)).size, jumps.length);
   assert.ok(links.every(link => 'data-watch' in link.attrs && link.attrs['aria-haspopup'] === 'dialog'));
   for (const page of [home, list, tags(htmlPages.get(path.join(dist, 'product/index.html')))]) {
     assert.equal(page.filter(t => t.name === 'dialog' && 'data-player' in t.attrs).length, 1);
     const data = page.filter(t => 'data-film-info' in t.attrs);
     assert.deepEqual(data.map(t => t.attrs['data-page']), paths);
     for (const {attrs} of page.filter(t => 'data-watch' in t.attrs)) {
-      assert.ok(paths.includes(attrs.href));
-      assert.equal(attrs['data-source'], base + 'films/' + attrs.href.split('/').at(-2) + '.mp4');
+      const pagePath = attrs.href.split('?')[0];
+      assert.ok(paths.includes(pagePath));
+      assert.equal(attrs['data-source'], base + 'films/' + pagePath.split('/').at(-2) + '.mp4');
     }
   }
-  const previews = home.filter(t => t.attrs['data-preview']);
+  const previews = list.filter(t => t.attrs['data-preview']);
   const files = (await readdir(path.join(root, 'public/media/previews'))).filter(file => file.endsWith('.mp4'));
   assert.equal(previews.length, files.length);
   const clips = await verifyFilmClips(dist);
@@ -483,7 +495,7 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
     const starts = page.filter(tag => 'data-start' in tag.attrs).map(tag => Number(tag.attrs['data-start']));
     assert.equal(starts[0], 0);
     assert.ok(starts.every((start, i) => !i || start > starts[i - 1]));
-    for (const elements of [home, page]) {
+    for (const elements of [home, list, page]) {
       const videos = elements.filter(tag => tag.name === 'video' && tag !== rain);
       assert.equal(videos.length, 1);
       const attrs = videos[0].attrs;

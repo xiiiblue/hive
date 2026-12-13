@@ -1,21 +1,10 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { companyFilm, films } from '../../lib/videos';
+import { films } from '../../lib/videos';
 import FilmPlayer from '../../components/FilmPlayer.astro';
 import FilmList from '../../components/FilmList.astro';
-const demos = films.filter(film => film.category !== companyFilm.category);
 ---
-<SiteLayout title="影片库 · HiveOS蜂巢" description="从日常工作出发，跟着场景演示学习使用蜂巢，了解泰华智慧与羲和照明智能体。">
-  <div class="container section">
-    <h1>影片库</h1>
-    <p>{demos.length}支蜂巢演示，{demos.reduce((n, f) => n + f.chapters.length, 0)}个章节。另有泰华智慧企业形象片《城市如常》和羲和照明智能体专题片《灯火之下》。</p>
-    <FilmList />
-  </div>
+<SiteLayout title="影片库 · HiveOS蜂巢" description="按片名、工作场景或操作步骤找影片。选择想看的章节，直接从这一段开始播放。">
+  <FilmList />
   <FilmPlayer film={films[0]} modal />
 </SiteLayout>
-
-<style>
-  .section { padding-top: clamp(34px,4.2vw,64px); }
-  h1 { margin-bottom: 12px; font-size: clamp(2rem,3.3vw,3rem); }
-  p { color: var(--muted); }
-</style>

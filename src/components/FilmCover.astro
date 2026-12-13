@@ -7,7 +7,7 @@ const { film, lazy = false } = Astro.props;
 <span class="film-cover">
   <img src={film.poster.src} alt={film.title + '视频封面'} width={film.poster.width} height={film.poster.height}
     loading={lazy ? 'lazy' : 'eager'} decoding="async" />
-  <span class="film-play"><Icon name="play" size={28} /></span>
+  <span class="film-play"><Icon name="play" size={28} /><slot /></span>
   <span class="film-time">{timestamp(film.seconds)}</span>
 </span>
 

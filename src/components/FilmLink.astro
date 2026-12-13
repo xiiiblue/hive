@@ -1,0 +1,112 @@
+---
+import { existsSync } from 'node:fs';
+import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
+import { filmFile, filmPage, timestamp, type Film } from '../lib/videos';
+import { url } from '../lib/content';
+
+interface Props { film: Film; compact?: boolean }
+const { film, compact = false } = Astro.props;
+const shots = import.meta.glob<{default: ImageMetadata}>('../assets/scenes/*.webp', { eager: true });
+const Heading = compact ? 'h2' : 'h3';
+const scene = film.slug === 'meet-hive' ? 'hive-glass' : film.slug;
+const still = shots['../assets/scenes/' + scene + '.webp']?.default ?? film.poster;
+const preview = '/media/previews/' + film.slug + '.mp4';
+---
+<a class:list={['movie', {compact}]} href={filmPage(film)} id={compact ? 'play-' + film.slug : undefined}
+   data-watch data-source={filmFile(film)} data-preview={existsSync('public' + preview) ? url(preview) : undefined}
+   data-terms={compact ? [film.category, film.topic, film.title, film.description].join(' ') : undefined}
+   aria-haspopup="dialog" aria-label={'播放《' + film.title + '》 ' + timestamp(film.seconds)}>
+  <span class="still">
+    <img src={still.src} loading="lazy" alt={film.topic + '影片画面'} aria-hidden="true" width={still.width} height={still.height} decoding="async" />
+    <span class="play"><Icon name="play" size={14} /></span>
+    <span class="time">{timestamp(film.seconds)}</span>
+  </span>
+  <div>
+    {compact && <small>{film.topic}</small>}
+    <Heading class="film-name">{film.title}</Heading>
+  </div>
+</a>
+
+<script>
+  // 鼠标在海报上停留才取四秒无声片段。触屏、节流与减少动画模式只显示静态图。
+  const previewMode = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const preview = document.createElement('video');
+  preview.muted = true;
+  preview.playsInline = true;
+  preview.setAttribute('aria-hidden', 'true');
+  let pending: number | undefined;
+  function stopPreview() {
+    clearTimeout(pending);
+    if (!preview.isConnected) return;
+    preview.pause();
+    preview.remove();
+    preview.classList.remove('playing');
+    preview.removeAttribute('src');
+    preview.load();
+  }
+  preview.addEventListener('playing', () => preview.classList.add('playing'));
+  preview.addEventListener('ended', stopPreview);
+  for (const card of document.querySelectorAll<HTMLAnchorElement>('[data-preview]')) {
+    card.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || !previewMode.matches || connection?.saveData) return;
+      stopPreview();
+      pending = window.setTimeout(() => {
+        if (document.hidden || document.querySelector('dialog[open]') || !card.matches(':hover')) return;
+        card.querySelector('.still')!.append(preview);
+        preview.src = card.dataset.preview!;
+        void preview.play().catch(error => { if (error.name !== 'AbortError') stopPreview(); });
+      }, 400);
+    });
+    card.addEventListener('pointerleave', stopPreview);
+    card.addEventListener('click', stopPreview);
+  }
+  previewMode.addEventListener('change', stopPreview);
+  document.addEventListener('visibilitychange', stopPreview);
+</script>
+<style>
+  .still { display:block; color:white; position: relative; overflow: hidden; border-radius: 12px; aspect-ratio: 16/9; background: #16232f; }
+  .still :global(video) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; z-index: 2; transition: opacity .25s; pointer-events: none; }
+  .still :global(video.playing) { opacity: 1; }
+  .still::after {
+    position: absolute; content: ''; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #ffffff18;
+    background: linear-gradient(0deg, #02060bbc, transparent 45%);
+  }
+  .still img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  a[href$='/city-lighting/'] img { object-position: center 80%; }
+  a[href$='/wecom-water/'] img { object-position: center 62%; }
+  .play, .time { position: absolute; z-index: 1; }
+  .time { bottom: 10px; right: 14px; font: 530 .85rem/1.6 system-ui; font-variant-numeric: tabular-nums; }
+  .play {
+    left: 13px; bottom: 12px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #ffffffa3;
+    background: #131a2266; display: grid; place-items: center; backdrop-filter: blur(8px); transition: background .2s;
+  }
+  .play :global(svg) { fill: currentColor; margin-left: 2px; }
+  a:is(:hover,:focus-visible) img { transform: scale(1.055); }
+  a:is(:hover,:focus-visible) .play { color: var(--ink); border-color: var(--honey); background: var(--honey); }
+
+  .movie { display:block; border-radius:12px; min-width:0; }
+  .film-name { color:#f8f8f8; letter-spacing:0; font-weight:570; margin-top:14px; font-size:clamp(1.02rem,1.2vw,1.14rem); line-height:1.5; text-wrap:pretty; }
+  .compact { display:grid; grid-template-columns:clamp(120px,11vw,156px) 1fr; gap:22px; align-items:center; }
+  .compact .still { border-radius:9px; }
+  .compact .film-name { color:var(--ink); font-size:1.11rem; line-height:1.42; font-weight:620; margin:3px 0 0; }
+  .compact:is(:hover,:focus-visible) .film-name { color:var(--accent); }
+  .compact small { display:block; color:var(--muted); font-size:.85rem; line-height:1.45; }
+  .compact .time { right:8px; bottom:5px; font-size:.76rem; text-shadow:0 1px 3px black; }
+  .compact .play { width:24px; height:24px; left:8px; bottom:7px; }
+  .compact .play :global(svg) { width:10px; }
+  @media(max-width: 740px) {
+    .film-name { font-size:.92rem; margin-top:8px; }
+    .still { border-radius:8px; }
+    .time { bottom:6px; right:9px; font-size:.74rem; }
+    .play { bottom:8px; left:8px; width:24px; height:24px; }
+    .play :global(svg) { width:10px; }
+    .compact { grid-template-columns:clamp(86px,25vw,120px) 1fr; gap:12px; }
+    .compact .film-name { font-size:.98rem; }
+    .compact small { font-size:.78rem; }
+    .compact .time { font-size:.7rem; bottom:3px; right:6px; }
+    .compact .play { width:18px; height:18px; left:5px; bottom:4px; }
+    .compact .play :global(svg) { width:8px; }
+  }
+</style>
