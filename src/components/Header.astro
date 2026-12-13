@@ -6,6 +6,7 @@ import { url } from '../lib/content';
 const groups = [
   { title: '产品', items: [
     ['产品概览', '/product/', 'boxes'],
+    ['企业部署与数据', '/enterprise/', 'shield'],
     ['功能目录', '/capabilities/', 'grid'],
     ['系统架构', '/architecture/', 'layers'],
   ] },
@@ -42,7 +43,7 @@ const filmLink = url('/videos/');
           </details>
         </>
       ))}
-      <button class="search-trigger" type="button" data-open-search aria-label="搜索影片和文档" title="搜索影片和文档 (⌘ K / Ctrl K)">
+      <button class="search-trigger" type="button" data-open-search aria-label="搜索全站" title="搜索全站 (⌘ K / Ctrl K)">
         <Icon name="search" size={20} /><span>搜索</span><kbd>⌘ K</kbd>
       </button>
       <a class="nav-download" href={url('/downloads/')} aria-current={current('/downloads/')}>
@@ -50,7 +51,7 @@ const filmLink = url('/videos/');
       </a>
     </nav>
     <div class="mobile-actions">
-      <button class="icon-button" type="button" data-open-search aria-label="搜索影片和文档"><Icon name="search" /></button>
+      <button class="icon-button" type="button" data-open-search aria-label="搜索全站"><Icon name="search" /></button>
       <button type="button" class="icon-button" data-menu-toggle aria-label="展开导航" aria-expanded="false" aria-controls="mobile-navigation">
         <Icon name="menu" /><Icon name="close" />
       </button>

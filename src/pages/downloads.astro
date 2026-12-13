@@ -2,61 +2,68 @@
 import Icon from '../components/Icon.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { url } from '../lib/content';
-
+import { downloads, desktopPackages } from '../lib/downloads';
 import devices from '../assets/illustrations/devices.webp';
-
-const tools = [
-  {
-    icon: 'workspace', title: 'HiveDesktop', category: '桌面客户端',
-    description: '在电脑上使用工作台，查看文件、处理业务面板，切换已保存的服务器。',
-    platform: 'Windows · macOS', action: '下载桌面版',
-    href: 'https://github.com/xiiiblue/hive-desktop/releases/latest',
-    help: { label: '工作台入门', href: url('/docs/employee/01-start/') },
-  },
-  {
-    icon: 'phone', title: 'HiveMobile', category: '手机客户端',
-    description: '在手机上发起对话、查看任务进度，继续处理电脑上开始的工作。',
-    platform: 'Android', action: '下载Android版',
-    href: 'https://github.com/xiiiblue/hive-android/releases/latest',
-    help: { label: '查看iOS项目', href: 'https://github.com/xiiiblue/hive-ios', note: '暂无Release下载' },
-  },
-  {
-    icon: 'tools', title: 'HiveBridge', category: '开发者工具',
-    description: '发布业务面板和企业技能，批量管理知识库文档。适合负责系统接入的开发者。',
-    platform: 'Windows · macOS', action: '下载HiveBridge',
-    href: 'https://github.com/xiiiblue/hive-bridge/releases/latest',
-    help: { label: '查看使用指南', href: url('/docs/developers/hive-bridge/') },
-  },
-];
 ---
-<SiteLayout title="下载 · 蜂巢" description="获取蜂巢的手机、桌面客户端与HiveBridge开发者工具，查看各平台的下载和项目入口。">
+<SiteLayout title="下载 · 蜂巢" description="获取Windows、macOS或Android客户端，了解如何在手机和电脑上使用网页版，下载HiveBridge开发者工具。">
   <div class="container">
     <section class="page-intro downloads-intro">
       <div>
-        <span class="eyebrow">客户端与开发工具</span>
-        <h1>下载HiveOS</h1>
-        <p>首次登录客户端时，填写管理员提供的工作台地址。你也可以在电脑浏览器直接打开这个地址。</p>
-        <a class="inline-link" href={url('/docs/product/get-started/')}>第一次使用蜂巢<Icon size={16} /></a>
+        <span class="eyebrow">HiveOS</span>
+        <h1>下载蜂巢客户端</h1>
+        <p>向管理员索取工作台地址和员工账号，即可登录。电脑上也可以用Chrome或Edge直接打开工作台地址，免安装。</p>
+        <div class="guides">
+          <a class="inline-link" href={url('/docs/employee/01-start/')}>网页版登录指南<Icon size={16} /></a>
+          <a class="inline-link" href={url('/docs/product/get-started/')}>第一次使用蜂巢<Icon size={16} /></a>
+        </div>
       </div>
       <img src={devices.src} width={devices.width} height={devices.height} alt="蜂巢小助手与电脑、手机客户端" />
     </section>
+    <p class="download-note" id="download-note"><Icon name="download" size={17} />
+      <span>点击“获取”会打开GitHub发布页。请在<strong>Assets</strong>列表中选择适合自己设备的安装包。</span>
+    </p>
     <div class="downloads-grid">
-      {tools.map(({ title, category, icon, description, platform, action, href, help }) => (
-        <article>
-          <div class="device"><Icon name={icon} size={25} /></div>
-          <span>{category}</span>
-          <h2>{title}</h2>
+      {downloads.map(({ id, platform, icon, app, description, packageHint, action, href, help, guide }) => (
+        <article id={id} aria-labelledby={id + '-name'}>
+          <div class="device">
+            <Icon name={icon} size={22} />
+            <span>{app}</span>
+            <small>当前设备</small>
+          </div>
+          <h2 id={id + '-name'}>{platform}</h2>
           <p>{description}</p>
-          <strong>{platform}</strong>
-          <a class="button primary" href={href}>{action}<Icon name="external" size={17} /></a>
-          <div class="help">
-            <a class="inline-link" href={help.href}>{help.label}<Icon name={help.href.startsWith('https:') ? 'external' : 'arrow'} size={16} /></a>
-            {help.note && <small>{help.note}</small>}
+          {id === 'desktop' ? (
+            <dl class="package-hint">
+              {desktopPackages.map(([system, name]) => (
+                <div><dt>{system}</dt><dd>{name}</dd></div>
+              ))}
+            </dl>
+          ) : <p class="package-hint">{packageHint}</p>}
+          <div class="actions">
+            <a class="button" href={href.startsWith('/') ? url(href) : href} aria-describedby={id === 'ios' ? undefined : 'download-note'}>
+              {action}<Icon name={id === 'ios' ? 'arrow' : 'external'} size={17} />
+            </a>
+            <a class="inline-link" href={guide.startsWith('/') ? url(guide) : guide}>
+              {help}<Icon name={id === 'ios' ? 'external' : 'arrow'} size={16} />
+            </a>
           </div>
         </article>
       ))}
     </div>
-    <p class="download-note">下载按钮会打开GitHub发布页。请在Assets列表中选择与你的操作系统和处理器匹配的安装包。</p>
+    <script is:inline>
+      // 只调整阅读顺序；识别不到系统或浏览器关闭脚本时，所有入口仍可用。
+      {
+        const agent = navigator.userAgent;
+        const appleMobile = /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
+        const platform = appleMobile ? 'ios' : /Android/.test(agent) ? 'android' : /Windows|Macintosh/.test(agent) ? 'desktop' : '';
+        const preferred = platform && document.getElementById(platform);
+        if (preferred) {
+          preferred.parentElement.prepend(preferred);
+          preferred.dataset.current = '';
+          preferred.querySelector('.button').classList.add('primary');
+        }
+      }
+    </script>
   </div>
 </SiteLayout>
 
@@ -66,37 +73,70 @@ const tools = [
     grid-template-columns: 1.15fr 1fr;
     align-items: center;
     gap: 32px;
+    padding-block: clamp(28px, 4vw, 52px);
   }
-  h1 { margin: 12px 0 18px; font-size: clamp(2.2rem, 4vw, 3.4rem); }
-  .downloads-intro img { width: min(100%, 470px); height: auto; margin: auto; }
-  .downloads-intro p { max-width: 29em; color: var(--muted); margin-bottom: 16px; }
-  .downloads-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
+  h1 { margin: 10px 0 16px; font-size: clamp(2rem, 4vw, 3.4rem); }
+  .downloads-intro img { width: min(100%, 430px); height: auto; margin: auto; }
+  .downloads-intro p { max-width: 31em; color: var(--muted); }
+  .guides { display: flex; gap: 8px 24px; flex-wrap: wrap; margin-top: 18px; }
+  .download-note {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin-bottom: 16px;
+    font-size: .9rem;
+    color: var(--ink-secondary);
+  }
+  .download-note :global(svg) { flex-shrink: 0; align-self: flex-start; margin-top: 4px; color: var(--accent); }
+  .downloads-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; padding-bottom: 72px; }
   article {
     display: flex;
     flex-direction: column;
-    padding: clamp(20px, 2.3vw, 34px);
+    padding: clamp(20px, 2vw, 30px);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
   }
-  .device { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 14px; background: var(--accent-soft); margin-bottom: 22px; }
-  article span, .download-note, small { color: var(--muted); font-size: .86rem; }
-  article h2 { font-size: 1.65rem; margin-block: 4px 10px; }
-  article p { color: var(--muted); font-size: .96rem; margin-bottom: 28px; }
-  article strong { font-size: .9rem; margin-top: auto; font-weight: 600; }
-  article .button { margin: 12px 0 20px; min-height: 46px; }
-  .help { min-height: 26px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
-  .download-note { margin-block: 24px 72px; }
+  article[data-current] { background: linear-gradient(145deg, #fff8e5, #fff 75%); border-color: var(--accent-border); }
+  article:target { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .device { display: flex; gap: 10px; align-items: center; font-weight: 600; font-size: .91rem; color: var(--ink-secondary); }
+  .device :global(svg) { color: var(--accent); }
+  .device small { display: none; margin-left: auto; font-weight: 550; color: var(--accent); }
+  [data-current] .device small { display: block; }
+  h2 { font-size: clamp(1.35rem, 2.15vw, 1.7rem); margin: 18px 0 12px; }
+  article p { font-size: .93rem; color: var(--ink-secondary); }
+  article .package-hint { margin: 12px 0 22px; font-size: .85rem; color: var(--muted); }
+  .package-hint div { display: flex; justify-content: space-between; gap: 8px; }
+  .package-hint dd { margin: 0; color: var(--ink-secondary); font-family: ui-monospace, monospace; }
+  .actions { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: auto; }
+  .actions .button { min-height: 46px; align-self: stretch; }
+  #bridge {
+    display: grid;
+    grid-column: 1 / -1;
+    align-items: center;
+    grid-template-columns: 1fr 1.65fr 1fr;
+    column-gap: 22px;
+    background: var(--bg-subtle);
+    box-shadow: none;
+  }
+  #bridge h2 { grid-row: 2; margin: 6px 0 0; font-size: 1.25rem; }
+  #bridge .package-hint { grid-row: 2; margin: 0; }
+  #bridge .actions { grid-row: 1 / 3; grid-column: 3; margin: 0; }
   @media (max-width: 960px) {
     .downloads-grid { grid-template-columns: 1fr; }
-    article { display: grid; align-items: center; grid-template-columns: 62px 1fr; }
-    .device { grid-row: span 2; margin: 0; }
-    article h2 { margin: 0; font-size: 1.4rem; }
-    article :is(p,strong,.button,.help) { grid-column: 1 / -1; }
-    article p { margin-block: 18px; }
+    article, #bridge { display: block; }
+    article .actions, #bridge .actions { flex-direction: row; gap: 20px; margin-top: 18px; }
+    article h2, #bridge h2 { margin: 12px 0; }
+    article .package-hint, #bridge .package-hint { margin: 6px 0 0; }
   }
   @media (max-width: 640px) {
-    .downloads-intro { grid-template-columns: 1fr; gap: 20px; }
-    .downloads-intro img { width: min(80%, 320px); }
+    .downloads-intro { grid-template-columns: 1fr; gap: 0; }
+    .downloads-intro img { position: absolute; width: min(34%, 130px); right: 0; top: 42px; }
+    .downloads-intro p { font-size: .94rem; }
+    h1 { font-size: clamp(1.55rem, 7vw, 2rem); }
+    .guides { margin-top: 12px; gap: 12px; }
+    .guides a, .download-note { font-size: .83rem; }
+    article .actions, #bridge .actions { flex-direction: column; gap: 12px; }
+    .downloads-grid { padding-bottom: 44px; gap: 14px; }
   }
 </style>

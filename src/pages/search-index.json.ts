@@ -1,6 +1,34 @@
 import { readFileSync } from 'node:fs';
 import { getDocs, sections, docUrl, plainText, url } from '../lib/content';
 import { films, filmPage, timestamp } from '../lib/videos';
+import { chapterTranscripts } from '../lib/captions';
+import { downloads } from '../lib/downloads';
+
+const pages = [
+  ['首页', '/', '观看蜂巢宣传片，了解员工数字分身如何协助日常工作。', '蜂巢官网', 'HiveOS', '主页'],
+  ['产品概览', '/product/', '从工作场景了解蜂巢、个人工作空间和业务权限。', '产品介绍', '产品', '为什么选择蜂巢'],
+  ['系统架构', '/architecture/', '查看任务的执行过程，了解权限检查和数据保存位置。', '架构图', '系统架构图', '产品架构', '产品架构图', '技术架构', '架构'],
+  ['影片库', '/videos/', '浏览影片、章节和文字稿，按场景选择演示。', '视频', '影片', '视频库', '宣传片', '演示视频'],
+  ['文档中心', '/docs/', '浏览产品介绍、操作手册、开发指南和常见问题。', '文档', '帮助中心'],
+  ['操作手册', '/handbooks/', '按角色查阅员工工作台和管理员控制台的操作步骤。', '手册', '使用手册'],
+  ['开发对接', '/developers/', '了解开放API、身份接入、业务面板和企业技能的开发方式。', '开发者指南', '开发者', '开发文档'],
+  ['研发实践', '/library/', '了解ACDL协同研发方法与HiveFlow自动化开发实践。', 'ACDL', 'HiveFlow'],
+  ['企业部署与数据', '/enterprise/', '了解内网单节点部署、数据去向和访问权限，下载试点核对清单。', '企业部署', '部署', '试点清单', '数据安全', '私有化部署', '内网部署', '联系我们', '联系泰华智慧', '试点核对清单', '部署条件'],
+  ['工单周报练习', '/practice/', '下载工单样表，用12张模拟工单练习生成周报，核对处理状态和待跟进事项。', '工单练习', '周报练习', '样例工单', '参考周报', '工单样表', '样表', '上手练习', '工单样表', 'CSV'],
+  ['下载客户端', '/downloads/', '按设备选择蜂巢客户端，查看网页版登录指南与开发工具。', '下载', '下载中心', '客户端下载', '客户端', '安装包', '网页版', '网页登录'],
+].map(([title, path, description, ...aliases]) => ({
+  section: '页面', title, url: url(path), description, aliases, content: '',
+}));
+
+// 已有文档作为入口时，共用正文和唯一地址。
+const docAliases: Record<string, string[]> = {
+  'product/capabilities': ['功能目录', '功能图', '产品功能图', '功能列表', '产品功能'],
+  'product/get-started': ['快速开始', '快速上手', '员工入门', '新手入门'],
+  'product/faq': ['FAQ', '常见问题解答'],
+  'employee/overview': ['员工手册', '员工操作手册'],
+  'admin/overview': ['管理员手册', '管理手册'],
+  'developers/open-api': ['开放API', 'OpenAPI', 'API文档'],
+};
 
 function featureEntries() {
   // 标题中的标点和原图锚点可能不同，直接使用手册给出的地址。
@@ -22,18 +50,31 @@ export function GET() {
     section: sections.find(section => section.id === doc.section)!.label,
     url: docUrl(doc),
     content: plainText(doc.body),
+    aliases: docAliases[doc.slug],
   }));
-  const videos = films.map(film => ({
-    title: film.title,
-    description: film.description,
-    section: '影片',
-    url: filmPage(film),
-    content: [
-      film.category + ' · ' + film.topic,
-      ...film.chapters.map(chapter => [timestamp(chapter.start), chapter.title, chapter.summary].join(' ')),
-    ].join('\n'),
+  const videos = films.map(film => {
+    return {
+      title: film.title,
+      description: film.description,
+      section: '影片',
+      url: filmPage(film),
+      content: [
+        film.category + ' · ' + film.topic,
+        ...film.chapters.map(chapter => [timestamp(chapter.start), chapter.title, chapter.summary].join(' ')),
+      ].join('\n'),
+      // 直接使用播放器校验过的章节起点，避免从展示用的时间字符串推算。
+      chapters: chapterTranscripts(film),
+    };
+  });
+  const platforms = downloads.map(({ id, app, platform, description, packageHint, keywords }) => ({
+    title: app + ' · ' + platform,
+    section: '下载',
+    description,
+    content: packageHint,
+    aliases: [...keywords, ...(id === 'bridge' ? [] : ['客户端'])],
+    url: url('/downloads/#' + id),
   }));
-  return new Response(JSON.stringify([...documents, ...videos, ...featureEntries()]), {
+  return new Response(JSON.stringify([...pages, ...platforms, ...videos, ...documents, ...featureEntries()]), {
     headers: { 'content-type': 'application/json; charset=utf-8' },
   });
 }

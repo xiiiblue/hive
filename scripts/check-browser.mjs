@@ -1,4 +1,6 @@
 // 静态网站浏览器验证。运行方法见docs/内容维护.md。
+import { checkJourneys } from './check-journeys.mjs';
+import { checkPractice } from './check-practice.mjs';
 import { checkHomeMotion } from './check-home-motion.mjs';
 import { checkVideo } from './check-video.mjs';
 import assert from 'node:assert/strict';
@@ -133,7 +135,7 @@ try {
   for (const [path, name] of [
     ['/', 'home'], ['/product/', 'product'], ['/architecture/', 'architecture'],
     ['/handbooks/', 'handbooks'], ['/developers/', 'developers'], ['/docs/', 'docs'],
-    ['/downloads/', 'downloads'], ['/library/', 'library'], ['/videos/', 'videos'], ...filmPages,
+    ['/downloads/', 'downloads'], ['/library/', 'library'], ['/enterprise/', 'enterprise'], ['/practice/', 'practice'], ['/videos/', 'videos'], ...filmPages,
     ['/docs/employee/02-conversations/', 'employee'], ['/docs/admin/overview/', 'admin'],
     ['/docs/developers/open-api/', 'api'], ['/capabilities/', 'capabilities'],
   ]) {
@@ -165,7 +167,32 @@ try {
   await page.waitForURL(origin + '/hive/downloads/');
   assert.equal((await desktopNav.locator('[aria-current=page]').textContent()).trim(), '下载客户端');
   assert.equal(await page.getByRole('link', { name: '查看iOS项目' }).getAttribute('href'), 'https://github.com/xiiiblue/hive-ios');
-  assert(await page.getByText('暂无Release下载', { exact: true }).isVisible());
+  assert(await page.getByText('iOS暂无公开安装包', { exact: true }).isVisible());
+  assert(await page.getByRole('link', { name: '网页版登录指南' }).isVisible());
+  assert.match(await page.locator('#download-note').textContent(), /GitHub.*Assets/);
+  for (const [id, repo] of [['desktop', 'hive-desktop'], ['android', 'hive-android'], ['bridge', 'hive-bridge']]) {
+    assert.equal(await page.locator('#' + id + ' .button').getAttribute('href'), 'https://github.com/xiiiblue/' + repo + '/releases/latest');
+  }
+  for (const [device, expected] of [['Android', 'android'], ['iPhone', 'ios'], ['Macintosh', 'ios'], ['Windows NT', 'desktop']]) {
+    // iPad的桌面模式呈现Macintosh标识，同时支持多点触控。
+    const client = await browser.newPage({
+      viewport: { width: 390, height: 844 }, userAgent: 'Mozilla/5.0 (' + device + ')', hasTouch: true,
+    });
+    try {
+      if (device === 'Macintosh') {
+        await client.addInitScript(() => Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 }));
+      }
+      await client.goto(origin + '/hive/downloads/');
+      assert.equal(await client.locator('.downloads-grid article').count(), 4);
+      const first = client.locator('.downloads-grid article').first();
+      assert.equal(await first.getAttribute('id'), expected);
+      assert(await first.getByText('当前设备').isVisible());
+      assert(await first.locator('.button').evaluate(link => link.getBoundingClientRect().bottom <= innerHeight));
+      if (expected === 'ios') assert.equal(await first.locator('.button').getAttribute('href'), '/hive/docs/employee/01-start/#在手机上使用工作台');
+    } finally {
+      await client.close();
+    }
+  }
   await desktopNav.locator('summary').last().click();
   await desktopNav.getByRole('link', { name: '研发实践', exact: true }).click();
   await page.waitForURL(origin + '/hive/library/');
@@ -187,8 +214,8 @@ try {
   checks.push('首页场景和架构职责切换');
 
   await go('/');
-  await page.getByRole('button', { name: '搜索影片和文档' }).click();
-  const search = page.getByRole('searchbox');
+  await page.getByRole('button', { name: '搜索全站' }).click();
+  const search = page.getByRole('searchbox', { name: '搜索全站' });
   await search.fill('绑定');
   await page.locator('.search-result').first().waitFor();
   await shot('search-results');
@@ -197,8 +224,23 @@ try {
   assert.equal(await page.locator('.search-result.is-selected').count(), 1);
   await search.fill('不存在的蜂巢检索词ZZZZ');
   await page.locator('.search-empty strong').getByText('没有找到相关内容', {exact:true}).waitFor();
+  for (const [term, path] of [
+    ['下载客户端', 'downloads/'], ['快速开始', 'docs/product/get-started/'], ['架构图', 'architecture/'],
+    ['功能目录', 'capabilities/'], ['企业部署', 'enterprise/'], ['工单练习', 'practice/'],
+    ['HiveDesktop', 'downloads/#desktop'], ['Android', 'downloads/#android'], ['安卓', 'downloads/#android'],
+    ['HiveMobile', 'downloads/#android'], ['安卓下载', 'downloads/#android'], ['iOS', 'downloads/#ios'], ['HiveBridge', 'downloads/#bridge'],
+    ['从工单到周报', 'videos/work-orders/'], ['核对原表', 'videos/work-orders/?t=51'],
+    ['工单周报助手', 'videos/work-orders/?t=78'], ['全景和近景', 'videos/knowledge/?t=99'],
+  ]) {
+    await search.fill(term);
+    assert.equal(await page.locator('.search-result').first().getAttribute('href'), '/hive/' + path, term);
+  }
+  await search.fill('企微');
+  assert(await page.locator('.search-result[href="/hive/videos/wecom-water/"]').isVisible());
+  await search.fill('api_base_url');
+  assert(await page.locator('.search-result mark').filter({ hasText: /^api_base_url$/ }).count() > 0);
   await search.fill('积水 上报');
-  const filmResult = page.locator('.search-result[href="/hive/videos/wecom-water/"]');
+  const filmResult = page.locator('.search-result[href="/hive/videos/wecom-water/?t=74"]');
   await filmResult.waitFor();
   assert.equal(await filmResult.locator('.search-result-group').textContent(), '影片');
   await page.keyboard.press('Escape');
@@ -207,8 +249,13 @@ try {
   await page.locator('#site-search').waitFor();
   await search.fill('Idempotency-Key');
   await page.locator('.search-result').first().waitFor();
-  await page.keyboard.press('Escape');
-  checks.push('公开文档搜索、无结果与键盘快捷键');
+  await search.fill('核对原表');
+  await search.press('ArrowDown');
+  assert.match(await page.locator('#search-selection').textContent(), /从工单到周报/);
+  await search.press('Enter');
+  await page.waitForURL(origin + '/hive/videos/work-orders/?t=51');
+  await page.locator('.chapters [data-start="51"][aria-current]').first().waitFor();
+  checks.push('搜索站点、平台、字幕和文档，验证无结果、快捷键与影片章节定位');
 
   await go('/docs/employee/02-conversations/');
   const zoom = page.locator('[data-image-zoom]').first();
@@ -241,7 +288,7 @@ try {
   for (const [path, name] of [
     ['/', 'home'], ['/architecture/', 'architecture'], ['/handbooks/', 'handbooks'],
     ['/docs/', 'docs'], ['/product/', 'product'], ['/developers/', 'developers'],
-    ['/downloads/', 'downloads'], ['/library/', 'library'], ['/videos/', 'videos'], ...filmPages,
+    ['/downloads/', 'downloads'], ['/library/', 'library'], ['/enterprise/', 'enterprise'], ['/practice/', 'practice'], ['/videos/', 'videos'], ...filmPages,
     ['/docs/employee/02-conversations/', 'employee'], ['/docs/developers/identity/', 'identity'],
     ['/capabilities/', 'capabilities'],
   ]) {
@@ -424,11 +471,12 @@ try {
     await search.fill('员工');
     await page.waitForFunction(() => document.querySelectorAll('.search-result').length > 20);
     const matches = await page.locator('.search-result').count();
-    const films = await page.locator('.search-result[href^="/hive/videos/"]').count();
+    const pages = await page.locator('.search-result-group').filter({ hasText: /^页面/ }).count();
+    const films = await page.locator('.search-result[href^="/hive/videos/"]:not([href="/hive/videos/"])').count();
     const features = await page.locator('.search-result[href^="/hive/capabilities/#"]').count();
-    const docCount = matches - films - features;
-    assert(films > 0 && features > 0 && docCount > 20);
-    assert.equal(await page.locator('#search-status').textContent(), '找到' + films + '支影片、' + features + '项功能和' + docCount + '篇文档');
+    const docCount = matches - pages - films - features;
+    assert(pages > 0 && films > 0 && features > 0 && docCount > 20);
+    assert.equal(await page.locator('#search-status').textContent(), '找到' + pages + '个页面、' + films + '支影片、' + features + '项功能和' + docCount + '篇文档');
     await search.press('ArrowUp');
     assert(await page.locator('.search-result').last().evaluate(link => link.classList.contains('is-selected')));
     await search.fill('知识库 绑定');
@@ -461,6 +509,10 @@ try {
   }
   await checkHomeMotion(page, go);
   checks.push('首页光效、五层功能、请求路径、键盘与手动暂停、减少动态效果和雨滴循环');
+  await checkJourneys(page, go);
+  checks.push('企业试点清单与数据流向、手机工单特写、角色选片、台词检索、字幕加载和跳播');
+  await checkPractice(page, origin);
+  checks.push('模拟工单下载、复制请求、待跟进筛选及参考周报');
   await checkVideo(page, go);
   checks.push('桌面和手机视频按需加载、进度跳转、关闭续播、章节选择和返回合集');
 

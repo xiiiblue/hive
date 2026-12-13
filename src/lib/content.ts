@@ -33,7 +33,7 @@ export function getDocs():Doc[]{
 }
 export function docUrl(doc:Doc){return url(doc.slug === 'product/capabilities' ? '/capabilities/' : '/docs/'+doc.slug+'/');}
 export function sectionDocs(id:string){return getDocs().filter(d=>d.section===id);}
-export function plainText(value:string){return value.replace(/```[^\n]*\n([\s\S]*?)```/g,' $1 ').replace(/!\[([^\]]*)\]\([^)]*\)/g,' $1 ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[>#*`|_]/g,' ').replace(/\s+/g,' ').trim();}
+export function plainText(value:string){return value.replace(/```[^\n]*\n([\s\S]*?)```/g,' $1 ').replace(/!\[([^\]]*)\]\([^)]*\)/g,' $1 ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[>#*`|]/g,' ').replace(/\s+/g,' ').trim();}
 export interface Heading {id:string;text:string;depth:number;}
 export function renderDoc(source:string){
  source=source.replace(/^\s*# [^\n]+(?:\n|$)/,'');

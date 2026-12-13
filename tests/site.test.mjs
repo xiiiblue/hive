@@ -11,7 +11,7 @@ const dist = path.join(root, 'dist');
 const content = path.join(root, 'content');
 const origin = 'https://www.bluexiii.com';
 const base = '/hive/';
-const mainRoutes = ['/', '/product/', '/capabilities/', '/architecture/', '/handbooks/', '/developers/', '/downloads/', '/library/', '/docs/'];
+const mainRoutes = ['/', '/enterprise/', '/practice/', '/product/', '/capabilities/', '/architecture/', '/handbooks/', '/developers/', '/downloads/', '/library/', '/docs/'];
 let documents;
 let publicFiles;
 let htmlPages;
@@ -241,13 +241,30 @@ test('公开页面使用唯一的HTTPS规范URL和正确的/hive/基础路径', 
   }
 });
 
-test('搜索索引覆盖功能锚点、影片章节及每篇Markdown的完整正文和代码示例', () => {
+test('搜索索引覆盖站内页面、下载平台、功能锚点、影片章节、字幕及每篇Markdown的完整正文和代码示例', async () => {
   assert.ok(Array.isArray(searchEntries), '搜索索引应是数组');
   const directory = htmlPages.get(path.join(dist, 'capabilities/index.html'));
   const features = tags(directory).filter(tag => tag.name === 'li' && tag.attrs.class?.split(/\s+/).includes('entry'));
   assert.ok(features.length >= 77, '功能目录至少应保留77项');
   assert.equal(new Set(features.map(tag => tag.attrs.id)).size, features.length, '功能锚点必须唯一');
-  assert.equal(searchEntries.length, documents.length + films.length + features.length, '索引需覆盖文档、影片和功能');
+  const pages = ['', 'product/', 'architecture/', 'videos/', 'docs/', 'handbooks/', 'developers/', 'library/', 'enterprise/', 'practice/', 'downloads/'];
+  for (const route of pages) {
+    assert.equal(searchEntries.find(item => item.url === base + route)?.section, '页面', '缺少站内页面：' + route);
+    assert.ok(htmlPages.has(path.join(dist, route, 'index.html')), '搜索中的页面不存在：' + route);
+  }
+  const platforms = { desktop: 'HiveDesktop', android: 'Android', ios: 'iOS', bridge: 'HiveBridge' };
+  const downloadPage = htmlPages.get(path.join(dist, 'downloads/index.html'));
+  for (const [id, name] of Object.entries(platforms)) {
+    const item = searchEntries.find(entry => entry.url === base + 'downloads/#' + id);
+    assert.equal(item?.section, '下载', '缺少下载入口：' + name);
+    assert.ok(item.aliases.includes(name));
+    assert.ok(tags(downloadPage).some(tag => tag.attrs.id === id), '下载页缺少锚点：' + id);
+  }
+  for (const [route, name] of [['capabilities/', '功能目录'], ['docs/product/get-started/', '快速开始']]) {
+    assert.ok(searchEntries.find(entry => entry.url === base + route)?.aliases.includes(name), '缺少导航别名：' + name);
+  }
+  assert.equal(searchEntries.length, pages.length + Object.keys(platforms).length + documents.length + films.length + features.length,
+    '索引需覆盖所有入口、文档、影片和功能');
   assert.equal(new Set(searchEntries.map((entry) => entry.url)).size, searchEntries.length, '搜索索引URL重复');
   for (const { attrs: { id } } of features) {
     assert.match(id, /^功能-.+/);
@@ -265,10 +282,17 @@ test('搜索索引覆盖功能锚点、影片章节及每篇Markdown的完整正
     assert.equal(record?.section, '影片');
     assert.equal(record.title, film.title);
     assert.equal(record.description, film.description);
+    assert.deepEqual(record.chapters.map(chapter => chapter.start), film.chapters.map(chapter => chapter.start));
     for (const chapter of film.chapters) {
       assert.ok(record.content.includes(chapter.title) && record.content.includes(chapter.summary));
     }
+    const vtt = await readFile(path.join(dist, 'captions', film.slug + '.vtt'), 'utf8');
+    const transcript = vtt.trim().split(/\r?\n\r?\n/).slice(1).map(block => block.split(/\r?\n/).slice(1).join(' ').trim()).join(' ');
+    assert.ok(transcript && transcript === record.chapters.map(chapter => chapter.transcript).filter(Boolean).join(' '),
+      '字幕未完整收录：' + film.slug);
   }
+  assert.ok(searchEntries.find(entry => entry.url === base + 'docs/developers/skills/').content.includes('context.properties.api_base_url'),
+    '代码中的下划线须保持原样');
   for (const doc of documents) {
     const entry = searchEntries.find((item) => item.url === doc.route);
     assert.ok(entry, `${doc.slug}没有搜索索引`);
@@ -481,6 +505,13 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
   for (const [index, href] of paths.entries()) {
     const slug = href.split('/').at(-2);
     const page = tags(htmlPages.get(routeFile(href + 'index.html')));
+    const captions = base + 'captions/' + slug + '.vtt';
+    const track = page.find(tag => tag.name === 'track').attrs;
+    assert.equal(track.kind, 'captions');
+    assert.equal(track.srclang, 'zh-CN');
+    assert.equal(track.src, captions);
+    assert.ok(page.some(tag => tag.name === 'a' && tag.attrs.href === captions && 'download' in tag.attrs));
+    assert.ok(page.some(tag => 'data-cue' in tag.attrs));
     const recommendation = page.filter(tag => 'data-stories' in tag.attrs);
     const cityStory = ['city-lighting','wecom-water'].includes(slug);
     assert.equal(recommendation.length, cityStory ? 1 : 0);
@@ -544,5 +575,20 @@ test('视频片单按分类连续展示，编号唯一，全部章节均可从�
     const page = tags(htmlPages.get(path.join(dist, 'videos', film.slug, 'index.html')));
     assert.deepEqual(page.filter(t => 'data-start' in t.attrs).map(t => Number(t.attrs['data-start'])),
       film.chapters.map(c => c.start));
+  }
+});
+
+test('手册使用统一翻页，首页、页脚和影片给出对应的下一步', () => {
+  const home = htmlPages.get(path.join(dist, 'index.html'));
+  assert.doesNotMatch(home, /busuanzi|全站访客|全站浏览/);
+  const hero = home.match(/<div class="hero-actions"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.deepEqual(tags(hero).filter(t => t.name === 'a').map(t => t.attrs.href),
+    ['videos/meet-hive/', 'enterprise/', 'docs/product/get-started/'].map(p => base + p));
+  for (const doc of documents.filter(doc => doc.section === 'employee')) {
+    assert.doesNotMatch(doc.body, /\[(下一章|继续学习)|重拍步骤见维护说明/);
+  }
+  for (const file of ['index.html','videos/work-orders/index.html','docs/product/get-started/index.html']) {
+    const body = htmlPages.get(path.join(dist, file)).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+    assert.ok(tags(body).some(t => t.attrs.href === base + 'practice/'), file + '缺少练习入口');
   }
 });

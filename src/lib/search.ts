@@ -1,4 +1,8 @@
-type RecordItem = { title: string; description: string; section: string; url: string; content: string };
+type RecordItem = {
+  title: string; description: string; section: string; url: string; content: string;
+  aliases?: string[];
+  chapters?: { start: number; transcript: string }[];
+};
 
 const dialog = document.querySelector<HTMLDialogElement>('#site-search')!;
 const input = dialog.querySelector<HTMLInputElement>('#site-query')!;
@@ -23,6 +27,49 @@ function loadIndex(): Promise<RecordItem[]> {
   return index;
 }
 
+const synonyms = [
+  ['企微', '企业微信'], ['安卓', 'android'], ['视频', '影片'],
+  ['技能', 'skill'], ['单点登录', 'sso'], ['登录', '登陆'],
+];
+
+function queryTerms(query: string) {
+  const terms = [...new Set(query.split(/\s+/))];
+  return terms.map(term => [term, ...(synonyms.find(group => group.includes(term)) ?? []).filter(word => word !== term)]);
+}
+
+function match(item: RecordItem, groups: string[][]) {
+  const title = item.title.toLowerCase();
+  const aliases = item.aliases?.map(alias => alias.toLowerCase()) ?? [];
+  const description = item.description.toLowerCase();
+  const body = item.content.toLowerCase();
+  function relevance(term: string) {
+    if (title === term) return 100;
+    if (aliases.includes(term)) return 90;
+    if (item.section === '下载' && aliases.includes(term.replace(/^下载|下载$/g, ''))) return 90;
+    if (title.includes(term)) return 40;
+    if (description.includes(term)) return 16;
+    if (item.section.includes(term)) return 8;
+    if (body.includes(term)) return 4;
+    if (item.chapters?.some(chapter => chapter.transcript.toLowerCase().includes(term))) return 2;
+    return 0;
+  }
+  const terms: string[] = [];
+  let score = 0;
+  for (const group of groups) {
+    // 多个词必须全部命中。原词和同义词只计一次，标题和明确的导航名称排在正文之前。
+    let best = 0;
+    let hit = '';
+    for (const term of group) {
+      const value = relevance(term) * (term === group[0] ? 1 : .75);
+      if (value > best) { best = value; hit = term; }
+    }
+    if (!best) return;
+    score += best;
+    terms.push(hit);
+  }
+  return { item, terms, score };
+}
+
 function highlight(element: HTMLElement, value: string, terms: string[]) {
   const pattern = terms.map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
   const chunks = value.split(new RegExp('(' + pattern + ')', 'ig'));
@@ -36,28 +83,53 @@ function highlight(element: HTMLElement, value: string, terms: string[]) {
   });
 }
 
+function snippet(text: string, terms: string[]) {
+  const lower = text.toLowerCase();
+  for (const term of terms) {
+    const at = lower.indexOf(term);
+    if (at < 0) continue;
+    const start = Math.max(0, at - 28);
+    const end = at + Math.max(80, term.length);
+    return (start ? '…' : '') + text.slice(start, end) + (text.length > end ? '…' : '');
+  }
+}
+
+function filmResult(item: RecordItem, terms: string[]) {
+  const [topic, ...lines] = item.content.split('\n');
+  const containsAll = (text: string) => terms.every(term => text.toLowerCase().includes(term));
+  const wholeFilm = { href: item.url, excerpt: containsAll(topic) ? topic + ' · ' + item.description : item.description };
+  // 搜片名、跨章节或同时命中多章时保留整片入口。只有唯一命中的章节才带起点。
+  if (!item.chapters || containsAll(item.title)) return wholeFilm;
+  const details = item.chapters.map((chapter, i) => ({ ...chapter, line: lines[i] }));
+  let hits = details.filter(chapter => containsAll(chapter.line));
+  if (hits.length === 1) return { href: item.url + '?t=' + hits[0].start, excerpt: hits[0].line };
+  if (hits.length > 1) return wholeFilm;
+  hits = details.filter(chapter => containsAll(chapter.line + ' ' + chapter.transcript));
+  if (hits.length !== 1) return wholeFilm;
+  const { start, line, transcript } = hits[0];
+  return { href: item.url + '?t=' + start, excerpt: line + ' · ' + snippet(transcript, terms) };
+}
+
 function resultLink(item: RecordItem, terms: string[]) {
   const link = document.createElement('a');
   link.className = 'search-result';
   link.href = item.url;
   const label = document.createElement('span');
   label.className = 'search-result-group';
-  highlight(label, item.section, terms);
+  const alias = item.aliases?.find(word => terms.includes(word.toLowerCase()) && !item.title.toLowerCase().includes(word.toLowerCase()));
+  highlight(label, alias ? item.section + ' · ' + alias : item.section, terms);
   const title = document.createElement('strong');
   highlight(title, item.title, terms);
   const summary = document.createElement('p');
   let excerpt = item.description;
   if (item.section === '影片') {
-    // 每章独占一行，搜索命中时显示完整时间和内容，便于在播放器中定位。
-    const [topic, ...chapters] = item.content.split('\n');
-    const matchesTerm = (line: string) => terms.some(term => line.toLowerCase().includes(term));
-    const chapter = chapters.find(line => terms.every(term => line.toLowerCase().includes(term)))
-      ?? chapters.find(matchesTerm);
-    if (chapter) excerpt = chapter;
-    else if (matchesTerm(topic)) excerpt = topic + ' · ' + item.description;
-  } else if (item.section !== '功能') {
-    const at = item.content.toLowerCase().indexOf(terms[0]);
-    if (at >= 0) excerpt = item.content.slice(Math.max(0, at - 28), at + 110);
+    const film = filmResult(item, terms);
+    link.href = film.href;
+    excerpt = film.excerpt;
+  } else if (item.section === '下载') {
+    excerpt += (excerpt.endsWith('。') ? '' : '。') + item.content;
+  } else if (item.section !== '功能' && !terms.every(term => item.title.toLowerCase().includes(term))) {
+    excerpt = snippet(item.content, terms) ?? excerpt;
   }
   highlight(summary, excerpt, terms);
   link.append(label, title, summary);
@@ -79,30 +151,19 @@ async function search() {
   try {
     const records = await loadIndex();
     if (input.value.trim().toLowerCase() !== query) return;
-    const terms = [...new Set(query.split(/\s+/))];
-    const matches = records.map(item => {
-      const [title, description, section, body] = [item.title, item.description, item.section, item.content].map(s => s.toLowerCase());
-      // 功能说明既是摘要也是全文，只计算一次。完整功能名优先直达对应条目。
-      const feature = section === '功能';
-      let score = feature && title === query ? 20 : 0;
-      for (const term of terms) {
-        const points = (title.includes(term) ? 20 : 0) + (!feature && description.includes(term) ? 8 : 0)
-          + (section.includes(term) ? 4 : 0) + (body.includes(term) ? 1 : 0);
-        if (!points) return { item, score: 0 };
-        score += points;
-      }
-      return { item, score };
-    }).filter(match => match.score).sort((a, b) => b.score - a.score);
-    const filmCount = matches.filter(({ item }) => item.section === '影片').length;
-    const featureCount = matches.filter(({ item }) => item.section === '功能').length;
-    const docCount = matches.length - filmCount - featureCount;
-    const counts = [];
-    if (filmCount) counts.push(filmCount + '支影片');
-    if (featureCount) counts.push(featureCount + '项功能');
-    if (docCount) counts.push(docCount + '篇文档');
-    status.textContent = matches.length ? '找到' + countList.format(counts) : '没有找到相关内容';
-    if (matches.length) results.replaceChildren(...matches.map(({item}) => resultLink(item, terms)));
-    else results.innerHTML = '<div class="search-empty"><strong>没有找到相关内容</strong><p>试试片名、功能名称或更短的关键词。</p></div>';
+    const groups = queryTerms(query);
+    const matches = records.map(item => match(item, groups)).filter(hit => hit !== undefined)
+      .sort((a, b) => b.score - a.score);
+    const units = { 页面: '个页面', 下载: '个平台', 影片: '支影片', 功能: '项功能', 文档: '篇文档' };
+    const counts = new Map<string, number>();
+    for (const { item } of matches) {
+      const section = item.section in units ? item.section : '文档';
+      counts.set(section, (counts.get(section) ?? 0) + 1);
+    }
+    const labels = Object.entries(units).flatMap(([name, unit]) => counts.has(name) ? [counts.get(name) + unit] : []);
+    status.textContent = matches.length ? '找到' + countList.format(labels) : '没有找到相关内容';
+    if (matches.length) results.replaceChildren(...matches.map(({ item, terms }) => resultLink(item, terms)));
+    else results.innerHTML = '<div class="search-empty"><strong>没有找到相关内容</strong><p>试试平台、片名、功能名称或更短的关键词。</p></div>';
   } catch {
     if (input.value.trim().toLowerCase() !== query) return;
     results.innerHTML = '<div class="search-empty"><strong>暂时无法搜索</strong><p>请重新输入关键词，或按分类浏览影片和文档。</p></div>';
@@ -131,7 +192,10 @@ results.addEventListener('click', event => {
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   }
 });
-input.addEventListener('input', () => void search());
+input.addEventListener('input', event => {
+  if (!(event instanceof InputEvent && event.isComposing)) void search();
+});
+input.addEventListener('compositionend', () => void search());
 dialog.querySelectorAll<HTMLButtonElement>('[data-search-query]').forEach(button => {
   button.addEventListener('click', () => {
     input.value = button.dataset.searchQuery ?? '';
@@ -165,6 +229,6 @@ input.addEventListener('keydown', event => {
   selected = selected < 0 ? (step === 1 ? 0 : links.length - 1) : (selected + step + links.length) % links.length;
   links.forEach((link, i) => link.classList.toggle('is-selected', i === selected));
   const current = links[selected];
-  selection.textContent = [current.querySelector('span')?.textContent, current.querySelector('strong')?.textContent].join('，');
+  selection.textContent = [`第${selected + 1}项，共${links.length}项`, current.querySelector('span')?.textContent, current.querySelector('strong')?.textContent].join('，');
   current.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 });
