@@ -345,7 +345,7 @@ test('各文档页标题正确，前后章节按同一分区的顺序连接', as
 
 const trialUrl = 'http://10.10.50.220/try/';
 const presenterUrl = 'http://10.10.50.220/demo/';
-const trialPaths = new Map([['demo/index.html',2],['practice/index.html',1],['practice/reconcile/index.html',1]]);
+const trialPaths = new Map([['demo/index.html',1],['practice/index.html',1],['practice/reconcile/index.html',1]]);
 
 test('仅允许三页跳转到内网体验页、体验首页额外跳转一次到演示工作台，公开站点不含凭据、其他内网地址或私有源码链接', async () => {
   const patterns = [
@@ -624,14 +624,18 @@ test('公开练习仅使用静态样表，不索要凭据。保留原始登记�
     assert.ok(hub.includes('href="' + base + target + '"'));
     const page = await load(target + 'index.html');
     assert.ok(page.includes(trialUrl));
+    assert.match(page,/立即体验（仅限公司内网）/);
     assert.match(page, /data-copy-prompt/);
     assert.match(page, /data-image-zoom/);
     assert.doesNotMatch(page, /<details[^>]+open[^>]*data-report/);
   }
   assert.doesNotMatch(hub, /<form\b|type="password"|<iframe\b/);
-  assert.match(hub,/立即体验（仅限公司内网）/);
+  assert.doesNotMatch(hub,/立即体验（仅限公司内网）/);
   const intro = hub.match(/<header class="scene"[^>]*>([\s\S]*?)<\/header>/)[1];
-  assert.match(intro,/自助体验[\s\S]*两个共享账号[\s\S]*进入自助体验/);
+  assert.deepEqual(tags(intro).filter(t => t.name === 'a' && [trialUrl, presenterUrl].includes(t.attrs.href))
+    .map(t => t.attrs.href), [trialUrl, presenterUrl]);
+  assert.match(intro,/仅限公司内网/);
+  assert.match(intro,/自助体验[\s\S]*两个共享账号[\s\S]*选择共享账号/);
   assert.match(intro,/内部演示[\s\S]*九个模拟岗位[\s\S]*进入演示工作台/);
   assert.match(hub,/同一账号的使用者可以看到/);
   assert.doesNotMatch(hub,/复制申请|申请体验账号|首次改密|预约独立账号/);

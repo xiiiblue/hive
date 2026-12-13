@@ -16,13 +16,20 @@ export async function checkPractice(page, origin) {
       const [a, b] = await Promise.all([first.boundingBox(), second.boundingBox()]);
       assert(a && b && a.y + a.height <= 844 && b.y + b.height <= 844, '两种入口首屏可见');
       assert(width > 840 ? Math.abs(a.y - b.y) < 2 && b.x > a.x : b.y > a.y, '电脑并排，手机依次展示');
-      await page.locator('.access').click();
-      assert.equal(new URL(page.url()).hash, '#tasks');
-      assert.equal(await page.locator('a[data-trial]').count(),2);
-      const presenter = page.locator('main #presenter a[data-presenter]');
-      assert.equal(await presenter.count(), 1);
-      assert.equal((await presenter.textContent()).trim(), '进入演示工作台');
-      assert(await page.locator('#presenter').getByText('仅限公司内网').isVisible());
+      assert.equal(await page.locator('a[data-trial]').count(), 1);
+      assert.equal(await page.locator('a[data-presenter]').count(), 1);
+      assert.equal((await first.textContent()).trim(), '选择共享账号');
+      assert.equal((await second.textContent()).trim(), '进入演示工作台');
+      assert(await page.locator('main .scene').getByText('仅限公司内网', {exact:true}).isVisible());
+      const help = page.locator('main .help');
+      assert(await help.locator('ol').isHidden());
+      await help.locator('summary').click();
+      assert(await help.locator('ol').isVisible());
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await help.locator('summary').click();
+      assert(await help.locator('ol').isHidden());
+      assert.deepEqual(await page.locator('#tasks article .watch').evaluateAll(links => links.map(a => a.pathname)),
+        ['/hive/videos/work-orders/', '/hive/videos/reconcile/']);
       // 截住新标签页的导航，检查跳转行为，不访问真实内网页面。
       for (const button of await page.locator('a[data-trial], a[data-presenter]').all()) {
         const href = await button.getAttribute('href');
@@ -37,7 +44,7 @@ export async function checkPractice(page, origin) {
           assert.equal(popup.url(),href);
           assert(await popup.evaluate(() => window.opener === null && !document.referrer));
           await popup.close();
-          assert.equal(new URL(page.url()).hash,'#tasks');
+          assert.equal(page.url(), intro.url());
         } finally {
           await page.context().unroute(match,intercept);
         }
