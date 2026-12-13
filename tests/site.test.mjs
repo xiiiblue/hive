@@ -630,6 +630,9 @@ test('公开练习仅使用静态样表，不索要凭据。保留原始登记�
   }
   assert.doesNotMatch(hub, /<form\b|type="password"|<iframe\b/);
   assert.match(hub,/立即体验（仅限公司内网）/);
+  const intro = hub.match(/<header class="scene"[^>]*>([\s\S]*?)<\/header>/)[1];
+  assert.match(intro,/自助体验[\s\S]*两个共享账号[\s\S]*进入自助体验/);
+  assert.match(intro,/内部演示[\s\S]*九个模拟岗位[\s\S]*进入演示工作台/);
   assert.match(hub,/同一账号的使用者可以看到/);
   assert.doesNotMatch(hub,/复制申请|申请体验账号|首次改密|预约独立账号/);
   const compare = await load('practice/reconcile/index.html');

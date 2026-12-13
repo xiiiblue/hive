@@ -2,5 +2,5 @@
 import Icon from './Icon.astro';
 ---
 <a href="http://10.10.50.220/try/" data-trial target="_blank" rel="noopener noreferrer" class={Astro.props.class}>
-  立即体验（仅限公司内网）<Icon name="external" size={17}/>
+  <slot>立即体验（仅限公司内网）</slot><Icon name="external" size={17}/>
 </a>

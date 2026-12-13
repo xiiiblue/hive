@@ -11,6 +11,11 @@ export async function checkPractice(page, origin) {
       assert.equal(await page.locator('#tasks article').count(), 2);
       assert.equal(await page.locator('main input, main form, main iframe').count(), 0);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const first = page.locator('#self-service [data-trial]');
+      const second = page.locator('#presenter [data-presenter]');
+      const [a, b] = await Promise.all([first.boundingBox(), second.boundingBox()]);
+      assert(a && b && a.y + a.height <= 844 && b.y + b.height <= 844, '两种入口首屏可见');
+      assert(width > 840 ? Math.abs(a.y - b.y) < 2 && b.x > a.x : b.y > a.y, '电脑并排，手机依次展示');
       await page.locator('.access').click();
       assert.equal(new URL(page.url()).hash, '#tasks');
       assert.equal(await page.locator('a[data-trial]').count(),2);
