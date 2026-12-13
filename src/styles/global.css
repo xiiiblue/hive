@@ -346,7 +346,7 @@ small {
 .nav-group summary svg { transform: rotate(90deg); transition: transform .2s; }
 .nav-group[open] summary svg { transform: rotate(-90deg); }
 .nav-group[open] summary, .desktop-nav :is(summary, .film-nav):is([aria-current],:hover) { opacity: 1; color: var(--accent); }
-.on-dark :is(.nav-group[open] summary, .desktop-nav :is(summary, .film-nav):hover) { color: var(--honey); }
+.on-dark :is(.nav-group[open] summary, .desktop-nav :is(summary, .film-nav):is([aria-current],:hover)) { color: var(--honey); }
 .nav-panel {
   position: absolute;
   left: -20px;

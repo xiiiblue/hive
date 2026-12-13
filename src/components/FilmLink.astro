@@ -9,7 +9,7 @@ interface Props { film: Film; compact?: boolean }
 const { film, compact = false } = Astro.props;
 const shots = import.meta.glob<{default: ImageMetadata}>('../assets/scenes/*.webp', { eager: true });
 const Heading = compact ? 'h2' : 'h3';
-const scene = film.slug === 'meet-hive' ? 'hive-glass' : film.slug;
+const scene = ({ 'meet-hive':'hive-glass', 'work-orders':'handover' } as Record<string,string>)[film.slug] ?? film.slug;
 const still = shots['../assets/scenes/' + scene + '.webp']?.default ?? film.poster;
 const preview = '/media/previews/' + film.slug + '.mp4';
 ---
@@ -96,6 +96,19 @@ const preview = '/media/previews/' + film.slug + '.mp4';
   .compact .time { right:8px; bottom:5px; font-size:.76rem; text-shadow:0 1px 3px black; }
   .compact .play { width:24px; height:24px; left:8px; bottom:7px; }
   .compact .play :global(svg) { width:10px; }
+  :global([data-view=posters]) .compact { display:block; }
+  :global([data-view=posters]) .compact .still { border-radius:12px; }
+  :global([data-view=posters]) .compact .play {
+    width:38px; height:38px; left:17px; bottom:16px; z-index:3;
+  }
+  :global([data-view=posters]) .compact .play :global(svg) { width:15px; }
+  :global([data-view=posters]) .compact .time {
+    right:16px; bottom:15px; font-size:.91rem; padding:1px 7px; border-radius:5px; background:#060b11a3; z-index:3;
+  }
+  :global([data-view=posters]) .compact small {
+    font-size:.83rem; line-height:20px; letter-spacing:.04em; padding-top:14px;
+  }
+  :global([data-view=posters]) .compact .film-name { font-size:clamp(1.05rem,1.4vw,1.21rem); margin-top:4px; }
   @media(max-width: 740px) {
     .film-name { font-size:.92rem; margin-top:8px; }
     .still { border-radius:8px; }

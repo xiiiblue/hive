@@ -1,0 +1,235 @@
+---
+import Icon from './Icon.astro';
+import MotionButton from './MotionButton.astro';
+import { filmBySlug, filmFile, filmPage, timestamp, xiheFilm, companyFilm } from '../lib/videos';
+import board from '../assets/scenes/energy-board.webp';
+import handover from '../assets/scenes/handover.webp';
+import rain from '../assets/scenes/city-as-usual.webp';
+
+const program = [
+  {
+    film: xiheFilm, shot: xiheFilm.poster, alt: '雨夜的车灯倒映在湿漉漉的街面上',
+    lines: ['同一条支路，电表和路灯的记录相差59度电。', '跟着羲和值一次夜班，看看差额出在哪里。'],
+  },
+  {
+    film: filmBySlug('energy-board'), shot: board, alt: '四条街道上的路灯与楼宇示意图',
+    lines: ['总用电量降了10%，哪条路却多用了15%？', '让蜂巢把用电表做成看板，换个片区看一看。'],
+  },
+  {
+    film: filmBySlug('work-orders'), shot: handover, alt: '地图上标出的三处待跟进路段',
+    lines: ['周五交班，12张工单里还有3张待跟进。', '在办公室核完原表，到现场用手机接着查。'],
+  },
+  {
+    film: companyFilm, shot: rain, alt: '路灯下的一滴雨映出远处的灯光',
+    lines: ['这天傍晚，济南的路灯提前二十分钟亮了。', '跟着一滴雨，从路灯走进城市地下的排水管网。'],
+  },
+];
+---
+<section class="spotlight" data-motion aria-label="城市专题放映">
+  <div class="backdrop" aria-hidden="true">
+    {program.map(({film, shot, alt}, i) => (
+      <div class="frame" data-scene={film.slug} data-active={i === 0 || undefined}>
+        <img src={shot.src} alt={alt} width={shot.width} height={shot.height} fetchpriority={i ? 'low' : 'high'} />
+        {film === xiheFilm && (
+          <svg class="shower" viewBox="0 0 750 422" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#edf7ff" stroke-linecap="round">
+            {/* 灯光下的细雨分成远、中、近三层。线条各有起点，只往下落。 */}
+            {[0,1,2].map(depth =>
+              <g stroke-width={.42 + .24 * depth} opacity={.28 - depth * .04}>
+                {Array.from({length: 27 - depth * 6}, (_, k) =>
+                  <path d={'M' + ((k*191 + depth*79) % 800) + ' -30l-54 490'}
+                    stroke-dasharray={(3 + depth*4 + k%4) + ' ' + (127 + k%5 * 17)}
+                    style={'--period:' + (130 + depth*4 + k%4 + k%5*17) + ';--speed:' + (520 - depth*124 + k%3*64) + 'ms;--lag:-' + (k*173%800) + 'ms'}/>
+                )}
+              </g>
+            )}
+          </svg>
+        )}
+        {film.slug === 'energy-board' && (
+          <svg viewBox="0 0 750 422" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff1b8" stroke-width="2.4" stroke-linecap="round">
+            {['M23 313L422 139','M110 351L508 177','M195 388L595 215','M280 425L680 252'].map((d, k) =>
+              <path class="street" d={d} pathLength="100" style={'--lag:' + k*.84 + 's'}/>
+            )}
+          </svg>
+        )}
+        {film.slug === 'work-orders' && (
+          <svg viewBox="0 0 750 422" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#ffd276">
+            {[[219,124],[396,220],[461,366]].map(([x,y],k) =>
+              <circle class="marker" cx={x} cy={y} r="10" style={'--lag:' + k*.9 + 's'}/>
+            )}
+          </svg>
+        )}
+        {film === companyFilm && <div class="glint" />}
+      </div>
+    ))}
+  </div>
+  <div class="screen container">
+    <div class="billing" aria-live="polite">
+      {program.map(({film, lines}, i) => (
+        <div class="copy" data-feature={film.slug} hidden={i !== 0}>
+          <p class="topic"><span>城市专题</span>{film.topic}</p>
+          <h2 class:list={{long: film.title.length > 8}}>{film.title}</h2>
+          <p class="story">{lines[0]}<br />{lines[1]}</p>
+          <a class="watch" id={'feature-' + film.slug} href={filmPage(film)} aria-haspopup="dialog"
+             data-watch data-source={filmFile(film)} aria-label={'播放《' + film.title + '》 ' + timestamp(film.seconds)}>
+            <Icon name="play" size={18} />播放全片<span>{timestamp(film.seconds)}</span>
+          </a>
+        </div>
+      ))}
+    </div>
+    <div class="strip" role="group" aria-label="切换专题影片" hidden>
+      {program.map(({film,shot},i) => (
+        <button type="button" data-pick={film.slug} aria-pressed={i===0} aria-label={'选择《' + film.title + '》'} title={film.title}>
+          <img src={shot.src} alt={film.title + '剧照'} aria-hidden="true" width={shot.width} height={shot.height} />
+        </button>
+      ))}
+    </div>
+    <div class="motion"><MotionButton label="剧照动画" /></div>
+  </div>
+</section>
+<script>
+  const stage = document.querySelector<HTMLElement>('.spotlight')!;
+  const strip = stage.querySelector<HTMLElement>('.strip')!;
+  const picks = [...strip.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+  const frames = stage.querySelectorAll<HTMLElement>('[data-scene]');
+  const copies = stage.querySelectorAll<HTMLElement>('[data-feature]');
+  let current = 0;
+
+  function select(index: number) {
+    if (index === current || !picks[index]) return;
+    current = index;
+    const slug = picks[index].dataset.pick;
+    for (const pick of picks) pick.setAttribute('aria-pressed', String(pick.dataset.pick === slug));
+    for (const frame of frames) frame.toggleAttribute('data-active', frame.dataset.scene === slug);
+    for (const copy of copies) copy.hidden = copy.dataset.feature !== slug;
+  }
+  select(picks.findIndex(pick => pick.dataset.pick === history.state?.spotlight));
+  strip.hidden = false;
+  for (const [index, pick] of picks.entries()) {
+    pick.addEventListener('click', () => select(index));
+    pick.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      event.preventDefault();
+      const step = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
+      select((index + step + picks.length) % picks.length);
+      picks[current].focus({ preventScroll: true });
+    });
+  }
+  let touch: Touch | undefined;
+  stage.addEventListener('touchstart', event => {
+    touch = event.touches.length === 1 ? event.touches[0] : undefined;
+  }, { passive: true });
+  stage.addEventListener('touchend', event => {
+    if (!touch) return;
+    const dx = event.changedTouches[0].clientX - touch.clientX;
+    const dy = event.changedTouches[0].clientY - touch.clientY;
+    touch = undefined;
+    if (Math.abs(dx) > Math.max(48, Math.abs(dy)*1.8)) {
+      select((current + (dx < 0 ? 1 : -1) + picks.length) % picks.length);
+    }
+  }, { passive: true });
+</script>
+<style>
+  .spotlight { position:relative; isolation:isolate; background:linear-gradient(#090d11 85%,var(--floor)); }
+  .screen {
+    --headline:clamp(4.2rem,6vw,5.65rem);
+    --thumb:clamp(86px,7.35vw,112px);
+    position:relative; min-height:clamp(420px,33vw,518px); padding-block:58px 64px;
+    display:flex; align-items:center; justify-content:space-between; gap:22px;
+  }
+  .backdrop { position:absolute; inset:0; overflow:hidden; z-index:-1; max-width:1650px; margin-inline:auto; }
+  .backdrop::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(0deg,var(--floor),transparent 16%),
+      linear-gradient(90deg,#090d11 10%,#090d11ea 24%,#090d117c 41%,transparent 60%,transparent 73%,#090d11ac 96%);
+  }
+  .frame {
+    position:absolute; inset:0 0 0 auto; width:81%; opacity:0;
+    mask-image:linear-gradient(90deg,transparent,#000 22%);
+    transition:opacity .65s;
+  }
+  .frame[data-active] { opacity:1; }
+  .frame img, .frame svg, .glint { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .frame[data-scene="xihe"] img { object-position:50% 66%; }
+  .frame[data-scene="work-orders"] { width:75%; }
+  .frame[data-scene="city-as-usual"] { width:87%; }
+  .shower { mask-image:linear-gradient(0deg,transparent,#000 40%); }
+  .shower path { animation:shower var(--speed) linear var(--lag) infinite paused; }
+  .street { stroke-dasharray:8 108; animation:pass 4.8s ease-in-out var(--lag) infinite paused; }
+  .marker { transform-box:fill-box; transform-origin:center; animation:pin 3.2s ease-out var(--lag) infinite paused; }
+  .glint {
+    background:radial-gradient(ellipse 9% 16% at 62% 57%,#fff5cf80,transparent);
+    animation:glow 5s ease-in-out infinite paused;
+  }
+  [data-running] [data-active] :is(path,circle,.glint) { animation-play-state:running; }
+  [data-still] :is(svg,.glint) { visibility:hidden; }
+  @keyframes shower { to { stroke-dashoffset:calc(var(--period) * -1); } }
+  @keyframes pass { 0% { stroke-dashoffset:10; } 65%,100% { stroke-dashoffset:-104; } }
+  @keyframes pin { 0% { opacity:.9; } 80%,100% { transform:scale(3.5); opacity:0; } }
+  @keyframes glow { 0%,55%,100% { opacity:0; } 29% { opacity:.78; } }
+  .topic, .watch, .strip { display:flex; align-items:center; }
+  .topic { color:#e4e7ea; font-weight:500; letter-spacing:.06em; font-size:.91rem; }
+  .topic span { color:var(--accent); display:flex; align-items:center; gap:15px; letter-spacing:.17em; }
+  .topic span::after { content:''; width:30px; height:1px; background:#ffc758ad; margin-right:16px; }
+  h2 {
+    display:flex; align-items:center; min-height:calc(var(--headline) * 1.2);
+    font:600 var(--headline)/1.2 'Songti SC', STSong, SimSun, serif;
+    letter-spacing:.13em; color:#fffaf1; margin:17px 0 14px -.035em;
+  }
+  [data-feature="work-orders"] h2 { font-size:clamp(3.55rem,5.3vw,4.9rem); letter-spacing:.05em; }
+  .long { font-size:clamp(2.15rem,3.28vw,3.1rem); letter-spacing:0; }
+  .story { color:#e0e2e6; line-height:1.9; font-size:clamp(.97rem,1.16vw,1.085rem); text-shadow:0 1px 6px #0009; }
+  .watch {
+    width:fit-content; background:var(--honey); color:#12100d; margin-top:30px; border-radius:50px;
+    padding:13px 24px; gap:10px; font-size:1rem; font-weight:650; line-height:1.5; transition:background .2s;
+  }
+  .watch :global(svg) { fill:currentColor; }
+  .watch span { font:550 .92rem/1 system-ui; border-left:1px solid #34220059; padding-left:14px; margin-left:4px; }
+  .watch:hover { background:#ffd05b; }
+  .motion { position:absolute; bottom:16px; right:calc((var(--thumb) - 42px) / 2); }
+  .strip { flex-direction:column; gap:clamp(12px,1.1vw,16px); }
+  .strip button {
+    border-radius:7px; padding:0; width:var(--thumb); aspect-ratio:1.78; position:relative;
+    background:#030608; box-shadow:0 6px 18px #0506075e; transition:transform .25s;
+  }
+  .strip button::after {
+    content:''; position:absolute; inset:0; border-radius:inherit; border:1px solid #fffa;
+    opacity:.48; transition:opacity .2s;
+  }
+  .strip img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; opacity:.68; transition:opacity .3s; }
+  .strip button:is([aria-pressed=true],:hover,:focus-visible) img { opacity:1; }
+  .strip button[aria-pressed=true]::after { inset:-4px; border:2px solid var(--honey); border-radius:10px; opacity:1; }
+  .strip button:focus-visible { outline-color:#fff; outline-offset:6px; }
+  @media (prefers-reduced-motion:no-preference) {
+    .strip button:hover { transform:translateY(-3px); }
+    .spotlight:not([data-still]) .copy { animation:rise .46s ease-out both; }
+    @keyframes rise { from { opacity:.3; transform:translateY(8px); } }
+  }
+  @media(min-width:1650px) { .frame { mask-image:linear-gradient(90deg,transparent,#000 22%,#000 84%,transparent); } }
+  @media(max-width:1080px) {
+    .screen { min-height:397px; padding-block:45px 58px; }
+    .story { font-size:.925rem; }
+    .frame { width:77%; }
+    .backdrop::after { background:linear-gradient(0deg,var(--floor),transparent 18%),linear-gradient(90deg,#090d11 16%,#090d11ab 45%,transparent 72%,#090d11ad); }
+  }
+  @media(max-width:760px) {
+    .screen {
+      --headline:clamp(2.8rem,12.6vw,3.7rem);
+      flex-direction:column; align-items:stretch; padding-block:clamp(152px,47vw,280px) 26px; gap:26px;
+    }
+    .backdrop { height:clamp(212px,61vw,355px); }
+    .backdrop::after { background:linear-gradient(0deg,#090d11 0%,#090d11f2 12%,#090d11a1 30%,transparent 56%); }
+    .backdrop .frame { width:100%; mask-image:none; }
+    .motion { top:14px; right:0; bottom:auto; }
+    .topic { font-size:.77rem; text-shadow:0 1px 7px #000; }
+    .topic span { gap:10px; }
+    .topic span::after { width:22px; margin-right:10px; }
+    h2 { margin-block:9px 6px; }
+    [data-feature="work-orders"] h2 { font-size:clamp(2.25rem,10vw,3.3rem); }
+    .long { font-size:clamp(1.42rem,6.7vw,2.35rem); }
+    .story { font-size:clamp(.78rem,3.6vw,.94rem); line-height:1.8; text-wrap:pretty; }
+    .watch { margin-top:18px; padding:11px 19px; font-size:.935rem; }
+    .watch span { font-size:.86rem; }
+    .strip { flex-direction:row; width:100%; padding-inline:3px; gap:12px; }
+    .strip button { width:calc((100% - 36px) / 4); max-width:120px; }
+  }
+</style>

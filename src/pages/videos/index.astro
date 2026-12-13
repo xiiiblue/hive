@@ -3,8 +3,27 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import { films } from '../../lib/videos';
 import FilmPlayer from '../../components/FilmPlayer.astro';
 import FilmList from '../../components/FilmList.astro';
+import FilmSpotlight from '../../components/FilmSpotlight.astro';
 ---
 <SiteLayout title="影片库 · HiveOS蜂巢" description="按片名、工作场景或操作步骤找影片。选择想看的章节，直接从这一段开始播放。">
-  <FilmList />
+  <div class="theater">
+    <FilmSpotlight />
+    <FilmList />
+  </div>
   <FilmPlayer film={films[0]} modal />
 </SiteLayout>
+<style>
+  .theater, :global(main:has(.theater) + .site-footer) {
+    --floor: #0b0e12;
+    --ink: #f8f8f6;
+    --muted: #acb2ba;
+    --line: #ffffff21;
+    --ink-secondary: #d0d4dc;
+    --accent: #ffca57;
+    color-scheme: dark;
+    color: var(--ink);
+    background: var(--floor);
+  }
+  :global(main:has(.theater) + .site-footer .brand-mark) { filter:invert(1) hue-rotate(190deg) brightness(2.12) saturate(1.4); }
+  .theater :global(::selection) { color:#15120c; }
+</style>

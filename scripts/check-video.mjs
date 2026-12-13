@@ -189,8 +189,57 @@ export async function checkVideo(page, go) {
       requests.length = 0;
       await page.locator('.all-films').click();
       await page.waitForURL('**/hive/videos/');
+      const picks = page.locator('.spotlight [data-pick]');
+      const feature = page.locator('.spotlight [data-watch]:visible');
       const input = page.locator('[data-filter] input');
       const matches = page.locator('[data-terms]:visible');
+      const moving = page.locator('.spotlight[data-running]');
+      const toggle = page.locator('.spotlight [data-motion-control]');
+      async function checkPick(slug) {
+        assert.equal(await page.locator('.spotlight [data-pick][aria-pressed=true]').getAttribute('data-pick'), slug);
+        assert.equal(await feature.getAttribute('id'), 'feature-' + slug);
+        assert.equal(await feature.getAttribute('href'), filmPath(slug));
+      }
+      assert.deepEqual(await picks.evaluateAll(buttons => buttons.map(b => b.dataset.pick)),
+        ['xihe', 'energy-board', 'work-orders', 'city-as-usual']);
+      await checkPick('xihe');
+      assert(!await toggle.isVisible(), '减少动态效果时只显示静态剧照');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await moving.waitFor({ timeout: 3000 });
+      await toggle.click();
+      assert.equal(await moving.count(), 0);
+      await toggle.click();
+      await moving.waitFor({ timeout: 3000 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await input.fill('核对原表');
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      const start = await feature.boundingBox();
+      await picks.nth(1).click();
+      await checkPick('energy-board');
+      assert(Math.abs((await feature.boundingBox()).y - start.y) < 1, '长片名不挤走播放键');
+      await picks.nth(1).press('ArrowRight');
+      await checkPick('work-orders');
+      await picks.nth(1).click();
+      assert.equal(requests.length, 0, '切换剧照不加载视频');
+      await play(feature, 'energy-board');
+      await guide.click();
+      await page.locator('[data-from-film="energy-board"]').click();
+      await dialog.waitFor({timeout:5000});
+      await close(feature);
+      await checkPick('energy-board');
+      assert.equal(await input.inputValue(), '核对原表');
+      assert.equal(await matches.count(), 1);
+      assert(await page.locator('#jump-work-orders-51').isVisible(), '从专题的操作指南返回后保留片单内的章节搜索');
+      await picks.first().click();
+      await input.fill('');
+      await page.mouse.move(0, 0);
+      requests.length = 0;
+
+      for (const [index, view] of ['posters', 'rows', 'posters'].entries()) {
+        if (index > 0) await page.locator('[data-layout="' + view + '"]').click();
+        assert.equal(await page.locator('[data-layout][aria-pressed=true]').getAttribute('data-layout'), view);
+        assert.equal(await page.locator('.directory').getAttribute('data-view'), view);
+      }
       const categories = page.locator('[data-category]');
       const groups = [...new Set(films.map(film => film.category))];
       for (const [index, category] of groups.entries()) {

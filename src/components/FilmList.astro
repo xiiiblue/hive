@@ -1,6 +1,7 @@
 ---
 import FilmLink from './FilmLink.astro';
 import Icon from './Icon.astro';
+import List from '@lucide/astro/icons/list';
 import { categories, filmFile, filmPage, films, timestamp } from '../lib/videos';
 import { url } from '../lib/content';
 
@@ -9,18 +10,20 @@ const shortLabels: Record<string, string> = {
 };
 const chapterCount = films.reduce((total, film) => total + film.chapters.length, 0);
 ---
-<section class="container directory" aria-labelledby="films-title">
-  <div class="heading">
+<section class="container directory" id="catalog" aria-labelledby="films-title" data-view="posters">
+  <div class="bar">
     <div class="title">
       <h1 id="films-title">影片库</h1>
       <span role="status" data-count>{films.length}支影片 · {chapterCount}个章节</span>
     </div>
+    <div class="layout" hidden role="group" aria-label="片单布局">
+      <button type="button" data-layout="posters" title="海报视图" aria-label="海报视图" aria-pressed="true"><Icon name="grid" size={18}/></button>
+      <button type="button" data-layout="rows" title="列表视图" aria-label="列表视图" aria-pressed="false"><List size={21} aria-hidden="true"/></button>
+    </div>
     <label hidden data-filter>
-      <Icon name="search" size={19}/>
+      <Icon name="search" size={18}/>
       <input type="search" placeholder="搜索片名、场景或章节" aria-label="搜索视频" />
     </label>
-  </div>
-  <div class="tools">
     <nav aria-label="按主题找视频">
       <a href={url('/videos/')} data-category="" aria-current="true">全部</a>
       {categories.map((label, i) => (
@@ -29,7 +32,6 @@ const chapterCount = films.reduce((total, film) => total + film.chapters.length,
         </a>
       ))}
     </nav>
-    <span class="hint"><Icon name="demo" size={16} />点选章节，从这一段开始看</span>
   </div>
   <div class="film-list">
     {films.map(film => (
@@ -64,6 +66,7 @@ const chapterCount = films.reduce((total, film) => total + film.chapters.length,
   const count = directory.querySelector<HTMLElement>('[data-count]')!;
   const empty = directory.querySelector<HTMLElement>('.empty')!;
   const filters = [...directory.querySelectorAll<HTMLAnchorElement>('[data-category]')];
+  const toolbar = directory.querySelector<HTMLElement>('.bar')!;
   const rows = [...directory.querySelectorAll('article')].map(row => {
     const button = row.querySelector('button')!;
     const chapters = [...row.querySelectorAll<HTMLAnchorElement>('[data-chapter-start]')];
@@ -101,11 +104,34 @@ const chapterCount = films.reduce((total, film) => total + film.chapters.length,
     }
     count.textContent = total + '支影片 · ' + parts + '个章节';
     empty.hidden = total > 0;
+    directory.toggleAttribute('data-single', total === 1);
   }
   function filterBy(link: HTMLAnchorElement) {
-    history.replaceState({ ...history.state, filmQuery: field.value }, '', link.href);
+    history.replaceState({ ...history.state, filmQuery: field.value, filmExpanded: undefined }, '', link.href);
     update();
+    showResults();
   }
+  const layouts = directory.querySelectorAll<HTMLButtonElement>('[data-layout]');
+  function layout(view: string) {
+    directory.dataset.view = view;
+    for (const button of layouts) button.setAttribute('aria-pressed', String(button.dataset.layout === view));
+  }
+  function showResults() {
+    directory.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  directory.querySelector<HTMLElement>('.layout')!.hidden = false;
+  layout(history.state?.filmView === 'rows' ? 'rows' : 'posters');
+  for (const button of layouts) button.addEventListener('click', () => {
+    if (directory.dataset.view === button.dataset.layout) return;
+    // 翻到片单中间切布局时，用最靠近工具栏下方的影片定位，不必从头找起。
+    const edge = toolbar.getBoundingClientRect().bottom;
+    const anchor = rows.find(({row}) => !row.hidden && row.getBoundingClientRect().bottom > edge + 32);
+    layout(button.dataset.layout!);
+    history.replaceState({ ...history.state, filmView: directory.dataset.view }, '');
+    if (anchor && directory.getBoundingClientRect().top < 0) {
+      anchor.row.scrollIntoView({ block:'start', behavior:'instant' });
+    } else showResults();
+  });
   for (const link of filters) link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -122,14 +148,19 @@ const chapterCount = films.reduce((total, film) => total + film.chapters.length,
   search.hidden = false;
   directory.classList.add('ready');
   field.value = history.state?.filmQuery ?? '';
-  field.addEventListener('input', update);
+  field.addEventListener('input', () => {
+    update();
+    showResults();
+  });
   window.addEventListener('hashchange', update);
-  // 打开播放器之前记住查询词和已展开的章节。手册往返时原来的按钮仍然可见。
-  directory.addEventListener('click', event => {
+  // 从专题或片单点播时一并保存。浏览器从指南返回可能只还原输入框，不会触发搜索。
+  const theater = directory.closest('.theater')!;
+  theater.addEventListener('click', event => {
     if (!(event.target as Element).closest('[data-watch]')) return;
+    const spotlight = theater.querySelector<HTMLElement>('[data-pick][aria-pressed=true]')?.dataset.pick;
     const expanded = rows.filter(({button}) => button.getAttribute('aria-expanded') === 'true')
       .map(({button}) => button.getAttribute('aria-controls'));
-    history.replaceState({ ...history.state, filmQuery: field.value, filmExpanded: expanded }, '');
+    history.replaceState({ ...history.state, spotlight, filmQuery: field.value, filmExpanded: expanded }, '');
   }, { capture: true });
   update();
   if (history.state?.filmExpanded) {
@@ -140,71 +171,134 @@ const chapterCount = films.reduce((total, film) => total + film.chapters.length,
   }
 </script>
 <style>
-  .directory { padding-block:clamp(36px,4.3vw,66px) clamp(56px,6vw,96px); }
-  .heading, .tools, .title, label, nav, .hint { display:flex; align-items:center; }
-  .heading, .tools { justify-content:space-between; gap:18px; }
-  .title { gap:22px; align-items:baseline; }
-  h1 { font-size:clamp(2rem,3.3vw,3rem); }
-  [data-count] { font-size:.98rem; color:var(--muted); font-variant-numeric:tabular-nums; }
-  label { gap:12px; color:var(--muted); border:1px solid var(--line-strong); border-radius:12px; padding:10px 16px; width:clamp(310px,30vw,420px); }
+  .directory {
+    min-height:65vh; padding-bottom:clamp(58px,6vw,100px);
+    --gutter:clamp(18px,2vw,30px);
+    scroll-margin-top:-19px;
+  }
+  .bar {
+    position:sticky; top:var(--header-height); z-index:3; display:grid;
+    grid-template-columns:1fr minmax(264px,26%) auto; align-items:center; gap:8px 19px;
+    grid-template-areas:"title search layout" "nav nav nav"; padding-top:22px;
+    background:var(--floor); border-bottom:1px solid var(--line);
+  }
+  .bar::before { content:''; position:absolute; inset:0 -16px; z-index:-1; background:inherit; }
+  .title, label, .layout, nav { display:flex; align-items:center; }
+  .title { grid-area:title; align-items:baseline; gap:20px; }
+  h1 { font-size:clamp(1.85rem,2.35vw,2.3rem); letter-spacing:.01em; }
+  [data-count], .time { font-variant-numeric:tabular-nums; }
+  [data-count] { font-size:.91rem; color:var(--muted); }
+  label {
+    grid-area:search; gap:10px; color:var(--muted); background:#ffffff08;
+    border:1px solid #ffffff2b; border-radius:32px; padding:7px 16px;
+  }
   label:focus-within { outline:2px solid var(--honey); border-color:transparent; }
-  input { border:none; background:none; min-width:0; flex:1; color:var(--ink); outline:none; padding:0; }
-  .tools { margin-top:30px; border-bottom:1px solid var(--line); }
-  nav { gap:clamp(24px,2.65vw,44px); }
-  nav a { scroll-margin-top:210px; padding-block:12px 16px; color:var(--muted); position:relative; font-weight:550; }
+  input { border:none; background:none; min-width:0; flex:1; color:var(--ink); outline:none; padding:0; font-size:.91rem; line-height:1.8; }
+  input::placeholder { color:#a2a9b3; }
+  .layout { grid-area:layout; background:#ffffff09; border:1px solid var(--line); padding:3px; border-radius:10px; }
+  .layout button {
+    display:grid; place-items:center; width:41px; height:34px; background:transparent; color:var(--muted); border-radius:7px;
+  }
+  .layout button[aria-pressed=true] { color:var(--accent); background:#ffffff16; }
+  .layout button:hover { color:white; }
+  nav { grid-area:nav; gap:clamp(24px,2.65vw,44px); }
+  nav a { scroll-margin-top:62px; padding-block:12px 14px; color:var(--muted); position:relative; font-weight:520; font-size:.965rem; }
   nav a[aria-current], nav a:hover { color:var(--ink); }
   nav a[aria-current]::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:3px; background:var(--honey); }
   nav a span + span, .expand { display:none; }
-  .hint { gap:6px; color:var(--muted); font-size:.87rem; }
-  article {
-    display:grid; grid-template-columns:minmax(0,40fr) minmax(0,60fr); gap:clamp(26px,4vw,64px);
-    align-items:center; padding:22px 0; border-bottom:1px solid var(--line);
+
+  .film-list { display:grid; isolation:isolate; }
+  article { display:grid; gap:12px; min-width:0; scroll-margin-top:155px; }
+  .film-list :global(a), .expand { scroll-margin-top:150px; }
+  [data-view=posters] .film-list {
+    grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start;
+    gap:clamp(36px,3.5vw,54px) var(--gutter); padding-top:26px;
   }
-  .parts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px 12px; }
+  [data-view=posters] .parts { border-top:1px solid var(--line); padding-top:7px; }
+  [data-view=rows] article {
+    align-items:center; grid-template-columns:minmax(0,40fr) minmax(0,60fr);
+    gap:clamp(24px,4vw,64px); padding:22px 0; border-bottom:1px solid var(--line);
+  }
+  [data-view=rows] .parts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px 12px; }
+  .parts { display:grid; }
   .parts a {
-    display:flex; align-items:baseline; gap:12px; padding:10px; min-height:44px; border-radius:8px;
-    font-size:.95rem; line-height:1.5; color:var(--ink-secondary); text-wrap:pretty;
+    display:flex; gap:12px; align-items:baseline; color:#c4c8d1; min-height:38px;
+    font-size:.91rem; line-height:1.55; border-radius:7px; padding:8px; margin-inline:-8px 0;
   }
-  .time { color:var(--accent); font-size:.87rem; font-variant-numeric:tabular-nums; font-weight:540; }
-  .parts a:is(:hover,:focus-visible) { background:var(--accent-soft); color:var(--accent-strong); }
+  .time { color:#e8bb6d; font-size:.83rem; min-width:3.3ch; }
+  .parts a:is(:hover,:focus-visible) { background:#ffffff0f; color:#fff; }
+  .parts a:is(:hover,:focus-visible) .time { color:var(--honey); }
   .chapter small { display:none; }
-  .matched .chapter small { display:block; color:var(--muted); margin-top:5px; font-size:.85rem; line-height:1.7; font-weight:400; }
-  .matched .chapter { color:var(--ink); font-weight:550; }
+  .matched .chapter small { display:block; color:var(--muted); margin-top:5px; font-size:.86rem; line-height:1.7; font-weight:400; }
+  .matched .chapter { color:var(--ink); font-weight:580; }
   .matched .parts a { grid-column:1/-1; }
+  @media(min-width:921px) {
+    [data-view=posters][data-single] article {
+      grid-column:1/-1; grid-template-columns:43fr 57fr; gap:clamp(38px,5vw,80px);
+    }
+    [data-view=posters][data-single] .parts { border:none; padding-top:0; align-content:start; }
+    [data-view=posters][data-single] .chapter small { display:block; color:var(--muted); font-size:.9rem; margin-top:5px; }
+    [data-view=posters][data-single] .parts a { font-size:1.01rem; padding-block:12px; }
+  }
   .empty { padding-block:72px; text-align:center; }
   .empty h2 { font-size:1.45rem; }
   .empty p { color:var(--muted); margin:10px 0 20px; }
-  .empty button { background:var(--ink); padding:9px 22px; border-radius:28px; color:white; }
-  @media(max-width:1050px) {
-    .hint { display:none; }
-    article { grid-template-columns:minmax(0,38fr) minmax(0,62fr); gap:16px; }
-    .parts { gap:1px 4px; }
-    .parts a { padding:9px 6px; gap:8px; font-size:.88rem; }
+  .empty button { background:var(--ink); padding:9px 22px; border-radius:28px; color:var(--floor); }
+  @media(max-width:1120px) {
+    [data-view=posters] .film-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    [data-view=rows] article { grid-template-columns:minmax(0,38fr) minmax(0,62fr); gap:16px; }
+    .parts a { font-size:.9rem; }
   }
   @media(max-width:920px) {
-    article { grid-template-columns:1fr auto; padding:16px 0; gap:0 12px; }
-    .ready .expand { padding:4px 0 4px 6px; display:flex; gap:4px; align-items:center; justify-content:end; min-height:44px; font-size:.9rem; background:none; color:var(--muted); }
+    [data-view=rows] article { grid-template-columns:1fr auto; padding:16px 0; gap:0 12px; }
+    .ready .expand {
+      padding:4px 0 4px 6px; display:flex; gap:4px; align-items:center; justify-content:end;
+      min-height:44px; font-size:.9rem; background:none; color:var(--muted);
+    }
+    [data-view=posters] article { gap:0; }
+    [data-view=posters] .expand { justify-content:start; padding:0; width:fit-content; }
+    [data-view=posters] .expand span::before { content:'选看章节 · '; }
     .expand :global(svg) { transform:rotate(90deg); }
     .expand[aria-expanded=true] { color:var(--accent); }
     .expand[aria-expanded=true] :global(svg) { transform:rotate(-90deg); }
     .ready .expand[aria-expanded=false] + .parts { display:none; }
-    .parts { grid-column:1/-1; padding-top:12px; }
-    .parts a { font-size:.95rem; gap:12px; }
+    .parts { grid-column:1/-1; padding-top:10px; }
+    .parts a { min-height:44px; padding:10px 8px; }
   }
-  @media(max-width:740px) {
-    .directory { padding-block:28px 40px; }
-    .heading { align-items:stretch; flex-direction:column; gap:18px; }
-    .title { justify-content:space-between; gap:12px; align-items:center; }
-    [data-count] { font-size:.86rem; }
-    label { width:100%; padding:8px 14px; gap:8px; }
-    .tools { margin-top:12px; }
+  @media(max-width:760px) {
+    .directory { padding-bottom:55px; }
+    .bar { padding-top:10px; grid-template-columns:1fr auto; grid-template-areas:"title layout" "search search" "nav nav"; gap:10px 6px; }
+    .title { gap:14px; align-items:center; }
+    h1 { font-size:1.58rem; }
+    [data-count] { font-size:.79rem; }
+    .layout button { width:36px; height:32px; }
+    label { gap:8px; padding:6px 14px; }
+    input { font-size:1rem; }
     nav { justify-content:space-between; width:100%; gap:0; }
-    nav a { font-size:.94rem; padding:12px 4px; }
+    nav a { font-size:.92rem; padding:6px 4px 12px; scroll-margin-top:106px; }
     nav a span:first-child { display:none; }
     nav a span + span { display:inline; }
-    article { gap:0 6px; }
-    .ready .expand { gap:0; font-size:.8rem; }
-    .parts { grid-template-columns:1fr; }
-    .parts a { padding:10px 6px; }
+    article, .film-list :global(a), .expand { scroll-margin-top:174px; }
+    [data-view=posters] .film-list { padding-top:20px; row-gap:22px; }
+    [data-view=rows] article { gap:0 6px; }
+    [data-view=rows] .parts { grid-template-columns:1fr; }
+    [data-view=rows] .expand { gap:0; font-size:.8rem; }
   }
+  @media(max-width:620px) {
+    [data-view=posters] .film-list { grid-template-columns:1fr; }
+    [data-view=posters] article { position:relative; }
+    .ready[data-view=posters] .expand {
+      position:absolute; top:calc((100cqw * 9 / 16) + 1px); right:0;
+      font-size:.82rem; min-width:60px; justify-content:end;
+    }
+    [data-view=posters] .expand span::before { content:''; }
+    [data-view=posters] .parts { margin-top:12px; }
+    [data-view=posters] article { container-type:inline-size; }
+  }
+  @media(max-width:359px) {
+    .title { gap:8px; }
+    h1 { font-size:1.28rem; }
+    [data-count] { font-size:.73rem; }
+  }
+  @media(max-height:580px) { .bar { position:relative; top:auto; } }
 </style>
