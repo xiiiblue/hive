@@ -45,6 +45,23 @@ async function go(path) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '页面无横向溢出：' + path);
 }
 
+async function checkArchitecture() {
+  const map = page.locator('.system-atlas');
+  assert.equal(await map.locator('.atlas-title').evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)');
+  for (const key of ['run', 'model', 'knowledge', 'business', 'panel', 'all']) {
+    const radio = map.locator('input[value="' + key + '"]');
+    await radio.locator('+ span').click();
+    assert(await radio.isChecked());
+    assert(await page.locator('#layer-panel-' + key).isVisible());
+    assert.equal(await map.locator('.route-explanation section:visible').count(), 1);
+    const path = {model: '.to-model', knowledge: '.to-knowledge', business: '.to-business', panel: '.flow-bypass'}[key];
+    if (path) {
+      assert.equal(await map.locator(path).evaluate(el => getComputedStyle(el).opacity), '1', '选中的路径应清晰可见');
+    }
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  }
+}
+
 async function openDirectory() {
   const diagram = page.locator('main .capabilities-sheet');
   assert.equal(await page.locator('iframe, .doc-sidebar, .doc-toc').count(), 0);
@@ -56,9 +73,19 @@ async function openDirectory() {
   const figure = diagram.locator('.architecture');
   assert(Math.abs((await title.boundingBox()).x - (await figure.boundingBox()).x) < 1,
     '功能页标题与功能架构图共用内容边距');
-  assert.deepEqual(await diagram.locator('.architecture > .layer > h2').allTextContents(), [
+  assert.deepEqual(await diagram.locator('.architecture > .layer > h2 label > span').allTextContents(), [
     '使用入口', '员工应用', '企业管理', '系统接入', '平台支撑',
   ]);
+  for (const name of ['使用入口','企业管理','系统接入','平台支撑','员工应用']) {
+    await figure.locator('.layer-label span').filter({ hasText: name }).click();
+    assert(await figure.getByRole('radio', { name, exact: true }).isChecked());
+    assert.equal(await figure.locator('.module:visible').count(), 1);
+    assert.equal(await figure.locator('.module:visible h3').evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)');
+    const example = figure.locator('.module:visible details').first();
+    await example.locator('summary').click();
+    assert(await example.locator('p').isVisible());
+    await example.locator('summary').click();
+  }
   const query = diagram.getByRole('searchbox', { name: '按关键词搜索' });
   const role = diagram.getByRole('combobox', { name: '按角色筛选' });
   await query.waitFor();
@@ -70,6 +97,12 @@ async function openDirectory() {
   assert(count > 0 && count < all);
   assert.equal(await matches.locator('xpath=self::li[contains(@data-roles, "admin")]').count(), count);
   assert.match(await diagram.getByRole('status').textContent(), /显示\d+项功能/);
+  await diagram.locator('.capability-guide a').first().click();
+  await page.waitForURL('**/docs/employee/02-conversations/');
+  await page.goBack();
+  await page.waitForFunction(expected => document.querySelectorAll('.entry:not([hidden])').length === expected, count);
+  assert.equal(await query.inputValue(), '知识库');
+  assert.equal(await role.inputValue(), 'admin');
   await diagram.getByRole('button', { name: '清除筛选' }).click();
   assert.equal(await query.inputValue(), '');
   assert.equal(await role.inputValue(), '');
@@ -89,6 +122,7 @@ async function openDirectory() {
   assert(noOverflow, '功能目录宽度随阅读区适配');
   await page.emulateMedia({ media: 'print' });
   assert(await figure.isVisible());
+  assert.equal(await figure.locator('.module:visible').count(), 5, '打印时五层同时可读');
   assert.equal(await diagram.locator('.diagram-actions').isVisible(), false);
   assert.equal(await query.isVisible(), false);
   await page.emulateMedia({ media: 'screen' });
@@ -148,8 +182,7 @@ try {
   await page.keyboard.press('ArrowRight');
   assert(await page.locator('#example-panels').isVisible());
   await go('/architecture/');
-  await page.getByRole('tab', { name: '模型访问' }).click();
-  assert(await page.locator('#layer-panel-model').isVisible());
+  await checkArchitecture();
   checks.push('首页场景和架构职责切换');
 
   await go('/');
@@ -217,6 +250,8 @@ try {
   await go('/');
   await page.locator('.supplement summary').first().click();
   assert.equal(await page.getByRole('tablist', { name: '工作场景' }).getAttribute('aria-orientation'), 'horizontal');
+  await go('/architecture/');
+  await checkArchitecture();
   await go('/capabilities/');
   await openDirectory();
   await go('/docs/employee/02-conversations/');
@@ -386,14 +421,20 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('.search-result').length > 20);
     const matches = await page.locator('.search-result').count();
     const films = await page.locator('.search-result[href^="/hive/videos/"]').count();
-    assert(films > 0 && matches - films > 20);
-    assert.equal(await page.locator('#search-status').textContent(), '找到' + films + '支影片和' + (matches - films) + '篇文档');
+    const features = await page.locator('.search-result[href^="/hive/capabilities/#"]').count();
+    const docCount = matches - films - features;
+    assert(films > 0 && features > 0 && docCount > 20);
+    assert.equal(await page.locator('#search-status').textContent(), '找到' + films + '支影片、' + features + '项功能和' + docCount + '篇文档');
     await search.press('ArrowUp');
     assert(await page.locator('.search-result').last().evaluate(link => link.classList.contains('is-selected')));
     await search.fill('知识库 绑定');
     await page.waitForFunction(() => document.querySelectorAll('.search-result').length < 20);
     await page.locator('.search-result').first().waitFor();
-    await search.press('Escape');
+    await search.fill('飞书文档与日历连接器');
+    await page.locator('.search-result').filter({ hasText: '飞书文档与日历连接器' }).first().click();
+    await page.locator('.entry:target details[open] p').waitFor();
+    assert.match(await page.locator('.entry:target p').textContent(), /主日历/);
+    assert(!(await page.locator('#site-search').isVisible()));
     await go('/handbooks/');
     if (width < 760) {
       await page.getByRole('navigation', { name: '选择手册' }).getByText('管理员手册').click();

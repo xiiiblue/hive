@@ -4,88 +4,66 @@ import Icon from '../components/Icon.astro';
 import ManualDiagram from '../components/ManualDiagram.astro';
 import DocCards from '../components/DocCards.astro';
 import { url, sectionDocs } from '../lib/content';
-
-const layers = [
-  { num: '01', key: 'control', label: '平台核心', title: '确认身份，统一管理资源与任务状态', text: 'Hive Core负责维护员工身份、岗位能力组分配、对话历史和任务队列。涉及员工容器的启动、停止与健康检查，由Runtime Manager协同完成。', link: 'overview' },
-  { num: '02', key: 'runtime', label: '员工工作空间', title: '一次任务结束，文件与依赖继续保留', text: 'Hive Pi或OpenCode在员工独占的Workspace Runtime中执行任务。个人主目录与团队共享目录持久化挂载，下一轮对话可直接沿用已有资料和脚本。', link: 'workspace' },
-  { num: '03', key: 'model', label: '模型访问', title: '经由模型网关统一鉴权、路由与计费', text: '执行环境不保存上游厂商密钥。Model Gateway校验当次任务的短期访问码与预算，按管理员配置的渠道转发请求并记录Token用量。', link: 'model-gateway' },
-  { num: '04', key: 'business', label: '业务权限', title: '短期身份随请求传递，业务系统自主鉴权', text: '访问已接入的企业系统时，平台签发限定目标的短期员工身份证明；业务系统在线核验后映射本系统账号，按自有角色和数据范围裁决操作权限。', link: 'security' },
-];
-
-const stages = [
-  ['接收请求', '员工在网页、手机或已绑定机器人发起要求，或由获准业务系统通过开放API提交任务。'],
-  ['检查权限和资源', '平台校验员工身份、能力组范围、并发配额与运行环境状态，将任务排入队列或立即唤醒容器。'],
-  ['隔离执行与记录', '智能体在员工独立执行环境中读写文件、调用模型网关和外部工具，平台实时留存流式进度。'],
-  ['保留记录和文件', '任务以完成、失败或取消收尾。对话保留完整过程与调试信息，产出文件留在工作空间供后续复用。'],
-];
 ---
-<SiteLayout title="架构与设计 · 蜂巢" description="了解蜂巢的平台核心、员工工作空间、模型网关和企业业务权限。">
-  <section class="page-intro container">
-    <span class="eyebrow">系统设计</span>
+<SiteLayout title="系统架构 · 蜂巢" description="查看蜂巢如何执行员工任务、调用模型、查询知识库和访问业务系统，了解数据保存位置与权限范围。">
+  <header class="page-intro architecture-intro container">
     <h1>系统架构</h1>
-    <div class="page-intro-bottom">
-      <p>平台核心核验身份、分配资源并记录操作。每位员工的智能体在独立的工作空间里运行代码、读写文件和调用工具。</p>
-      <a class="button primary" href={url('/capabilities/')}>查看功能架构图<Icon name="arrow" size={17} /></a>
-    </div>
-  </section>
-  <section class="container" data-reveal>
+    <a class="inline-link" href={url('/capabilities/')}>查看功能架构图<Icon name="arrow" size={16} /></a>
+    <p>切换图中的路径，查看任务如何执行、谁来核对权限、结果保存在哪里。</p>
+  </header>
+
+  <div class="container">
     <ManualDiagram name="system-architecture" />
-  </section>
-  <section class="section container" data-tabs data-reveal>
-    <div class="section-heading">
+    <dl class="architecture-notes">
       <div>
-        <span class="eyebrow">分层职责</span>
-        <h2>各部分负责什么</h2>
+        <dt>管理员职责</dt>
+        <dd>管理员通过岗位能力组分配知识库、工具和业务系统，设置可用模型与预算。员工能查看哪些业务数据，由对应的业务系统决定。</dd>
       </div>
-      <p>切换下方四个核心层次，了解身份、运行环境、模型网关和外部业务系统之间的边界。</p>
-    </div>
-    <div class="architecture-explorer">
-      <div role="tablist" aria-label="架构职责">
-        {layers.map((layer, index) => (
-          <button type="button" role="tab" id={'layer-' + layer.key} aria-controls={'layer-panel-' + layer.key} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1}>
-            {layer.label}<span>{layer.num}</span>
-          </button>
-        ))}
+      <div>
+        <dt>单节点部署</dt>
+        <dd>Docker用于日常开发和联调，K3S用于单节点适配验证。两种方式都保留员工文件，目前尚未验证多节点高可用。</dd>
       </div>
-      {layers.map((layer, index) => (
-        <div role="tabpanel" id={'layer-panel-' + layer.key} aria-labelledby={'layer-' + layer.key} hidden={index !== 0}>
-          <span class="eyebrow">{layer.num} · {layer.label}</span>
-          <h3>{layer.title}</h3>
-          <p>{layer.text}</p>
-          <a class="inline-link" href={url('/docs/architecture/' + layer.link + '/')}>阅读相关架构设计<Icon name="arrow" size={16} /></a>
-        </div>
-      ))}
-    </div>
-  </section>
-  <section class="principles section">
-    <div class="container lifecycle">
-      <div data-reveal>
-        <span class="eyebrow">执行链路</span>
-        <h2>一项任务如何运行</h2>
-        <p>一次对话里可以有多项任务。每当你发出一条新指令，平台就创建一项任务（Run），单独记录执行状态和操作过程。</p>
-        <a class="inline-link" href={url('/docs/architecture/task-lifecycle/')}>阅读任务生命周期说明<Icon name="arrow" size={16} /></a>
-      </div>
-      <ol>
-        {stages.map(([title, text], index) => (
-          <li data-reveal style={`--reveal-delay: ${index * 80}ms`}>
-            <span>0{index + 1}</span>
-            <div><h3>{title}</h3><p>{text}</p></div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
+    </dl>
+  </div>
+
   <section class="section container">
     <div class="section-heading" data-reveal>
-      <div>
-        <span class="eyebrow">架构专题</span>
-        <h2>架构文档</h2>
-      </div>
+      <h2>架构专题</h2>
     </div>
     <DocCards docs={sectionDocs('architecture')} />
   </section>
 </SiteLayout>
 
 <style>
-  .architecture-explorer [role=tabpanel] .eyebrow { margin-bottom: 10px; }
+  .architecture-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding-block: clamp(20px, 3vw, 34px) clamp(18px, 2vw, 26px);
+  }
+  .architecture-intro > h1 { font-size: clamp(1.9rem, 4vw, 3rem); }
+  .architecture-intro > .inline-link { min-height: 44px; }
+  .architecture-intro > p {
+    flex-basis: 100%;
+    max-width: none;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  .architecture-notes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 4%;
+    margin: 20px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 0.92rem;
+  }
+  .architecture-notes dt { font-weight: 650; }
+  .architecture-notes dd { margin: 4px 0 0; color: var(--muted); }
+  @media (max-width: 760px) {
+    .architecture-notes { grid-template-columns: 1fr; }
+  }
 </style>

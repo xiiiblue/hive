@@ -642,30 +642,6 @@ html.motion-ready [data-reveal].is-visible {
     from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  .architecture-explorer [role=tabpanel].is-tab-entering {
-    animation: tab-panel-enter 280ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @keyframes tab-panel-enter {
-    from { opacity: 0.4; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .lifecycle li {
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  }
-  .lifecycle li:hover {
-    transform: translateY(-2px);
-    border-color: var(--line-strong);
-    box-shadow: var(--shadow-sm);
-  }
-  .lifecycle li > span {
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-  }
-  .lifecycle li:hover > span {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: #ffffff;
-    transform: scale(1.06);
-  }
 }
 
 /* 二级栏目页头 */
@@ -771,142 +747,6 @@ html.motion-ready [data-reveal].is-visible {
   font-size: 0.92rem;
   color: var(--muted);
   line-height: 1.75;
-}
-
-/* 架构页交互与生命周期 */
-.architecture-explorer {
-  display: grid;
-  grid-template-columns: 0.48fr 1fr;
-  gap: 28px;
-  align-items: stretch;
-}
-
-.architecture-explorer [role=tablist] {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.architecture-explorer [role=tab] {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  width: 100%;
-  text-align: left;
-  background: var(--paper);
-  padding: 16px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.architecture-explorer [role=tab]:hover {
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
-
-.architecture-explorer [role=tab] span {
-  font: 600 0.75rem/1 ui-monospace, SFMono-Regular, monospace;
-  color: var(--muted);
-}
-
-.architecture-explorer [role=tab][aria-selected=true] {
-  background: var(--dark);
-  border-color: var(--dark);
-  color: #ffffff;
-  box-shadow: var(--shadow-sm);
-}
-
-.architecture-explorer [role=tab][aria-selected=true] span {
-  color: #ffcf58;
-}
-
-.architecture-explorer [role=tabpanel] {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(28px, 4vw, 44px);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  min-height: 260px;
-}
-
-.architecture-explorer h3 {
-  font-size: clamp(1.4rem, 2.2vw, 1.8rem);
-  margin-bottom: 14px;
-}
-
-.architecture-explorer p {
-  color: var(--muted);
-  font-size: 0.98rem;
-  line-height: 1.85;
-  margin-bottom: 22px;
-}
-
-.lifecycle {
-  display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
-  gap: clamp(36px, 6vw, 80px);
-  align-items: start;
-}
-
-.lifecycle > div h2 {
-  margin-block: 12px 16px;
-}
-
-.lifecycle > div p {
-  font-size: 0.98rem;
-  line-height: 1.85;
-  color: var(--muted);
-  margin-bottom: 24px;
-}
-
-.lifecycle ol {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  display: grid;
-  gap: 12px;
-}
-
-.lifecycle li {
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  gap: 16px;
-  padding: 20px 22px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-xs);
-}
-
-.lifecycle li > span {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--soft);
-  border: 1px solid var(--line);
-  font: 650 0.8rem/1 ui-monospace, SFMono-Regular, monospace;
-  color: var(--ink);
-}
-
-.lifecycle li h3 {
-  font-size: 1.1rem;
-}
-
-.lifecycle li p {
-  color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.7;
-  margin-top: 6px;
 }
 
 /* 开发对接页 */
@@ -1888,18 +1728,6 @@ body:has(dialog[open]) { overflow: hidden; }
     grid-template-columns: 1fr;
     gap: 14px;
   }
-  .architecture-explorer {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-  .architecture-explorer [role=tablist] {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .lifecycle {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
   .developer-paths article {
     grid-template-columns: 1fr;
     gap: 22px;
@@ -1970,8 +1798,7 @@ body:has(dialog[open]) { overflow: hidden; }
     margin-top: 18px;
   }
   .doc-card-grid,
-  .scenario-list,
-  .architecture-explorer [role=tablist] {
+  .scenario-list {
     grid-template-columns: minmax(0, 1fr);
   }
   .developer-note {

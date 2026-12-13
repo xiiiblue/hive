@@ -17,6 +17,7 @@ if (!map || !style || !script) throw new Error('功能架构图原件缺少正�
 const css = postcss.parse(style);
 const sharedStyles = new Set(['font-family', '--ink', '--muted', '--line', '--accent', '--soft', '--shadow']);
 css.walkRules(rule => {
+  if (rule.parent?.type === 'atrule' && rule.parent.name === 'keyframes') return;
   if (rule.parent?.type === 'root') {
     if (rule.selector === ':root') {
       rule.walkDecls(declaration => {
@@ -47,221 +48,13 @@ css.walkRules(rule => {
     </div>
   </div>
   <script is:inline set:html={script}></script>
-  <script>
-    // 为功能目录卡片补充鼠标聚光灯与滚动渐显支持（不改动原图DOM结构）
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced) {
-      document.querySelectorAll<HTMLElement>('.capabilities-sheet .bucket, .capabilities-sheet .module').forEach(el => {
-        el.addEventListener('pointermove', event => {
-          if (event.pointerType !== 'mouse') return;
-          const rect = el.getBoundingClientRect();
-          el.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-          el.style.setProperty('--my', `${event.clientY - rect.top}px`);
-        });
-      });
-    }
-  </script>
 </SiteLayout>
 
 <style>
-  .capabilities-sheet {
-    --page: var(--bg);
-    --surface: var(--paper);
-    --tile: var(--soft);
-    --layer: #18181b;
-    --layer-ink: #ffffff;
-  }
-  .map-canvas { padding-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(2.5rem, 5vw, 4.5rem); }
-
-  /* 顶部标题区 */
-  .capabilities-sheet :global(.map-header) {
-    margin-bottom: 1.5rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .capabilities-sheet :global(.diagram-actions .button) { min-height: 2.75rem; padding: .5rem 1.05rem; }
-  .capabilities-sheet :global(a:not(.button)) { color: var(--ink); text-decoration: none; }
-  .capabilities-sheet :global(a:not(.button):hover) { color: var(--accent); }
-  .capabilities-sheet :global(.button.primary) { color: #ffffff; }
-
-  /* 5层功能架构大图 */
-  .capabilities-sheet :global(.architecture) { gap: .72rem; }
-  .capabilities-sheet :global(.layer) {
-    background: var(--bg-subtle);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    box-shadow: var(--shadow-xs);
-    transition: border-color .2s ease, box-shadow .2s ease;
-  }
-  .capabilities-sheet :global(.layer:hover) {
-    border-color: var(--line-strong);
-    box-shadow: var(--shadow-sm);
-  }
-  .capabilities-sheet :global(.layer-label) {
-    background: linear-gradient(165deg, #1f1f24 0%, #141417 100%);
-    font-weight: 680;
-    font-size: 1rem;
-    letter-spacing: .04em;
-    border-right: 1px solid #27272d;
-  }
-  .capabilities-sheet :global(.modules) { gap: .55rem; padding: .55rem; }
-  .capabilities-sheet :global(.module) {
-    position: relative;
-    overflow: hidden;
-    border-color: var(--line);
-    border-radius: 10px;
-    padding: .68rem .72rem;
-    box-shadow: 0 1px 2px rgba(17, 17, 19, .025);
-    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
-  }
-  .capabilities-sheet :global(.module::before) {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(232, 161, 0, .05), transparent 65%);
-    transition: opacity .22s ease;
-  }
-  .capabilities-sheet :global(.module:hover) {
-    border-color: var(--line-strong);
-    box-shadow: var(--shadow-xs);
-  }
-  .capabilities-sheet :global(.module:hover::before) { opacity: 1; }
-  .capabilities-sheet :global(.module h3) {
-    color: var(--ink);
-    font-size: .95rem;
-    font-weight: 680;
-    padding-bottom: .38rem;
-    margin-bottom: .45rem;
-    border-bottom-color: var(--soft);
-  }
-  .capabilities-sheet :global(.feature-list) { gap: .32rem; }
-  .capabilities-sheet :global(.feature-list li) {
-    background: var(--soft);
-    color: var(--ink-secondary);
-    border: 1px solid rgba(17, 17, 19, .04);
-    border-radius: 6px;
-    font-size: .82rem;
-    font-weight: 500;
-    transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease;
-  }
-  .capabilities-sheet :global(.feature-list li:hover) {
-    background: var(--accent-soft);
-    color: var(--accent-strong);
-    border-color: var(--accent-border);
-    transform: translateY(-1px);
-  }
-
-  /* 详细功能筛选区 */
-  .capabilities-sheet :global(#features) { margin-top: 3.5rem; scroll-margin-top: 90px; }
-  .capabilities-sheet :global(.section-head) { margin-bottom: 1.25rem; }
-  .capabilities-sheet :global(.filters) {
-    padding: 16px 18px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    box-shadow: var(--shadow-xs);
-    margin-bottom: 1rem;
-  }
-  .capabilities-sheet :global(.filters input),
-  .capabilities-sheet :global(.filters select) {
-    border-color: var(--line);
-    border-radius: 8px;
-    background: var(--bg-subtle);
-    transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
-  }
-  .capabilities-sheet :global(.filters input:focus),
-  .capabilities-sheet :global(.filters select:focus) {
-    outline: none;
-    background: var(--paper);
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(232, 161, 0, .12);
-  }
-  .capabilities-sheet :global(.filters button) {
-    border-radius: 8px;
-    border-color: var(--line-strong);
-    font-weight: 600;
-    transition: background .16s ease, border-color .16s ease, color .16s ease;
-  }
-  .capabilities-sheet :global(.filters button:hover) {
-    background: var(--soft);
-    border-color: var(--ink);
-    color: var(--ink);
-  }
-  .capabilities-sheet :global(.jump-list) { gap: .45rem; margin-bottom: 1.25rem; }
-  .capabilities-sheet :global(.jump-list a) {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    color: var(--ink-secondary);
-    font-size: .85rem;
-    font-weight: 550;
-    padding: .3rem .78rem;
-    box-shadow: var(--shadow-xs);
-    transition: transform .16s ease, border-color .16s ease, color .16s ease, background .16s ease;
-  }
-  .capabilities-sheet :global(.jump-list a:hover) {
-    transform: translateY(-1px);
-    border-color: var(--line-strong);
-    background: var(--soft);
-    color: var(--ink);
-  }
-
-  /* 详细功能分类卡片 */
-  .capabilities-sheet :global(.catalog) { gap: 1rem; }
-  .capabilities-sheet :global(.bucket) {
-    position: relative;
-    border-color: var(--line);
-    border-radius: 14px;
-    box-shadow: var(--shadow-xs);
-    transition: border-color .18s ease, box-shadow .18s ease;
-  }
-  .capabilities-sheet :global(.bucket:hover) {
-    border-color: var(--line-strong);
-    box-shadow: var(--shadow-sm);
-  }
-  .capabilities-sheet :global(.bucket > h3) {
-    background: var(--bg-subtle);
-    color: var(--ink);
-    font-weight: 680;
-    border-bottom: 1px solid var(--line);
-    padding: .82rem 1.05rem;
-  }
-  .capabilities-sheet :global(.entry) {
-    padding: .75rem 1.05rem;
-    transition: background .15s ease;
-  }
-  .capabilities-sheet :global(.entry:hover) {
-    background: #fafafa;
-  }
-  .capabilities-sheet :global(.entry strong) { color: var(--ink); font-weight: 650; }
-  .capabilities-sheet :global(.catalog > .bucket:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden]))) {
-    grid-column: 1 / -1;
-  }
-  .capabilities-sheet :global(#features > .back) { text-align: right; margin-top: .95rem; }
-  .capabilities-sheet :global(#features > .back a) { text-decoration: none; color: var(--muted); font-weight: 550; }
-  .capabilities-sheet :global(#features > .back a:hover) { color: var(--ink); }
-
-  /* 层级错峰入场动效 */
-  @media (prefers-reduced-motion: no-preference) {
-    .capabilities-sheet :global(.map-header) {
-      animation: cap-enter 480ms cubic-bezier(.22, 1, .36, 1) both;
-    }
-    .capabilities-sheet :global(.architecture > .layer) {
-      animation: cap-enter 520ms cubic-bezier(.22, 1, .36, 1) both;
-    }
-    .capabilities-sheet :global(.architecture > .layer:nth-child(1)) { animation-delay: 40ms; }
-    .capabilities-sheet :global(.architecture > .layer:nth-child(2)) { animation-delay: 100ms; }
-    .capabilities-sheet :global(.architecture > .layer:nth-child(3)) { animation-delay: 160ms; }
-    .capabilities-sheet :global(.architecture > .layer:nth-child(4)) { animation-delay: 220ms; }
-    .capabilities-sheet :global(.architecture > .layer:nth-child(5)) { animation-delay: 280ms; }
-    @keyframes cap-enter {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  }
-
-  /* 底部按任务查手册 */
+  .capabilities-sheet { background:var(--bg); }
+  .capabilities-sheet :global(.module > p) { text-wrap:balance; }
+  .map-canvas { padding-block:clamp(24px,3vw,40px) clamp(2.5rem,5vw,4.5rem); }
+  .capabilities-sheet :global(.map-header) { padding:0; margin-bottom:24px; }
   .capability-guide {
     display: grid;
     grid-template-columns: 8.35rem minmax(0, 1fr);
@@ -321,7 +114,6 @@ css.walkRules(rule => {
     .capabilities-sheet :global(.bucket:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) .entry:nth-child(even of :not([hidden]))) { border-inline-start: 1px solid var(--line); }
   }
   @media (max-width: 58rem) {
-    .capabilities-sheet :global(.layer-label) { border-right: 0; border-bottom: 1px solid #27272d; }
     .capability-guide { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
     .capability-guide :global(h3) { padding-top: .25rem; }
     .capability-guide :global(ul) { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: .35rem; }

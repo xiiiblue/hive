@@ -9,113 +9,149 @@
   <title>蜂巢功能架构图</title>
   <style>
     :root {
-      color-scheme: light;
-      --page: #f2f6fc; --surface: #fff; --ink: #10223c; --muted: #48617e;
-      --line: #c9d8ed; --accent: #34506f; --soft: #eaf1fd;
-      --layer: #182e50; --layer-ink: #fff; --tile: #eaf1fa;
-      --shadow: 0 12px 32px #193e7312;
-      font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color-scheme:light; --page:#f2f6fc; --surface:white; --ink:#18191c; --muted:#5f6066;
+      --line:#e4e4e7; --accent:#865000; --soft:#f5f6f8;
+      font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; line-height: 1.65; background: var(--page); color: var(--ink); }
-    main { max-width: 86rem; padding: clamp(.85rem, 3vw, 2.25rem); margin: auto; }
-    h1, h2, h3, h4, p { margin: 0; }
-    h1 { font-size: clamp(1.65rem, 4vw, 2.7rem); line-height: 1.15; letter-spacing: -.035em; }
-    h2 { font-size: clamp(1.35rem, 2.6vw, 1.85rem); line-height: 1.3; }
-    h3 { font-size: 1.11rem; line-height: 1.4; }
-    h4 { font-size: 1rem; line-height: 1.45; }
-    p { color: var(--muted); }
-    .map-header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: .9rem 1.3rem; padding: .22rem 0; margin-bottom: 1.15rem;
+    * { box-sizing:border-box; }
+    body { margin:0; line-height:1.65; background:var(--page); color:var(--ink); }
+    main { max-width:82rem; padding:clamp(.8rem,3vw,2.5rem); margin:auto; }
+    h1,h2,h3,h4,p { margin:0; }
+    h1 { font-size:clamp(1.7rem,3.5vw,2.8rem); line-height:1.22; letter-spacing:-.03em; }
+    h2 { font-size:clamp(1.35rem,2.4vw,1.8rem); }
+    h3 { font-size:1.1rem; line-height:1.4; }
+    p { color:var(--muted); }
+    .map-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:0; margin-bottom:24px; }
+    .diagram-actions { display:flex; align-items:center; gap:18px; font-size:14px; }
+    .diagram-actions .button { width:auto; display:inline-flex; align-items:center; padding:9px 16px; min-height:42px; border:1px solid var(--line); border-radius:10px; font-weight:650; text-decoration:none; background:white; color:var(--ink); }
+    .diagram-actions .primary { background:#ffbc0a; border-color:#ffbc0a; }
+    .diagram-actions .button:hover { border-color:#c9940a; }
+    .architecture {
+      display:grid; position:relative; grid-template-columns:52% 1fr;
+      grid-template-rows:repeat(5,minmax(74px,auto)) auto; margin:0;
+      background:radial-gradient(ellipse 38% 75% at 34% 49%,#34333966,transparent),
+        radial-gradient(#ffffff12 .8px,transparent 1px) 0 0/16px 16px,#0e1219;
+      padding:clamp(54px,5vw,80px) clamp(20px,3vw,52px) 0;
+      color:white; border-radius:20px; overflow:clip;
     }
-    .diagram-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; font-size: .9rem; }
-    .diagram-actions a { font-weight: 650; }
-    .diagram-actions button { width: auto; min-height: 2.55rem; padding-inline: .8rem; }
-    .architecture { display: grid; gap: .58rem; margin: 0; }
-    .layer {
-      display: grid; grid-template-columns: 8.35rem minmax(0, 1fr);
-      border: 1px solid var(--line); border-radius: .68rem; overflow: hidden;
-      background: var(--soft); box-shadow: var(--shadow);
+    .layer { display:contents; }
+    .layer-label { grid-column:1; display:flex; width:100%; margin:0; }
+    .layer-label label { display:flex; position:relative; align-items:center; width:100%; cursor:pointer; }
+    .layer-label input { position:absolute; min-height:0; padding:0; opacity:0; width:1px; height:1px; pointer-events:none; }
+    .layer-label span { display:flex; width:45%; align-items:center; gap:12px; font-size:clamp(16px,1.42vw,21px); line-height:1.35; color:#bdc4cf; font-weight:520; }
+    .layer-label .atlas-icon { width:23px; height:23px; flex:none; }
+    .layer-label i { flex:1; border-top:1px solid; opacity:.4; }
+    .layer-label i::before { content:""; display:block; border-radius:50%; margin-top:-3px; width:5px; height:5px; background:currentColor; }
+    .layer-label label:hover span { color:white; }
+    .layer-label :checked + span { color:#ffbf29; font-weight:700; }
+    .layer-label :checked + span i { opacity:1; }
+    .layer-label :focus-visible + span { outline:2px solid #ffbf29; outline-offset:5px; }
+    .stratum {
+      position:absolute; right:4%; top:50%; transform:translateY(-50%); width:54%; max-height:178px;
+      color:#313b48; --rim:#718195; --lamp:#b8cbdb;
+      filter:drop-shadow(0 12px 9px #03080fb3); pointer-events:none;
     }
-    .layer-label {
-      display: grid; place-items: center; font-size: 1.075rem; letter-spacing: .04em;
-      padding: .7rem .5rem; margin: 0; background: var(--layer); color: var(--layer-ink);
+    .stratum path { pointer-events:visiblePainted; }
+    .layer:nth-child(1) .stratum { z-index:5; }
+    .layer:nth-child(2) .stratum { z-index:4; }
+    .layer:nth-child(3) .stratum { z-index:3; }
+    .layer:nth-child(4) .stratum { z-index:2; }
+    .layer:nth-child(5) .stratum { z-index:1; }
+    .layer-label label:hover .stratum { --rim:#ecf1ff; color:#435164; }
+    .layer-label label :checked ~ .stratum { color:#ffad08; --rim:#ffe3a0; --lamp:#fff5d0; filter:drop-shadow(0 5px 18px #ffab0044); transform:translateY(-54%); }
+    .module { grid-column:2; grid-row:1/6; align-self:center; padding-left:clamp(20px,3vw,60px); }
+    .module small { color:#ffc541; font-size:14px; font-weight:620; letter-spacing:.05em; }
+    .module h3 { color:inherit; margin-block:12px; font-size:clamp(24px,2.2vw,34px); font-weight:670; letter-spacing:-.02em; }
+    .module > p { color:#c3c8d0; font-size:15px; line-height:1.75; }
+    .topic-list { margin-top:22px; }
+    .topic-list > :is(a,details) { display:block; border-top:1px solid #ffffff28; color:white; text-decoration:none; }
+    .topic-list > a,.topic-list summary { display:flex; align-items:center; justify-content:space-between; font-size:16px; font-weight:580; padding:12px 0; line-height:1.5; }
+    .topic-list > a::after,.topic-list summary::after { content:"+"; color:#ffbf29; font-size:21px; font-weight:400; line-height:1; }
+    .topic-list details[open] summary::after { content:"−"; }
+    .topic-list summary:hover,.topic-list details[open] summary { color:#ffca5d; }
+    .topic-list p { padding:0 10px 15px 0; color:#dadde3; font-size:14px; }
+    .architecture figcaption { grid-column:1/-1; color:#adb4bf; font-size:13px; text-align:center; margin:44px 0 20px; }
+    @media screen {
+      .layer:not(:has(input:checked)) .module { display:none; }
     }
-    .modules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .48rem; padding: .48rem; }
-    .module {
-      min-width: 0; padding: .55rem; border: 1px solid var(--line);
-      border-radius: .45rem; background: var(--surface);
+    @media (prefers-reduced-motion:no-preference) {
+      .stratum { transition:transform .24s, color .24s,filter .24s; }
+      .module { animation:map-in .24s ease-out; }
+      @keyframes map-in { from { opacity:0; transform:translateY(5px); } }
     }
-    .module h3 {
-      color: var(--accent); font-size: .99rem; padding-bottom: .31rem;
-      border-bottom: 1px solid var(--line); margin-bottom: .38rem;
+    #features { margin-top:3rem; }
+    .section-head { margin-bottom:18px; }
+    .section-head p { margin-top:8px; font-size:15px; }
+    .filters { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; gap:14px; align-items:end; margin-bottom:12px; }
+    [hidden] { display:none !important; }
+    label { display:grid; gap:6px; font-size:14px; font-weight:620; }
+    input,select,button { font:inherit; font-size:16px; font-weight:450; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:10px; min-height:45px; width:100%; padding:8px 12px; }
+    button,summary { cursor:pointer; }
+    button:hover { color:var(--accent); border-color:var(--accent); }
+    a { color:var(--accent); text-underline-offset:3px; }
+    :focus-visible { outline:2px solid #ca8d0b; outline-offset:3px; }
+    #features,.entry,.bucket,#top,.layer-label { scroll-margin-top:calc(var(--header-height,0px) + 20px); }
+    .result { margin-bottom:14px; font-size:.9rem; min-height:1.5em; }
+    .jump-list { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 20px; padding:0; list-style:none; }
+    .jump-list a { display:inline-block; padding:6px 12px; border:1px solid var(--line); border-radius:20px; color:var(--ink); background:white; font-size:14px; text-decoration:none; }
+    .jump-list a:hover { border-color:#dca129; background:#fff5d6; }
+    .catalog { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:22px; }
+    .bucket { overflow:hidden; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+    .bucket:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) { grid-column:1/-1; }
+    .bucket > h3 { padding:16px 20px; color:var(--ink); background:var(--soft); }
+    .entries { margin:0; padding:0; list-style:none; }
+    .entry { border-top:1px solid var(--line); }
+    summary { list-style:none; }
+    summary::-webkit-details-marker { display:none; }
+    .entry summary { display:flex; align-items:center; justify-content:space-between; padding:13px 20px; font-weight:550; }
+    .entry summary:focus-visible { outline-offset:-3px; }
+    .entry summary::after { content:"+"; color:var(--muted); font-size:18px; line-height:1; }
+    .entry [open] summary::after { content:"−"; }
+    .entry summary:hover,.entry:target,.entry:has([open]) { background:#fff8e6; }
+    .entry p { padding:0 20px 16px; font-size:15px; line-height:1.75; }
+    .back { margin:20px 0; font-size:15px; }
+    @media screen and (max-width:930px) {
+      .architecture { grid-template-columns:49% 1fr; grid-template-rows:repeat(5,minmax(60px,auto)) auto; }
+      .layer-label span { gap:6px; font-size:15px; }
+      .layer-label .atlas-icon { width:18px; }
+      .module { padding-left:12px; }
+      .module h3 { font-size:22px; }
+      .module > p { font-size:14px; }
     }
-    .feature-list {
-      margin: 0; padding: 0; list-style: none; display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .28rem;
+    @media screen and (max-width:760px) {
+      .architecture { display:grid; grid-template-columns:1fr; grid-template-rows:repeat(5,44px) auto auto; padding:38px 20px 0; }
+      .module { grid-column:1; grid-row:6; padding:22px 0 0; margin-top:34px; border-top:1px solid #ffffff25; }
+      .module small { display:none; }
+      .module h3 { margin:0 0 10px; }
+      .topic-list { margin-top:14px; }
+      .topic-list summary { font-size:15px; }
+      .layer-label span { gap:8px; width:47%; }
+      .stratum { max-height:100px; right:0; width:57%; }
+      .architecture figcaption { text-align:left; margin-top:10px; }
+      .catalog { grid-template-columns:1fr; }
+      .filters { grid-template-columns:minmax(0,1fr) auto; }
+      .filters label:first-child { grid-column:1/-1; }
+      .diagram-actions { gap:12px; }
+      .diagram-actions .button { padding:8px 12px; min-height:40px; }
     }
-    .feature-list li {
-      display: grid; place-items: center; text-align: center; min-height: 1.75rem;
-      padding: .19rem .3rem; border-radius: .23rem; background: var(--tile);
-      font-size: .84rem; line-height: 1.38; overflow-wrap: anywhere;
+    @media screen and (max-width:370px) {
+      .architecture { padding-inline:14px; }
+      .layer-label .atlas-icon { display:none; }
     }
-    .feature-list li:only-child { grid-column: 1 / -1; }
-    .module--channels { grid-column: span 2; }
-    .module--channels .feature-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    figcaption { margin-top: .14rem; color: var(--muted); font-size: .85rem; }
-    #features { margin-top: 3rem; }
-    .section-head { margin-bottom: 1rem; }
-    .section-head p { margin-top: .6rem; }
-    .filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; gap: .75rem; margin-bottom: .8rem; }
-    [hidden] { display: none !important; }
-    label { display: grid; gap: .25rem; font-size: .9rem; font-weight: 650; }
-    input, select, button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .55rem; min-height: 2.8rem; width: 100%; padding: .45rem .65rem; }
-    button { cursor: pointer; min-width: 5em; }
-    button:hover { color: var(--accent); border-color: var(--accent); }
-    a { color: var(--accent); text-underline-offset: .2em; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    .result { margin-bottom: .85rem; font-size: .9rem; min-height: 1.5em; }
-    .jump-list { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; padding: 0; list-style: none; }
-    .jump-list a { display: inline-block; padding: .25rem .65rem; border-radius: 1rem; background: var(--soft); font-size: .9rem; }
-    .catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .9rem; }
-    .bucket { scroll-margin-top: 1rem; overflow: hidden; border: 1px solid var(--line); border-radius: .9rem; background: var(--surface); }
-    .bucket > h3 { padding: .75rem .95rem; color: var(--accent); background: var(--soft); }
-    .entries { margin: 0; padding: 0; list-style: none; }
-    .entry { padding: .65rem .95rem; }
-    .entry + .entry { border-top: 1px solid var(--line); }
-    .entry p { font-size: .93rem; margin-top: .2rem; }
-    .back { margin-top: 1rem; font-size: .9rem; }
-    @media screen and (max-width: 58rem) {
-      .layer { grid-template-columns: minmax(0, 1fr); }
-      .layer-label { place-items: center start; padding: .55rem .8rem; }
-      .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media screen and (max-width: 37rem) {
-      .modules, .catalog { grid-template-columns: minmax(0, 1fr); }
-      .module--channels { grid-column: auto; }
-      .module--channels .feature-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media screen and (max-width: 32rem) {
-      .filters { grid-template-columns: minmax(0, 1fr) auto; }
-      .filters label:first-child { grid-column: 1 / -1; }
-    }
-    @page { size: A4 landscape; margin: 9mm; }
+    @page { size:A4 landscape; margin:10mm; }
     @media print {
-      body { background: white; }
-      main { padding: 0; }
-      #features, .diagram-actions { display: none; }
-      .map-header { margin-bottom: 2.5mm; }
-      h1 { font-size: 20pt; }
-      .architecture { gap: 1.3mm; }
-      .layer { grid-template-columns: 27mm minmax(0, 1fr); break-inside: avoid; box-shadow: none; print-color-adjust: exact; }
-      .layer-label { font-size: 10pt; padding: 1mm; }
-      .modules { padding: 1.1mm; gap: 1.1mm; }
-      .module { padding: 1.3mm; }
-      .module h3 { font-size: 9pt; margin-bottom: 1mm; padding-bottom: .8mm; }
-      .feature-list { gap: .8mm; }
-      .feature-list li { font-size: 8pt; min-height: 4.2mm; padding: .25mm .65mm; }
-      figcaption { font-size: 8pt; }
+      body { background:white; }
+      main { padding:0; }
+      #features,.diagram-actions,.layer-label input,.stratum,.layer-label i,.module small,.topic-list p { display:none; }
+      .architecture { display:block; padding:0; background:white; color:black; }
+      .layer { display:grid; grid-template-columns:32mm 1fr; padding:3mm; border-bottom:1px solid #999; break-inside:avoid; }
+      .layer-label span { color:black !important; font-size:11pt; width:100%; }
+      .module { grid-row:auto; padding:0; }
+      .module h3 { font-size:12pt; margin:0; }
+      .module > p,.architecture figcaption { font-size:9pt; color:#333; margin:1mm 0; }
+      .topic-list { display:flex; gap:5mm; margin:0; }
+      .topic-list summary,.topic-list > a { color:black; font-size:9pt; padding:0; }
+      .topic-list summary::after { content:none; }
     }
   </style>
 </head>
@@ -131,223 +167,172 @@
 
     <figure class="architecture" aria-labelledby="map-title">
       <section class="layer layer--access" aria-labelledby="layer-access">
-        <h2 class="layer-label" id="layer-access">使用入口</h2>
-        <div class="modules">
-          <section class="module">
-            <h3>员工入口</h3>
-            <ul class="feature-list">
-              <li>电脑工作台</li>
-              <li>手机工作台</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>管理入口</h3>
-            <ul class="feature-list">
-              <li>管理员控制台</li>
-            </ul>
-          </section>
-          <section class="module module--channels">
-            <h3>消息渠道</h3>
-            <ul class="feature-list">
-              <li>企业微信</li>
-              <li>微信</li>
-              <li>Telegram</li>
-              <li>钉钉</li>
-              <li>飞书</li>
-            </ul>
-          </section>
+        <h2 class="layer-label" id="layer-access">
+          <label>
+            <input type="radio" name="hive-layer" value="access">
+            <span><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18v12H3z M8 20h8m-4-4v4 M7 9h3l2 2 2-3 3 1"/></svg>使用入口<i></i></span>
+            <svg class="stratum" aria-hidden="true" viewBox="0 0 320 165" fill="none">
+              <defs>
+                <linearGradient id="access-light" x2="0.9" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+                <linearGradient id="access-edge"><stop stop-color="#000" stop-opacity=".28"/><stop offset=".48" stop-color="#000" stop-opacity=".1"/><stop offset=".51" stop-color="#000" stop-opacity=".65"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+              </defs>
+              <path d="M9 68v20q0 6 7 9l136 60q8 3 16 0l136-60q7-3 7-9V68z" fill="currentColor" stroke="var(--rim)"/>
+              <path d="M9 68v20q0 6 7 9l136 60q8 3 16 0l136-60q7-3 7-9V68z" fill="url(#access-edge)"/>
+              <path d="M16 64L152 5q8-3 16 0l136 59q14 6 0 12l-136 60q-8 3-16 0L16 76Q2 70 16 64" fill="currentColor" stroke="var(--rim)" stroke-width="2"/>
+              <path d="M16 64L152 5q8-3 16 0l136 59q14 6 0 12l-136 60q-8 3-16 0L16 76Q2 70 16 64" fill="url(#access-light)"/>
+              <path d="M25 70l135-59 135 59-135 59zM93 41l134 59m0-59L93 100" stroke="var(--rim)" opacity=".46"/>
+              <path d="M239 115l34-15m6-3 7-3" stroke="var(--lamp)" stroke-width="3" stroke-linecap="round"/>
+              <path d="M160 42l44 20v14l-13 6V68l-31-14-31 14v14l-13-6V62zM160 61l24 11v12l-24 11-24-11V72z" fill="#ffffffc9"/>
+            </svg>
+          </label>
+        </h2>
+        <div class="module">
+          <small>01 / 05　使用入口</small>
+          <h3>从哪里开始工作？</h3>
+          <p>员工可从工作台、已绑定的机器人或自动任务发起工作。管理员在控制台配置资源。</p>
+          <div class="topic-list">
+            <a href="#功能-手机工作台">手机工作台</a>
+            <a href="#功能-机器人消息渠道">机器人消息渠道</a>
+            <a href="#功能-来信触发任务">来信触发任务</a>
+            <a href="#功能-管理员工作台">管理员工作台</a>
+          </div>
         </div>
       </section>
       <section class="layer layer--employee" aria-labelledby="layer-employee">
-        <h2 class="layer-label" id="layer-employee">员工应用</h2>
-        <div class="modules">
-          <section class="module">
-            <h3>智能对话</h3>
-            <ul class="feature-list">
-              <li>新建与继续</li>
-              <li>模型与思考</li>
-              <li>附件与引用</li>
-              <li>会话搜索归档</li>
-              <li>上下文压缩</li>
-              <li>任务取消</li>
-              <li>会话调试</li>
-              <li>结果预览导出</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>资料与技能</h3>
-            <ul class="feature-list">
-              <li>知识库</li>
-              <li>工作规范</li>
-              <li>企业技能</li>
-              <li>个人技能</li>
-              <li>技能市场</li>
-              <li>记忆与学习</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>业务协作</h3>
-            <ul class="feature-list">
-              <li>业务范围切换</li>
-              <li>业务系统目录</li>
-              <li>企业业务面板</li>
-              <li>个人面板定制</li>
-              <li>远程工具</li>
-              <li>个人邮箱</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>自动化与个人设置</h3>
-            <ul class="feature-list">
-              <li>定时任务</li>
-              <li>来信规则</li>
-              <li>执行记录</li>
-              <li>结果推送</li>
-              <li>账号与语言</li>
-              <li>显示偏好</li>
-              <li>个人用量</li>
-              <li>用户反馈</li>
-            </ul>
-          </section>
+        <h2 class="layer-label" id="layer-employee">
+          <label>
+            <input type="radio" name="hive-layer" value="employee" checked>
+            <span><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M8 7a4 4 0 1 1 8 0a4 4 0 1 1-8 0M4 21a8 7 0 0 1 16 0"/></svg>员工应用<i></i></span>
+            <svg class="stratum" aria-hidden="true" viewBox="0 0 320 165" fill="none">
+              <defs>
+                <linearGradient id="employee-light" x2="0.9" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+                <linearGradient id="employee-edge"><stop stop-color="#000" stop-opacity=".28"/><stop offset=".48" stop-color="#000" stop-opacity=".1"/><stop offset=".51" stop-color="#000" stop-opacity=".65"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+              </defs>
+              <path d="M9 68v20q0 6 7 9l136 60q8 3 16 0l136-60q7-3 7-9V68z" fill="currentColor" stroke="var(--rim)"/>
+              <path d="M9 68v20q0 6 7 9l136 60q8 3 16 0l136-60q7-3 7-9V68z" fill="url(#employee-edge)"/>
+              <path d="M16 64L152 5q8-3 16 0l136 59q14 6 0 12l-136 60q-8 3-16 0L16 76Q2 70 16 64" fill="currentColor" stroke="var(--rim)" stroke-width="2"/>
+              <path d="M16 64L152 5q8-3 16 0l136 59q14 6 0 12l-136 60q-8 3-16 0L16 76Q2 70 16 64" fill="url(#employee-light)"/>
+              <path d="M25 70l135-59 135 59-135 59zM93 41l134 59m0-59L93 100" stroke="var(--rim)" opacity=".46"/>
+              <path d="M239 115l34-15m6-3 7-3" stroke="var(--lamp)" stroke-width="3" stroke-linecap="round"/>
+
+            </svg>
+          </label>
+        </h2>
+        <div class="module">
+          <small>02 / 05　员工应用</small>
+          <h3>从一次对话到一套工作方法</h3>
+          <p>查到资料，核对来源，再把做法保存成技能。下一次，可以交给定时任务执行。</p>
+          <div class="topic-list">
+            <a href="#功能-知识库">知识库</a>
+            <a href="#功能-飞书文档与日历连接器">飞书文档与日历连接器</a>
+            <a href="#功能-维护个人技能">维护个人技能</a>
+            <a href="#功能-定时任务">定时任务</a>
+          </div>
         </div>
       </section>
       <section class="layer layer--admin" aria-labelledby="layer-admin">
-        <h2 class="layer-label" id="layer-admin">企业管理</h2>
-        <div class="modules">
-          <section class="module">
-            <h3>组织与授权</h3>
-            <ul class="feature-list">
-              <li>企业品牌</li>
-              <li>员工与管理员</li>
-              <li>部门管理</li>
-              <li>能力组</li>
-              <li>员工能力分配</li>
-              <li>工作规范</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>企业资源</h3>
-            <ul class="feature-list">
-              <li>业务系统登记</li>
-              <li>企业技能发布</li>
-              <li>面板版本管理</li>
-              <li>MCP服务管理</li>
-              <li>知识库管理</li>
-              <li>市场技能审核</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>模型与费用</h3>
-            <ul class="feature-list">
-              <li>平台模型渠道</li>
-              <li>个人模型管理</li>
-              <li>执行引擎设置</li>
-              <li>用量与费用</li>
-              <li>模型调用记录</li>
-              <li>预算管理</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>任务与运维</h3>
-            <ul class="feature-list">
-              <li>任务管理</li>
-              <li>定时计划</li>
-              <li>并行度与时限</li>
-              <li>消息渠道状态</li>
-              <li>服务器监控</li>
-              <li>员工反馈处理</li>
-              <li>运营事件</li>
-              <li>审计日志</li>
-            </ul>
-          </section>
+        <h2 class="layer-label" id="layer-admin">
+          <label>
+            <input type="radio" name="hive-layer" value="admin">
+            <span><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3h8v6H8zM2 15h7v6H2zM15 15h7v6h-7zM12 9v3m-6 3v-3h12v3"/></svg>企业管理<i></i></span>
+            <svg class="stratum" aria-hidden="true" viewBox="0 0 320 165" fill="none">
+              <defs>
+                <linearGradient id="admin-light" x2="0.9" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+                <linearGradient id="admin-edge"><stop stop-color="#000" stop-opacity=".28"/><stop offset=".48" stop-color="#000" stop-opacity=".1"/><stop offset=".51" stop-color="#000" stop-opacity=".65"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+              </defs>
+              <path d="M9 68v20q0 6 7 9l136 60q8 3 16 0l136-60q7-3 7-9V68z" fill="currentColor" stroke="var(--rim)"/>
+              <path d="M9 68v20q0 6 7 9l136 60q8 3 16 0l136-60q7-3 7-9V68z" fill="url(#admin-edge)"/>
+              <path d="M16 64L152 5q8-3 16 0l136 59q14 6 0 12l-136 60q-8 3-16 0L16 76Q2 70 16 64" fill="currentColor" stroke="var(--rim)" stroke-width="2"/>
+              <path d="M16 64L152 5q8-3 16 0l136 59q14 6 0 12l-136 60q-8 3-16 0L16 76Q2 70 16 64" fill="url(#admin-light)"/>
+              <path d="M25 70l135-59 135 59-135 59zM93 41l134 59m0-59L93 100" stroke="var(--rim)" opacity=".46"/>
+              <path d="M239 115l34-15m6-3 7-3" stroke="var(--lamp)" stroke-width="3" stroke-linecap="round"/>
+
+            </svg>
+          </label>
+        </h2>
+        <div class="module">
+          <small>03 / 05　企业管理</small>
+          <h3>把合适的资源交给合适的人</h3>
+          <p>按岗位分配资源，为管理员设置菜单权限。按月核对模型费用，按任务追查问题。</p>
+          <div class="topic-list">
+            <a href="#功能-能力组">能力组</a>
+            <a href="#功能-管理员菜单授权">管理员菜单授权</a>
+            <a href="#功能-月度预算">月度预算</a>
+            <a href="#功能-审计事件">审计事件</a>
+          </div>
         </div>
       </section>
       <section class="layer layer--connect" aria-labelledby="layer-connect">
-        <h2 class="layer-label" id="layer-connect">系统接入</h2>
-        <div class="modules">
-          <section class="module">
-            <h3>统一身份</h3>
-            <ul class="feature-list">
-              <li>单点登录</li>
-              <li>员工身份核验</li>
-              <li>业务账号关联</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>开放API</h3>
-            <ul class="feature-list">
-              <li>接口密钥管理</li>
-              <li>提交任务</li>
-              <li>查询与取消</li>
-              <li>流式结果</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>技能与工具</h3>
-            <ul class="feature-list">
-              <li>技能打包分发</li>
-              <li>MCP远程工具</li>
-              <li>工具连接测试</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>业务面板</h3>
-            <ul class="feature-list">
-              <li>静态资源接入</li>
-              <li>身份与业务上下文</li>
-              <li>面板间跳转</li>
-            </ul>
-          </section>
+        <h2 class="layer-label" id="layer-connect">
+          <label>
+            <input type="radio" name="hive-layer" value="connect">
+            <span><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h6q3 0 3-3V7q0-2 2-2h7m-3-3 3 3-3 3M9 12q3 0 3 3v2q0 2 2 2h7m-3-3 3 3-3 3"/></svg>系统接入<i></i></span>
+            <svg class="stratum" aria-hidden="true" viewBox="0 0 320 165" fill="none">
+              <defs>
+                <linearGradient id="connect-light" x2="0.9" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+                <linearGradient id="connect-edge"><stop stop-color="#000" stop-opacity=".28"/><stop offset=".48" stop-color="#000" stop-opacity=".1"/><stop offset=".51" stop-color="#000" stop-opacity=".65"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+              </defs>
+              <path d="M9 68v20q0 6 7 9l136 60q8 3 16 0l136-60q7-3 7-9V68z" fill="currentColor" stroke="var(--rim)"/>
+              <path d="M9 68v20q0 6 7 9l136 60q8 3 16 0l136-60q7-3 7-9V68z" fill="url(#connect-edge)"/>
+              <path d="M16 64L152 5q8-3 16 0l136 59q14 6 0 12l-136 60q-8 3-16 0L16 76Q2 70 16 64" fill="currentColor" stroke="var(--rim)" stroke-width="2"/>
+              <path d="M16 64L152 5q8-3 16 0l136 59q14 6 0 12l-136 60q-8 3-16 0L16 76Q2 70 16 64" fill="url(#connect-light)"/>
+              <path d="M25 70l135-59 135 59-135 59zM93 41l134 59m0-59L93 100" stroke="var(--rim)" opacity=".46"/>
+              <path d="M239 115l34-15m6-3 7-3" stroke="var(--lamp)" stroke-width="3" stroke-linecap="round"/>
+
+            </svg>
+          </label>
+        </h2>
+        <div class="module">
+          <small>04 / 05　系统接入</small>
+          <h3>让业务系统和蜂巢协同</h3>
+          <p>业务应用可以把任务交给蜂巢，员工也能从工作台访问获准的系统。业务方决定最终权限。</p>
+          <div class="topic-list">
+            <a href="#功能-统一身份">统一身份</a>
+            <a href="#功能-开放API">开放API</a>
+            <a href="#功能-Skill与MCP接入">Skill与MCP接入</a>
+            <a href="#功能-HiveBridge资源发布">HiveBridge资源发布</a>
+          </div>
         </div>
       </section>
       <section class="layer layer--platform" aria-labelledby="layer-platform">
-        <h2 class="layer-label" id="layer-platform">平台支撑</h2>
-        <div class="modules">
-          <section class="module">
-            <h3>工作空间</h3>
-            <ul class="feature-list">
-              <li>个人文件</li>
-              <li>团队共享目录</li>
-              <li>命令行终端</li>
-              <li>环境启停与配额</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>任务执行</h3>
-            <ul class="feature-list">
-              <li>任务排队</li>
-              <li>Hive Pi</li>
-              <li>OpenCode</li>
-              <li>工具执行</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>模型访问</h3>
-            <ul class="feature-list">
-              <li>模型网关</li>
-              <li>模型路由</li>
-              <li>临时访问身份</li>
-              <li>用量计量</li>
-            </ul>
-          </section>
-          <section class="module">
-            <h3>备份与恢复</h3>
-            <ul class="feature-list">
-              <li>个人资产备份</li>
-              <li>恢复点查询</li>
-              <li>管理员恢复</li>
-              <li>个人资产导出</li>
-            </ul>
-          </section>
+        <h2 class="layer-label" id="layer-platform">
+          <label>
+            <input type="radio" name="hive-layer" value="platform">
+            <span><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h1m-1 11h1"/></svg>平台支撑<i></i></span>
+            <svg class="stratum" aria-hidden="true" viewBox="0 0 320 165" fill="none">
+              <defs>
+                <linearGradient id="platform-light" x2="0.9" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+                <linearGradient id="platform-edge"><stop stop-color="#000" stop-opacity=".28"/><stop offset=".48" stop-color="#000" stop-opacity=".1"/><stop offset=".51" stop-color="#000" stop-opacity=".65"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+              </defs>
+              <path d="M9 68v20q0 6 7 9l136 60q8 3 16 0l136-60q7-3 7-9V68z" fill="currentColor" stroke="var(--rim)"/>
+              <path d="M9 68v20q0 6 7 9l136 60q8 3 16 0l136-60q7-3 7-9V68z" fill="url(#platform-edge)"/>
+              <path d="M16 64L152 5q8-3 16 0l136 59q14 6 0 12l-136 60q-8 3-16 0L16 76Q2 70 16 64" fill="currentColor" stroke="var(--rim)" stroke-width="2"/>
+              <path d="M16 64L152 5q8-3 16 0l136 59q14 6 0 12l-136 60q-8 3-16 0L16 76Q2 70 16 64" fill="url(#platform-light)"/>
+              <path d="M25 70l135-59 135 59-135 59zM93 41l134 59m0-59L93 100" stroke="var(--rim)" opacity=".46"/>
+              <path d="M239 115l34-15m6-3 7-3" stroke="var(--lamp)" stroke-width="3" stroke-linecap="round"/>
+
+            </svg>
+          </label>
+        </h2>
+        <div class="module">
+          <small>05 / 05　平台支撑</small>
+          <h3>一次任务结束，工作仍能继续</h3>
+          <p>员工的运行环境彼此独立。个人文件跨会话保留，团队资料按成员共享，重要成果可备份。</p>
+          <div class="topic-list">
+            <a href="#功能-执行引擎">执行引擎</a>
+            <a href="#功能-运行环境与资源">运行环境与资源</a>
+            <a href="#功能-团队共享目录">团队共享目录</a>
+            <a href="#功能-员工备份与恢复">员工备份与恢复</a>
+          </div>
         </div>
       </section>
-      <figcaption>消息渠道、模型和企业资源的可用范围以所在环境的配置和账号授权为准。</figcaption>
+      <figcaption>选择图层查看功能。可用范围取决于部署配置、账号授权和当前业务范围。</figcaption>
     </figure>
 
     <section id="features" aria-labelledby="features-title">
       <div class="section-head">
         <h2 id="features-title">查找系统功能</h2>
-        <p>Skill是一份可重复使用的工作方法，MCP是连接外部工具的协议，业务面板是工作台中的业务网页。开放API是业务系统调用蜂巢的接口。</p>
+        <p>按角色和关键词查找，展开条目查看使用条件。Skill是可复用的工作方法，MCP是连接外部工具的协议。</p>
       </div>
       <div class="filters" id="filters" hidden>
         <label for="query">按关键词搜索
@@ -380,100 +365,115 @@
       <div class="catalog">
         <section class="bucket" id="chat" aria-labelledby="chat-title"><h3 id="chat-title">对话与执行</h3>
           <ul class="entries">
-            <li class="entry" data-roles="employee"><h4>新建与继续对话</h4><p>核对业务范围和可用模型，提交问题；新对话沿用个人默认引擎，已保存的会话可从历史继续。</p></li>
-            <li class="entry" data-roles="employee"><h4>引用工具与资料</h4><p>在输入框用“/”打开快捷操作，用“@”选工作空间文件、知识库文档或工具，也可通过加号添加。</p></li>
-            <li class="entry" data-roles="employee"><h4>上传与集中查看文件</h4><p>随消息上传附件，打开聊天文件栏预览、下载或再次引用本轮附件、已用资料与结果文件。</p></li>
-            <li class="entry" data-roles="employee"><h4>看进度与取消</h4><p>查看排队、执行、结束状态和过程；取消要等页面确认停止，已完成的外部操作仍应到业务系统核对。</p></li>
-            <li class="entry" data-roles="employee"><h4>查找、分组与归档</h4><p>搜索旧对话、分组整理会话，在设置中查阅已归档内容与任务记录。</p></li>
-            <li class="entry" data-roles="employee"><h4>管理上下文</h4><p>查看上下文用量，按需压缩较早内容以继续长对话；完整聊天记录保留，关键要求可重新补充。</p></li>
-            <li class="entry" data-roles="employee"><h4>本轮调试与模型正文</h4><p>电脑端可查看工具调用、耗时、模型与用量；按需开启本轮正文记录，完成后在调试栏查看可用的请求和响应。</p></li>
-            <li class="entry" data-roles="employee"><h4>手机工作台</h4><p>移动网页提供助手、技能、记录和我的入口，适合发送消息、阅读结果与继续会话。桌面手册另说明完整管理入口。</p></li>
+            <li class="entry" id="功能-新建与继续对话" data-roles="employee"><details><summary>新建与继续对话</summary><p>新对话优先使用个人默认引擎，旧对话沿用原引擎。发送前可核对业务范围，选择可用的模型和思考等级。</p></details></li>
+            <li class="entry" id="功能-引用工具与资料" data-roles="employee"><details><summary>引用工具与资料</summary><p>用“/”找快捷操作和技能，用“@”引用文件、知识库资料或工具。一条消息可以同时选用多个技能和工具。</p></details></li>
+            <li class="entry" id="功能-上传与集中查看文件" data-roles="employee"><details><summary>上传与集中查看文件</summary><p>随消息上传附件，打开聊天文件栏预览、下载或再次引用本轮附件、已用资料与结果文件。</p></details></li>
+            <li class="entry" id="功能-看进度与取消" data-roles="employee"><details><summary>看进度与取消</summary><p>查看任务排队和执行进度。取消后等页面确认停止，再核对文件和业务记录。已经完成的操作可能仍然有效。</p></details></li>
+            <li class="entry" id="功能-查找-分组与归档" data-roles="employee"><details><summary>查找、分组与归档</summary><p>按标题或正文搜索对话，用提问目录定位某一轮。可以分组、归档，在电脑端把对话正文导出为Markdown文件。</p></details></li>
+            <li class="entry" id="功能-管理上下文" data-roles="employee"><details><summary>管理上下文</summary><p>上下文是模型本轮能参考的内容。长对话可按需压缩较早的内容，用摘要继续交流，历史消息仍可翻阅。</p></details></li>
+            <li class="entry" id="功能-本轮调试与模型正文" data-roles="employee"><details><summary>本轮调试与模型正文</summary><p>电脑端开启会话调试后，可查工具调用、耗时和模型用量。单独开启本轮正文记录后，可查看暂存的模型请求和响应。</p></details></li>
+            <li class="entry" id="功能-会话诊断" data-roles="employee"><details><summary>会话诊断</summary><p>默认关闭。平台启用后，可从调试栏让模型分析本人已结束的对话轮次，围绕报告追问，回到原对话核对依据。</p></details></li>
+            <li class="entry" id="功能-OpenCode子代理" data-roles="employee"><details><summary>OpenCode子代理</summary><p>OpenCode把部分工作交给子代理时，可在电脑端查看进度和执行记录，单独停止子任务，或引用已保存的结果继续提问。</p></details></li>
+            <li class="entry" id="功能-手机工作台" data-roles="employee"><details><summary>手机工作台</summary><p>从“AI助手”发消息或传附件，在“对话记录”继续聊天，从“技能广场”试用技能，在“我的”切换业务范围。业务面板、完整文件管理和终端请用电脑。</p></details></li>
           </ul>
         </section>
         <section class="bucket" id="resources" aria-labelledby="resources-title"><h3 id="resources-title">技能与知识</h3>
           <ul class="entries">
-            <li class="entry" data-roles="employee"><h4>技能广场</h4><p>按业务范围查看已获配的企业技能、个人技能、市场技能和可用工具，选用适合当前任务的能力。</p></li>
-            <li class="entry" data-roles="employee"><h4>维护个人技能</h4><p>上传ZIP、编辑资料和标签、按标签筛选、整包替换内容；核对更新后的技能版本和适用范围。</p></li>
-            <li class="entry" data-roles="employee"><h4>安装或共享市场技能</h4><p>查看说明与版本，安装已通过审核的版本。作者提交新版本后，要等管理员审核通过，其他员工才可安装。</p></li>
-            <li class="entry" data-roles="employee"><h4>企业技能个人版</h4><p>从可复制的企业Skill创建个人副本，在聊天中改进自己的版本并在确认后切换。</p></li>
-            <li class="entry" data-roles="employee"><h4>采纳聊天学习建议</h4><p>有合适的学习建议时，先查看拟保留的做法，再确认创建或更新个人技能。</p></li>
-            <li class="entry" data-roles="employee admin"><h4>知识库</h4><p>管理员维护资料并通过能力组分配。员工从“资料与规范”查阅或在聊天引用，助手可搜索获授权资料。</p></li>
-            <li class="entry" data-roles="employee admin"><h4>工作规范</h4><p>管理员维护适用的企业规范；员工可以查看已适用的内容，在对话中结合规范工作。</p></li>
+            <li class="entry" id="功能-技能广场" data-roles="employee"><details><summary>技能广场</summary><p>按当前业务范围查找企业、个人和市场技能。点击“试用”会准备对话草稿，核对示例和资料后再发送。</p></details></li>
+            <li class="entry" id="功能-维护个人技能" data-roles="employee"><details><summary>维护个人技能</summary><p>上传或替换ZIP技能包，编辑说明和标签，按标签筛选。更新后核对版本、启停状态和适用范围。</p></details></li>
+            <li class="entry" id="功能-安装或共享市场技能" data-roles="employee"><details><summary>安装或共享市场技能</summary><p>查看说明与版本，安装已通过审核的版本。作者提交新版本后，要等管理员审核通过，其他员工才可安装。</p></details></li>
+            <li class="entry" id="功能-企业技能个人版" data-roles="employee"><details><summary>企业技能个人版</summary><p>从可复制的企业Skill创建个人副本，在聊天中改进自己的版本并在确认后切换。</p></details></li>
+            <li class="entry" id="功能-采纳聊天学习建议" data-roles="employee"><details><summary>采纳聊天学习建议</summary><p>把聊天中可复用的做法整理成新技能，或写进已有技能。先检查建议，再发送请求，到“我的技能”核对结果。</p></details></li>
+            <li class="entry" id="功能-知识库" data-roles="employee admin"><details><summary>知识库</summary><p>管理员按能力组分配知识库，权限覆盖整个库。员工可搜索正文、查阅原件或在聊天中引用，助手只能检索获授权的资料。</p></details></li>
+            <li class="entry" id="功能-工作规范" data-roles="employee admin"><details><summary>工作规范</summary><p>管理员把核对顺序、输出格式等要求写入工作规范，按能力组分配。员工可查阅本人适用的规范。</p></details></li>
           </ul>
         </section>
         <section class="bucket" id="workspace" aria-labelledby="workspace-title"><h3 id="workspace-title">工作空间</h3>
           <ul class="entries">
-            <li class="entry" data-roles="employee"><h4>管理个人文件</h4><p>在个人主目录查看文件、上传与下载文件，常见类型可预览。文件可以跨会话继续使用。</p></li>
-            <li class="entry" data-roles="employee admin"><h4>团队共享目录</h4><p>管理员指定成员，成员共同读写团队目录，继续使用各自的独立运行环境。</p></li>
-            <li class="entry" data-roles="employee"><h4>使用终端</h4><p>电脑端可用终端检查文件、运行脚本和准备依赖。实际操作以账号权限和环境状态为准。</p></li>
-            <li class="entry" data-roles="employee admin"><h4>运行环境与资源</h4><p>查看运行环境状态与资源；管理员可按权限启停和维护配额，容量是否生效以控台实际状态为准。</p></li>
-            <li class="entry" data-roles="employee admin"><h4>备份、恢复与导出</h4><p>员工查看恢复点和导出自己的资料；管理员按权限发起恢复，先核对目标与覆盖范围。</p></li>
-            <li class="entry" data-roles="admin"><h4>空间容量与访问</h4><p>查看个人和团队空间用量、运行状态及所用存储；变更资源后核对实际配额与挂载状态。</p></li>
+            <li class="entry" id="功能-管理个人文件" data-roles="employee"><details><summary>管理个人文件</summary><p>在电脑端上传文件或文件夹，按名称筛选、预览、重命名、移动或下载文件。保存在工作空间的文件可跨对话引用。</p></details></li>
+            <li class="entry" id="功能-团队共享目录" data-roles="employee admin"><details><summary>团队共享目录</summary><p>管理员指定成员，成员共同读写团队目录，继续使用各自的独立运行环境。</p></details></li>
+            <li class="entry" id="功能-使用终端" data-roles="employee"><details><summary>使用终端</summary><p>电脑端可用终端检查文件、运行脚本和准备依赖。实际操作以账号权限和环境状态为准。</p></details></li>
+            <li class="entry" id="功能-运行环境与资源" data-roles="employee admin"><details><summary>运行环境与资源</summary><p>在工作空间概览查看运行状态、资源趋势和模型用量。启停或重建环境前，先核对未结束的任务并保存工作。</p></details></li>
+            <li class="entry" id="功能-备份-恢复与导出" data-roles="employee admin"><details><summary>备份、恢复与导出</summary><p>员工可查看恢复点、导出本人资料。恢复需联系管理员，会覆盖该员工当前资产。团队共享目录和企业资源另行交接。</p></details></li>
+            <li class="entry" id="功能-空间容量与访问" data-roles="admin"><details><summary>空间容量与访问</summary><p>按权限查看个人和团队空间用量、管理文件和调整配额。变更后核对实际容量和访问范围。</p></details></li>
           </ul>
         </section>
         <section class="bucket" id="connections" aria-labelledby="connections-title"><h3 id="connections-title">业务与消息</h3>
           <ul class="entries">
-            <li class="entry" data-roles="employee admin"><h4>业务范围与系统目录</h4><p>员工在个人菜单切换业务范围、查看获配系统。管理员维护系统资料与能力授权，业务权限仍由业务系统决定。</p></li>
-            <li class="entry" data-roles="employee admin developer"><h4>MCP工具</h4><p>管理员登记远程服务并验证连接，开发者提供工具，员工在获授权的业务范围内选择工具。</p></li>
-            <li class="entry" data-roles="employee admin developer"><h4>企业业务面板</h4><p>管理员登记和发布业务网页，获授权员工可打开、切换和整理面板。业务方负责页面与接口。</p></li>
-            <li class="entry" data-roles="employee"><h4>个人业务面板</h4><p>将可复制的面板保存为个人版，通过聊天改动页面，预览确认后保存，也可查看历史版本。</p></li>
-            <li class="entry" data-roles="employee admin"><h4>机器人消息渠道</h4><p>部署启用后，员工可以连接企业微信、微信、Telegram、钉钉或飞书个人机器人，在单聊中使用。管理台可查看企业微信、微信和Telegram的接入状态。</p></li>
-            <li class="entry" data-roles="employee"><h4>个人邮箱</h4><p>在设置验证并保存本人邮箱，聊天可按授权读取邮箱或准备发信草稿。发送前核对收件人和正文，并在记录中确认结果。</p></li>
-            <li class="entry" data-roles="employee"><h4>来信触发任务</h4><p>按发件人、标题或正文建立规则，用样例试判后再启用。命中后系统提交任务，可查看触发记录。</p></li>
+            <li class="entry" id="功能-业务范围与系统目录" data-roles="employee admin"><details><summary>业务范围与系统目录</summary><p>员工在个人菜单切换业务范围、查看获配系统。管理员维护系统资料与能力授权，业务权限仍由业务系统决定。</p></details></li>
+            <li class="entry" id="功能-MCP工具" data-roles="employee admin developer"><details><summary>MCP工具</summary><p>开发者提供只读工具，管理员登记服务并测试连接。员工可在设置中查看获配的工具，实际使用取决于当前业务范围和外部授权。</p></details></li>
+            <li class="entry" id="功能-企业业务面板" data-roles="employee admin developer"><details><summary>企业业务面板</summary><p>业务方提供页面和接口，管理员发布并分配面板。员工可把常用面板设为首页，调整显示顺序。</p></details></li>
+            <li class="entry" id="功能-个人业务面板" data-roles="employee"><details><summary>个人业务面板</summary><p>将可复制的面板另存为个人副本，通过聊天修改，预览后保存，也可查历史版本。预览中的操作也可能影响真实业务。</p></details></li>
+            <li class="entry" id="功能-机器人消息渠道" data-roles="employee admin"><details><summary>机器人消息渠道</summary><p>管理员可分别开关企业微信、微信、Telegram、钉钉和飞书，查看员工连接状态。员工绑定已开放的机器人后，可用单聊文本发起任务。</p></details></li>
+            <li class="entry" id="功能-飞书文档与日历连接器" data-roles="employee admin"><details><summary>飞书文档与日历连接器</summary><p>管理员配置飞书应用后，员工分别授权文档和日历。工作台仅按本轮请求读取链接中的新版文字文档，或查询本人主日历中某一天的日程。</p></details></li>
+            <li class="entry" id="功能-企业微信文档连接器" data-roles="employee"><details><summary>企业微信文档连接器</summary><p>连接本人获批的企微文档机器人后，可在工作台本轮对话中按标题搜索普通文字文档，或按链接读取正文。仅限本人可读的内容。</p></details></li>
+            <li class="entry" id="功能-个人邮箱" data-roles="employee"><details><summary>个人邮箱</summary><p>验证本人邮箱后，在聊天中查找邮件或准备发信草稿。到处理记录核对收件人、主题和正文，确认后点击发送。</p></details></li>
+            <li class="entry" id="功能-来信触发任务" data-roles="employee"><details><summary>来信触发任务</summary><p>按发件人、主题或正文设置规则，用样本试判后启用。新来信命中时触发任务。自动发信默认关闭，需另行指定收件范围。</p></details></li>
           </ul>
         </section>
         <section class="bucket" id="automate" aria-labelledby="automate-title"><h3 id="automate-title">自动化与个人设置</h3>
           <ul class="entries">
-            <li class="entry" data-roles="employee admin"><h4>定时任务</h4><p>员工按北京时间设置执行时间、频率、指令和结果推送入口，查看每次执行。管理员可从定时计划总览核对状态。</p></li>
-            <li class="entry" data-roles="employee"><h4>在对话中管理个人事项</h4><p>用对话查找本人旧会话、查看可用能力，或请求调整回答语言、时区和本人定时事项，之后复核保存结果。</p></li>
-            <li class="entry" data-roles="employee"><h4>账号和语言</h4><p>查看账号信息、按权限修改密码，设置地区、时区和回答语言。</p></li>
-            <li class="entry" data-roles="employee"><h4>聊天默认项和显示</h4><p>管理聊天偏好、回答显示主题与字号，按页面可用项调整相关默认设置。</p></li>
-            <li class="entry" data-roles="employee"><h4>记忆与学习</h4><p>编辑个人记忆，或分别开关自动记忆和学习建议。聊天中的技能整理建议由员工采纳并发送。</p></li>
-            <li class="entry" data-roles="employee"><h4>个人用量</h4><p>查看自己的模型调用记录、用量和已计价费用，并按页面支持的条件筛选。</p></li>
-            <li class="entry" data-roles="employee admin"><h4>用户反馈</h4><p>员工提交问题、建议或截图并查看处理进度；管理员回复和记录处理结果。</p></li>
+            <li class="entry" id="功能-定时任务" data-roles="employee admin"><details><summary>定时任务</summary><p>按北京时间安排一次性任务，或按小时间隔、每天、每周重复。员工可单独选模型、试跑并查看记录。管理员可查看计划总览。</p></details></li>
+            <li class="entry" id="功能-时间提示与启动重试" data-roles="employee"><details><summary>时间提示与启动重试</summary><p>本人计划相隔不足5分钟时会收到提示。可选择在运行环境暂时无法就绪时重试启动，已交给引擎执行的任务不会因此重跑。</p></details></li>
+            <li class="entry" id="功能-定时结果推送" data-roles="employee"><details><summary>定时结果推送</summary><p>按任务选择本人已绑定的企业微信、微信或Telegram接收结果。推送默认关闭，任务执行结果和渠道送达状态可分别查看。</p></details></li>
+            <li class="entry" id="功能-在对话中管理个人事项" data-roles="employee"><details><summary>在对话中管理个人事项</summary><p>用对话查找本人旧会话、查看可用能力，或请求调整回答语言、时区和本人定时事项，之后复核保存结果。</p></details></li>
+            <li class="entry" id="功能-账号和语言" data-roles="employee"><details><summary>账号和语言</summary><p>查看账号资料，按权限修改密码，分别设置界面语言、回答语言和时区。定时计划仍按北京时间执行。</p></details></li>
+            <li class="entry" id="功能-聊天默认项和显示" data-roles="employee"><details><summary>聊天默认项和显示</summary><p>设置默认执行引擎、发送快捷键、主题和字号。电脑端还可选择登录后先打开业务面板或聊天。</p></details></li>
+            <li class="entry" id="功能-记忆与学习" data-roles="employee"><details><summary>记忆与学习</summary><p>编辑个人记忆，或分别开关自动记忆和学习建议。聊天中的技能整理建议由员工采纳并发送。</p></details></li>
+            <li class="entry" id="功能-个人用量" data-roles="employee"><details><summary>个人用量</summary><p>按月查看模型用量、每日趋势和已计价费用。在调用明细中按对话核对每次请求，一个任务可能调用模型多次。</p></details></li>
+            <li class="entry" id="功能-用户反馈" data-roles="employee admin"><details><summary>用户反馈</summary><p>员工提交问题、建议和截图，查看进度并补充材料。管理员可回复并更新处理状态。</p></details></li>
           </ul>
         </section>
         <section class="bucket" id="management" aria-labelledby="management-title"><h3 id="management-title">组织和企业能力</h3>
           <ul class="entries">
-            <li class="entry" data-roles="admin"><h4>平台概览与企业品牌</h4><p>查看平台概况，维护企业展示名称、标识及适用的登录页等展示内容。</p></li>
-            <li class="entry" data-roles="admin"><h4>员工和管理员</h4><p>创建账号、修改员工资料、重置密码或停用账号。操作前核对身份与账号类型。</p></li>
-            <li class="entry" data-roles="admin"><h4>组织与部门</h4><p>维护部门层级和人员归属，按组织关系查找员工。企业资源另由能力组明确分配。</p></li>
-            <li class="entry" data-roles="admin"><h4>能力组</h4><p>将业务系统、企业Skill、MCP、业务面板、工作规范和知识库放入组。每名员工最多属于一个组。</p></li>
-            <li class="entry" data-roles="admin"><h4>业务系统资料</h4><p>登记企业系统、功能入口和公共属性，查看人员资格与关联资源。</p></li>
-            <li class="entry" data-roles="admin"><h4>企业Skill与面板版本</h4><p>上传资源包、查看文件或版本，发布后再按人员和业务范围验证可见性。</p></li>
-            <li class="entry" data-roles="admin"><h4>企业MCP与知识库</h4><p>登记远程工具与认证，查看连接结果；维护知识库文件、转换状态和预览，更新后核对员工可见范围。</p></li>
-            <li class="entry" data-roles="admin"><h4>工作规范与市场审核</h4><p>维护组内工作规范。审核市场版本，可通过、驳回或下架；下架后已安装的同事仍可使用。</p></li>
+            <li class="entry" id="功能-管理员工作台" data-roles="admin"><details><summary>管理员工作台</summary><p>查看待处理事项和平台概况，按姓名或登录名查找员工。从运营事件或任务数量可进入有权查看的详情。</p></details></li>
+            <li class="entry" id="功能-企业品牌" data-roles="admin"><details><summary>企业品牌</summary><p>设置企业名称、标识、浏览器标签标题和新对话欢迎语。保存前可预览不同入口的展示效果。</p></details></li>
+            <li class="entry" id="功能-员工和管理员" data-roles="admin"><details><summary>员工和管理员</summary><p>分别管理员工账号和管理员账号，按权限开通、重置密码或停用。创建和重置时生成的临时密码只显示一次。</p></details></li>
+            <li class="entry" id="功能-管理员菜单授权" data-roles="admin"><details><summary>管理员菜单授权</summary><p>超级管理员可按菜单分配受限管理员的权限。保存前核对新增和移除的菜单，变更后对应管理员需重新登录。</p></details></li>
+            <li class="entry" id="功能-员工单点登录绑定" data-roles="admin"><details><summary>员工单点登录绑定</summary><p>部署启用CAS单点登录后，超级管理员可把企业登录身份与已有员工账号逐个或批量绑定，也可查询和撤销绑定。</p></details></li>
+            <li class="entry" id="功能-组织与部门" data-roles="admin"><details><summary>组织与部门</summary><p>维护部门层级和人员归属，按组织关系查找员工。企业资源另由能力组明确分配。</p></details></li>
+            <li class="entry" id="功能-能力组" data-roles="admin"><details><summary>能力组</summary><p>按岗位分配业务系统、企业Skill、MCP服务、业务面板、工作规范和知识库。每名员工最多属于一个能力组，换组前可对比增减的资源。</p></details></li>
+            <li class="entry" id="功能-业务系统资料" data-roles="admin"><details><summary>业务系统资料</summary><p>登记企业系统、功能入口和公共属性，查看人员资格与关联资源。</p></details></li>
+            <li class="entry" id="功能-企业Skill与面板版本" data-roles="admin"><details><summary>企业Skill与面板版本</summary><p>上传资源包、查看文件或版本，发布后再按人员和业务范围验证可见性。</p></details></li>
+            <li class="entry" id="功能-企业MCP服务" data-roles="admin"><details><summary>企业MCP服务</summary><p>配置远程只读工具的认证方式、适用系统和超时时间，可单独调整某个工具的超时。连接测试通过后，还需按能力组分配。</p></details></li>
+            <li class="entry" id="功能-知识库目录导入" data-roles="admin"><details><summary>知识库目录导入</summary><p>导入文件夹时保留相对路径，重复导入只更新同路径下有变化的文件。每库最多1000份文档，原件合计不超过200MiB。</p></details></li>
+            <li class="entry" id="功能-技能审核与版本管理" data-roles="admin"><details><summary>技能审核与版本管理</summary><p>检查员工提交的技能包，选择通过或驳回。可查各版本的安装情况。普通下架后其他人不能新装，已安装的员工仍可使用。</p></details></li>
           </ul>
         </section>
         <section class="bucket" id="models" aria-labelledby="models-title"><h3 id="models-title">模型与费用</h3>
           <ul class="entries">
-            <li class="entry" data-roles="employee"><h4>选择个人模型</h4><p>按部署规则配置可用的个人模型，为支持的使用场景选择默认项，保存前检查连接。</p></li>
-            <li class="entry" data-roles="admin"><h4>平台模型和渠道</h4><p>维护模型渠道、访问配置、模型目录、路由与价格，检查后启用；下线前核对仍在使用的默认项。</p></li>
-            <li class="entry" data-roles="admin"><h4>个人模型管理视图</h4><p>按员工查阅个人模型配置状态，结合平台模型与任务记录排查可用性。</p></li>
-            <li class="entry" data-roles="admin"><h4>执行引擎</h4><p>维护Hive Pi和OpenCode可用性、默认条件与模型设置。执行引擎负责调用模型、工具和文件。</p></li>
-            <li class="entry" data-roles="admin"><h4>任务并行度与时限</h4><p>设置全局值或员工单独并行度，查看用户实际继承值。调低并行上限影响后续调度。</p></li>
-            <li class="entry" data-roles="admin"><h4>模型调用记录</h4><p>按员工、模型和时间查阅调用结果、用量、耗时及错误摘要，结合任务状态定位问题。</p></li>
-            <li class="entry" data-roles="admin"><h4>费用与预算</h4><p>查看归集的用量、已计价费用及预算使用情况，核对价格覆盖范围和限额影响。</p></li>
+            <li class="entry" id="功能-选择个人模型" data-roles="employee"><details><summary>选择个人模型</summary><p>按部署规则连接自己的模型服务。可分别选择聊天、定时任务和开放API的默认模型。修改聊天默认值不会改动已保存的计划。</p></details></li>
+            <li class="entry" id="功能-系统模型和渠道" data-roles="admin"><details><summary>系统模型和渠道</summary><p>配置模型渠道、路由和价格，测试连接后在执行引擎中开放模型。下线前可检查默认设置、对话和计划会受到哪些影响。</p></details></li>
+            <li class="entry" id="功能-个人模型管理" data-roles="admin"><details><summary>个人模型管理</summary><p>管理员可按员工查看个人模型的非密钥信息，启用或停用渠道。服务地址、密钥和模型参数由员工本人维护。</p></details></li>
+            <li class="entry" id="功能-执行引擎" data-roles="admin"><details><summary>执行引擎</summary><p>按部署条件启用Hive Pi或OpenCode，选择可用模型和默认模型。执行引擎负责调用模型和工具、处理文件。</p></details></li>
+            <li class="entry" id="功能-任务并行度与时限" data-roles="admin"><details><summary>任务并行度与时限</summary><p>设置全局任务时限和默认并行度，也可单独调整一名员工能同时运行的任务数。调低上限不会中断已运行的任务。</p></details></li>
+            <li class="entry" id="功能-模型调用记录" data-roles="admin"><details><summary>模型调用记录</summary><p>按员工、模型和时间查阅调用结果、用量、耗时及错误摘要，结合任务状态定位问题。</p></details></li>
+            <li class="entry" id="功能-用量与费用" data-roles="admin"><details><summary>用量与费用</summary><p>按月份和分组核对模型用量。系统模型按有效价格估算费用，缺少价格或用量时保留未知。个人模型费用由服务商结算。</p></details></li>
+            <li class="entry" id="功能-月度预算" data-roles="admin"><details><summary>月度预算</summary><p>按当月已知费用设置平台或员工的预算提醒和硬限制。硬限制只影响新的系统模型调用，已发出的请求可能继续产生费用。个人模型不占平台预算。</p></details></li>
           </ul>
         </section>
         <section class="bucket" id="operations" aria-labelledby="operations-title"><h3 id="operations-title">运营和运维</h3>
           <ul class="entries">
-            <li class="entry" data-roles="admin"><h4>任务管理</h4><p>按员工、状态查找任务，检查任务来源和执行结果，按权限取消仍可停止的任务。</p></li>
-            <li class="entry" data-roles="admin"><h4>定时计划与渠道总览</h4><p>查看员工计划和最近状态，核对消息渠道绑定与可用性；需要员工操作的绑定或规则从本人工作台处理。</p></li>
-            <li class="entry" data-roles="admin"><h4>平台运行与服务器监控</h4><p>查看服务和运行环境状态，以及CPU、内存、磁盘等资源趋势。按时间范围关联异常。</p></li>
-            <li class="entry" data-roles="admin"><h4>运营事件与审计</h4><p>处理站内告警与运营事件，查阅管理员操作和接入事件；必要时结合业务系统日志核对结果。</p></li>
-            <li class="entry" data-roles="admin"><h4>空间备份与恢复</h4><p>选择员工和恢复点，恢复该员工的个人资料。分别核对数据恢复和环境启动结果。部署级恢复由运维按环境流程执行。</p></li>
-            <li class="entry" data-roles="admin"><h4>反馈处理</h4><p>查看待处理反馈、已有沟通和员工补充，公开给该员工的回复与处理结果以页面记录为准。</p></li>
+            <li class="entry" id="功能-任务管理" data-roles="admin"><details><summary>任务管理</summary><p>按员工、状态查找任务，检查任务来源和执行结果，按权限取消仍可停止的任务。</p></details></li>
+            <li class="entry" id="功能-定时计划与渠道总览" data-roles="admin"><details><summary>定时计划与渠道总览</summary><p>管理员可按员工查看定时计划、运行记录和消息渠道状态。修改计划和绑定机器人由员工本人操作。</p></details></li>
+            <li class="entry" id="功能-平台运行与服务器监控" data-roles="admin"><details><summary>平台运行与服务器监控</summary><p>查看服务状态及服务器CPU、内存和磁盘用量。暂停平台后，新任务和排队任务暂不启动，已运行的任务继续执行。</p></details></li>
+            <li class="entry" id="功能-运营事件" data-roles="admin"><details><summary>运营事件</summary><p>按严重程度、状态和来源排查站内告警。从事件详情打开有权查看的对象，返回时保留筛选条件和原事件。</p></details></li>
+            <li class="entry" id="功能-审计事件" data-roles="admin"><details><summary>审计事件</summary><p>按时间、操作人和对象查询管理操作及接入记录。可导出最近一次成功查询范围内的记录。</p></details></li>
+            <li class="entry" id="功能-员工备份与恢复" data-roles="admin"><details><summary>员工备份与恢复</summary><p>手工备份会取消未结束任务并停止运行环境。恢复会覆盖该员工当前资产，完成后需单独核对环境和计划。整个平台由运维另行恢复。</p></details></li>
+            <li class="entry" id="功能-停用员工资料交接" data-roles="admin"><details><summary>停用员工资料交接</summary><p>获授权的管理员可为停用员工代导出个人资料。下载前核对员工身份、导出范围和有效期。</p></details></li>
+            <li class="entry" id="功能-反馈处理" data-roles="admin"><details><summary>反馈处理</summary><p>按编号、员工或状态找到反馈，查看截图、补充材料和沟通记录。回复和处理结果会显示给提交反馈的员工。</p></details></li>
           </ul>
         </section>
         <section class="bucket" id="integration" aria-labelledby="integration-title"><h3 id="integration-title">系统接入</h3>
           <ul class="entries">
-            <li class="entry" data-roles="admin developer"><h4>统一身份</h4><p>登记接入方及回调等信息，配置员工统一身份。业务方核验短期身份并将其关联到自己的账号与授权。</p></li>
-            <li class="entry" data-roles="admin developer"><h4>开放API</h4><p>管理员创建和管理调用Key及允许范围，外部系统可提交会话任务、查询结果或取消任务，并核对使用记录。</p></li>
-            <li class="entry" data-roles="developer"><h4>同步、流式与异步结果</h4><p>按场景用普通响应、SSE事件流或异步任务。对可能重复提交的请求使用幂等标识并跟踪原任务。</p></li>
-            <li class="entry" data-roles="developer"><h4>Skill与MCP接入</h4><p>把可复用的操作封装成Skill，或把远程工具封装为MCP服务。使用接入范围内的测试账号检查实际可用性。</p></li>
-            <li class="entry" data-roles="developer"><h4>业务面板接入</h4><p>将静态资源打包，使用面板接口取得会话允许的业务上下文，按业务接口授权查询。核对跨域、跳转条件及响应。</p></li>
-            <li class="entry" data-roles="admin developer"><h4>接入验证与排查</h4><p>结合统一身份或开放API使用情况、任务状态、调用时间和请求标识查证。业务写入结果由业务方核对。</p></li>
+            <li class="entry" id="功能-统一身份" data-roles="admin developer"><details><summary>统一身份</summary><p>业务应用可通过OIDC登录协议识别蜂巢员工。业务方负责核验身份、关联业务账号，并决定员工能查阅或修改哪些数据。</p></details></li>
+            <li class="entry" id="功能-开放API" data-roles="admin developer"><details><summary>开放API</summary><p>管理员为调用程序创建密钥，指定执行任务的员工、引擎和业务范围。业务后端可提交任务、查询结果或取消任务。</p></details></li>
+            <li class="entry" id="功能-按能力组查成员" data-roles="admin developer"><details><summary>按能力组查成员</summary><p>业务后端凭有效的开放API密钥，默认可查询本部署任一能力组的启用员工ID。接口只返回编号，后续业务处理由调用方负责。</p></details></li>
+            <li class="entry" id="功能-同步-流式与异步结果" data-roles="developer"><details><summary>同步、流式与异步结果</summary><p>可同步等待回答、用SSE事件流分段接收，或异步取得任务编号后查询。使用防重复标识可避免相同请求重复提交任务。</p></details></li>
+            <li class="entry" id="功能-Skill与MCP接入" data-roles="developer"><details><summary>Skill与MCP接入</summary><p>把可复用的工作步骤打包成Skill，或通过MCP提供远程查询工具。工具服务或账号本身需限制为只读。</p></details></li>
+            <li class="entry" id="功能-业务面板接入" data-roles="developer"><details><summary>业务面板接入</summary><p>将业务网页打成ZIP包，按当前员工权限调用业务接口。面板间可携带工单编号等条件跳转，目标面板仍需核对权限。</p></details></li>
+            <li class="entry" id="功能-HiveBridge资源发布" data-roles="admin developer"><details><summary>HiveBridge资源发布</summary><p>使用独立工具HiveBridge按环境检查和批量发布业务面板，也可维护企业Skill和知识库文档。发布后核对实际版本和可见范围。</p></details></li>
+            <li class="entry" id="功能-接入验证与排查" data-roles="admin developer"><details><summary>接入验证与排查</summary><p>结合统一身份或开放API使用情况、任务状态、调用时间和请求标识查证。业务写入结果由业务方核对。</p></details></li>
           </ul>
         </section>
       </div>
@@ -481,6 +481,13 @@
     </section>
   </main>
   <script>
+    // 图内的说明与目录共用一份内容。关闭脚本时，保留跳到对应条目的链接。
+    for (const link of document.querySelectorAll('.topic-list a')) {
+      const source = document.getElementById(link.getAttribute('href').slice(1));
+      const detail = source.querySelector('details').cloneNode(true);
+      detail.name = 'capability-topic';
+      link.replaceWith(detail);
+    }
     const printMap = document.querySelector('#print-map');
     printMap.addEventListener('click', () => window.print());
     printMap.hidden = false;
@@ -516,16 +523,47 @@
       result.textContent = total ? `显示${total}项功能` : '没有找到符合条件的功能，请试试更短的关键词或清除筛选。';
     }
 
-    query.addEventListener('input', applyFilters);
-    role.addEventListener('change', applyFilters);
+    // 只记到当前标签页的历史记录里，回到目录时再应用。分享链接不携带访客的关键词。
+    function filterChanged() {
+      applyFilters();
+      history.replaceState({ ...history.state, featureFilter: { query: query.value, role: role.value } }, '');
+    }
+    query.addEventListener('input', filterChanged);
+    role.addEventListener('change', filterChanged);
     document.querySelector('#clear').addEventListener('click', () => {
       query.value = '';
       role.value = '';
-      applyFilters();
+      filterChanged();
       query.focus();
     });
     filters.hidden = result.hidden = false;
     applyFilters();
+
+    function revealFeature() {
+      const target = document.querySelector('.catalog :target');
+      if (!target) return;
+      if (target.hidden || target.closest('.bucket').hidden) {
+        role.value = query.value = '';
+        applyFilters();
+      }
+      if (target.classList.contains('entry')) {
+        target.querySelector('details').open = true;
+        target.querySelector('summary').focus({ preventScroll: true });
+      }
+      target.scrollIntoView({ block: 'start' });
+    }
+    function restoreDirectory() {
+      const filter = history.state?.featureFilter;
+      if (filter) {
+        query.value = filter.query;
+        role.value = filter.role;
+      }
+      applyFilters();
+      revealFeature();
+    }
+    window.addEventListener('hashchange', restoreDirectory);
+    window.addEventListener('pageshow', () => requestAnimationFrame(restoreDirectory));
+    restoreDirectory();
   </script>
 </body>
 </html>

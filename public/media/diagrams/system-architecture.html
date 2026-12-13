@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="从使用入口追踪一项任务，查看平台服务、员工执行环境、模型和业务访问路径以及三类存储的职责。">
+  <meta name="description" content="从员工任务出发，分开查看智能体调用模型、查询知识库、访问业务系统和浏览器刷新面板的路径，以及各类数据的去向。">
   <link rel="canonical" href="https://www.bluexiii.com/hive/media/diagrams/system-architecture.html">
   <meta property="og:url" content="https://www.bluexiii.com/hive/media/diagrams/system-architecture.html">
   <link rel="stylesheet" href="diagram-atlas.css">
@@ -14,66 +14,103 @@
 <figure class="hive-atlas system-atlas" aria-labelledby="system-atlas-title">
   <figcaption class="atlas-head">
     <h1 class="atlas-title" id="system-atlas-title">蜂巢总体架构图</h1>
-    <p>一次员工请求，从进入平台到执行，再到结果保存。</p>
-    <span class="atlas-legend">虚线框表示平台外部服务</span>
+    <div class="path-select" role="radiogroup" aria-label="查看访问路径">
+      <label><input type="radio" name="hive-route" value="all" checked><span>全景</span></label>
+      <label><input type="radio" name="hive-route" value="run"><span>任务执行</span></label>
+      <label><input type="radio" name="hive-route" value="model"><span>模型访问</span></label>
+      <label><input type="radio" name="hive-route" value="knowledge"><span>查知识库</span></label>
+      <label><input type="radio" name="hive-route" value="business"><span>查业务</span></label>
+      <label><input type="radio" name="hive-route" value="panel"><span>看面板</span></label>
+    </div>
   </figcaption>
-  <div class="atlas-field">
-    <section class="atlas-band">
-      <h2 class="atlas-label">使用入口</h2>
-      <div class="atlas-entries">
-        <div><a href="https://www.bluexiii.com/hive/docs/employee/overview/">员工工作台</a><p>电脑或手机发起任务、查看进度，也可通过已绑定的机器人提交消息。</p></div>
-        <div><a href="https://www.bluexiii.com/hive/docs/admin/overview/">管理控制台</a><p>管理员维护人员、可用资源、模型和运行设置。</p></div>
-        <div><a href="https://www.bluexiii.com/hive/docs/developers/open-api/">开放接口</a><p>获准的外部应用可以代表指定员工提交任务、查询结果。</p></div>
+  <div class="atlas-network">
+    <div class="atlas-flow">
+      <section class="flow-start path-node">
+        <h2><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18v12H3z M8 20h8m-4-4v4 M7 9h3l2 2 2-3 3 1"/></svg>任务入口</h2>
+        <div class="flow-sources">
+          <div><strong><a href="https://www.bluexiii.com/hive/docs/employee/overview/">员工工作台</a></strong><small>电脑、手机或已绑定的机器人</small></div>
+          <div><strong>自动触发</strong><small>定时计划、来信规则</small></div>
+          <div><strong><a href="https://www.bluexiii.com/hive/docs/developers/open-api/">开放API</a></strong><small>按密钥绑定的身份执行</small></div>
+        </div>
+      </section>
+      <div class="path-arrow path-node" aria-hidden="true"></div>
+      <div class="flow-control path-node">
+        <div class="core-service">
+          <h2><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg><a href="https://www.bluexiii.com/hive/docs/architecture/overview/">平台核心</a></h2>
+          <small>Hive Core</small>
+          <p>核对身份与权限<br>安排任务，记录进度</p>
+        </div>
+        <div class="flow-down" aria-hidden="true"></div>
+        <div class="core-service">
+          <h2><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h18v7H3zM3 14h18v7H3zM7 6.5h1m-1 11h1"/></svg>运行环境管理</h2>
+          <small>Runtime Manager</small>
+          <p>准备环境，启动引擎</p>
+        </div>
       </div>
-    </section>
-    <section class="atlas-band">
-      <h2 class="atlas-label">平台与执行</h2>
-      <div class="atlas-stage">
-        <div class="atlas-node">
-          <span class="atlas-codename" lang="en">Hive Core</span>
-          <a href="https://www.bluexiii.com/hive/docs/architecture/overview/">平台核心</a>
-          <p>核对员工身份和能力组提供的资源，为消息建立任务并安排执行。</p>
-        </div>
-        <span class="atlas-edge"><span>调度</span></span>
-        <div class="atlas-node">
-          <span class="atlas-codename" lang="en">Runtime Manager</span>
-          <strong>运行环境管理服务</strong>
-          <p>准备这名员工的环境，同步获配资源，启动或恢复智能体。</p>
-        </div>
-        <span class="atlas-edge"><span>启动</span></span>
-        <div class="atlas-node atlas-execution">
-          <span class="atlas-codename" lang="en">Workspace Runtime</span>
-          <a href="https://www.bluexiii.com/hive/docs/architecture/workspace/">员工执行环境</a>
-          <p>每人独立。智能体（Hive Pi或OpenCode）在这里使用文件、运行技能和工具。</p>
-        </div>
-        <div class="atlas-return"><span>执行进度与结果回到平台核心，员工重新打开对话也能接着看。</span></div>
+      <div class="path-arrow path-node" aria-hidden="true"></div>
+      <section class="flow-hub path-node">
+        <svg class="hive-engine" viewBox="0 0 200 154" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="run-side"><stop stop-color="#8d4604"/><stop offset=".49" stop-color="#ffad18"/><stop offset=".51" stop-color="#8f3900"/><stop offset="1" stop-color="#f99e0b"/></linearGradient>
+            <linearGradient id="run-face" x2="1" y2="1"><stop stop-color="#fff3a0"/><stop offset=".45" stop-color="#ffba24"/><stop offset="1" stop-color="#bd5100"/></linearGradient>
+          </defs>
+          <g stroke="#fcb537" stroke-linejoin="round">
+            <path d="M1 89l99-49 99 49-99 50zM1 101l99-49 99 49-99 50z" stroke-opacity=".3" stroke-dasharray="3 4"/>
+            <g transform="translate(0 56)">
+              <path d="M30 43v12l70 36 70-36V43" fill="#33200d"/>
+              <path d="M30 43l70-35 70 35-70 36z" fill="#181715" stroke="#ffda74"/>
+              <path d="M100 79v12m38-25 23-12" stroke="#fff2a6" stroke-width="2"/>
+            </g>
+            <g transform="translate(0 28)">
+              <path d="M30 43v12l70 36 70-36V43" fill="#33200d"/>
+              <path d="M30 43l70-35 70 35-70 36z" fill="#181715" stroke="#ffda74"/>
+              <path d="M100 79v12m38-25 23-12" stroke="#fff2a6" stroke-width="2"/>
+            </g>
+            <g transform="translate(0 0)">
+              <path d="M30 43v12l70 36 70-36V43" fill="url(#run-side)"/>
+              <path d="M30 43l70-35 70 35-70 36z" fill="url(#run-face)" stroke="#ffda74"/>
+              <path d="M100 79v12m38-25 23-12" stroke="#fff2a6" stroke-width="2"/>
+            </g>
+          </g>
+          <path d="M100 22l35 17v9l-13 7v-9l-22-11-22 11v9l-13-7v-9z M100 40l17 9v9l-17 8-17-8v-9z" fill="#362107"/>
+        </svg>
+        <h2><a href="https://www.bluexiii.com/hive/docs/architecture/workspace/">员工独立运行环境</a></h2>
+        <small>Workspace Runtime</small>
+        <p>Hive Pi或OpenCode</p>
+      </section>
+      <div class="flow-dest">
+        <section class="flow-route path-node to-model">
+          <div class="branch-wire" aria-hidden="true"></div>
+          <svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h6q3 0 3-3V7q0-2 2-2h7m-3-3 3 3-3 3M9 12q3 0 3 3v2q0 2 2 2h7m-3-3 3 3-3 3"/></svg><div><h2>模型网关<span>→</span>模型服务</h2><small>核验本轮访问码</small></div>
+        </section>
+        <section class="flow-route path-node to-knowledge">
+          <div class="branch-wire" aria-hidden="true"></div>
+          <svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><div><h2>内置工具<span>→</span>企业知识库</h2><small>平台核心核对资料范围</small></div>
+        </section>
+        <section class="flow-route path-node to-business">
+          <div class="branch-wire" aria-hidden="true"></div>
+          <svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21V5h11v16m0-11h7v11M2 21h20M7 9h3m-3 4h3m-3 4h3"/></svg><div><h2>技能、只读MCP<span>→</span>业务系统</h2><small>目标系统核验业务权限</small></div>
+        </section>
       </div>
-    </section>
-    <section class="atlas-band">
-      <h2 class="atlas-label">从执行环境<br>向外访问</h2>
-      <div class="atlas-routes">
-        <div class="atlas-route">
-          <div><span class="atlas-route-name">调用模型</span><a href="https://www.bluexiii.com/hive/docs/architecture/model-gateway/">模型网关</a><p>校验本次任务的模型访问码和预算，按已选路线转发。</p></div>
-          <span class="atlas-arrow" aria-hidden="true">→</span>
-          <div class="atlas-outside"><strong>模型服务</strong><p>处理请求并返回模型输出。</p></div>
-        </div>
-        <div class="atlas-route">
-          <div><span class="atlas-route-name">办理业务</span><a href="https://www.bluexiii.com/hive/docs/developers/identity/">员工工具或脚本</a><p>直接调用业务接口。目标系统接入蜂巢身份时，工具可为当前员工申请短期身份证明。</p></div>
-          <span class="atlas-arrow" aria-hidden="true">→</span>
-          <div class="atlas-outside"><strong>企业业务系统</strong><p>核验员工身份，按业务账号决定可读数据和可做操作。</p></div>
-        </div>
-        <p class="atlas-aside"><strong>面板另有一条路</strong>员工打开业务面板时，面板从浏览器直连业务接口，查看或刷新无需启动智能体。</p>
-      </div>
-    </section>
-    <section class="atlas-band">
-      <h2 class="atlas-label">数据落点</h2>
-      <div class="atlas-stores">
-        <div><strong>平台数据库</strong><span class="atlas-codename" lang="en">PostgreSQL</span><p>账号与分配关系、任务状态、事件和模型调用记录。</p></div>
-        <div><strong>员工个人目录</strong><span class="atlas-codename">每名员工一份</span><p>工作文件、个人技能和依赖，跨任务保留。</p></div>
-        <div><strong>对象存储</strong><span class="atlas-codename">兼容S3</span><p>版本固定的技能包、备份和导出文件。</p></div>
-      </div>
-    </section>
+    </div>
+    <div class="flow-bypass"><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18v16H3zM3 9h18M10 9v11"/></svg>浏览器中的业务面板<span>直连业务接口<i></i></span><strong>业务系统</strong></div>
   </div>
+  <div class="route-explanation" aria-live="polite">
+    <section class="explain-all" id="layer-panel-all"><h2>谁负责什么</h2><p>员工发起任务，平台安排执行。智能体在员工自己的环境里工作，按需调用模型、查知识或访问业务。进度和结果回到平台，员工可在对话中查看。</p><a href="https://www.bluexiii.com/hive/docs/architecture/overview/">了解详情 ↗</a></section>
+    <section class="explain-run" id="layer-panel-run"><h2>从一条消息到一份周报</h2><p>平台核对员工和业务范围，为本轮任务排队。运行环境管理服务启动或复用员工环境，执行引擎处理工单。平台记录过程，保存到个人目录的周报可在下次引用。</p><a href="https://www.bluexiii.com/hive/docs/architecture/task-lifecycle/">了解详情 ↗</a></section>
+    <section class="explain-model" id="layer-panel-model"><h2>模型能收到什么</h2><p>网关向运行环境管理服务核验本轮访问码，按选定路线转发请求并记录用量。模型会收到提交的内容。平台模型达到已启用的月度硬限额后拒绝新调用，个人模型不占平台预算。</p><a href="https://www.bluexiii.com/hive/docs/architecture/model-gateway/">了解详情 ↗</a></section>
+    <section class="explain-knowledge" id="layer-panel-knowledge"><h2>只查员工获配的资料</h2><p>智能体通过内置工具向平台核心查询。平台按当前任务身份和能力组核对资料范围，返回匹配的内容和来源。员工可以回到原文核对。</p><a href="https://www.bluexiii.com/hive/docs/employee/05-systems-and-channels/">了解详情 ↗</a></section>
+    <section class="explain-business" id="layer-panel-business"><h2>工单系统决定能看哪些工单</h2><p>技能脚本或获准的只读MCP工具访问业务接口。系统接入蜂巢身份后，可核验面向本系统的短期身份证明，关联员工业务账号，再按本系统权限返回结果。</p><a href="https://www.bluexiii.com/hive/docs/developers/identity/">了解详情 ↗</a></section>
+    <section class="explain-panel" id="layer-panel-panel"><h2>刷新图表不用唤醒智能体</h2><p>员工从工作台打开已获配的业务面板。浏览器里的面板直接请求业务接口，目标系统核验权限并返回数据。查看与刷新不经过模型网关。</p><a href="https://www.bluexiii.com/hive/docs/developers/panels/">了解详情 ↗</a></section>
+  </div>
+  <section class="atlas-persistence">
+    <h2>任务结束后，数据留在哪里？</h2>
+    <dl>
+      <div><dt><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5a8 3 0 1 0 16 0a8 3 0 1 0-16 0v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></svg>平台数据库</dt><dd>PostgreSQL保存账号、任务、对话、模型用量和知识库资料。</dd></div>
+      <div><dt><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20"/></svg>个人与团队目录</dt><dd>个人文件和技能跨任务保留。团队目录仅由指定成员共享。</dd></div>
+      <div><dt><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M2 4h20v5H2z M4 9v11h16V9M10 13h4"/></svg>对象存储</dt><dd>兼容S3，保存技能包、面板版本、备份和导出文件。</dd></div>
+    </dl>
+  </section>
 </figure>
 </main>
 </body>

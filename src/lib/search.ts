@@ -7,6 +7,7 @@ const status = dialog.querySelector<HTMLElement>('#search-status')!;
 const selection = dialog.querySelector<HTMLElement>('#search-selection')!;
 const hint = results.querySelector<HTMLElement>('.search-hint')!;
 const initialStatus = status.textContent;
+const countList = new Intl.ListFormat('zh-CN');
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 let index: Promise<RecordItem[]> | undefined;
 let selected = -1;
@@ -54,7 +55,7 @@ function resultLink(item: RecordItem, terms: string[]) {
       ?? chapters.find(matchesTerm);
     if (chapter) excerpt = chapter;
     else if (matchesTerm(topic)) excerpt = topic + ' · ' + item.description;
-  } else {
+  } else if (item.section !== '功能') {
     const at = item.content.toLowerCase().indexOf(terms[0]);
     if (at >= 0) excerpt = item.content.slice(Math.max(0, at - 28), at + 110);
   }
@@ -81,9 +82,11 @@ async function search() {
     const terms = [...new Set(query.split(/\s+/))];
     const matches = records.map(item => {
       const [title, description, section, body] = [item.title, item.description, item.section, item.content].map(s => s.toLowerCase());
-      let score = 0;
+      // 功能说明既是摘要也是全文，只计算一次。完整功能名优先直达对应条目。
+      const feature = section === '功能';
+      let score = feature && title === query ? 20 : 0;
       for (const term of terms) {
-        const points = (title.includes(term) ? 20 : 0) + (description.includes(term) ? 8 : 0)
+        const points = (title.includes(term) ? 20 : 0) + (!feature && description.includes(term) ? 8 : 0)
           + (section.includes(term) ? 4 : 0) + (body.includes(term) ? 1 : 0);
         if (!points) return { item, score: 0 };
         score += points;
@@ -91,9 +94,13 @@ async function search() {
       return { item, score };
     }).filter(match => match.score).sort((a, b) => b.score - a.score);
     const filmCount = matches.filter(({ item }) => item.section === '影片').length;
-    const docCount = matches.length - filmCount;
-    const counts = [filmCount && filmCount + '支影片', docCount && docCount + '篇文档'].filter(Boolean);
-    status.textContent = matches.length ? '找到' + counts.join('和') : '没有找到相关内容';
+    const featureCount = matches.filter(({ item }) => item.section === '功能').length;
+    const docCount = matches.length - filmCount - featureCount;
+    const counts = [];
+    if (filmCount) counts.push(filmCount + '支影片');
+    if (featureCount) counts.push(featureCount + '项功能');
+    if (docCount) counts.push(docCount + '篇文档');
+    status.textContent = matches.length ? '找到' + countList.format(counts) : '没有找到相关内容';
     if (matches.length) results.replaceChildren(...matches.map(({item}) => resultLink(item, terms)));
     else results.innerHTML = '<div class="search-empty"><strong>没有找到相关内容</strong><p>试试片名、功能名称或更短的关键词。</p></div>';
   } catch {
@@ -113,6 +120,17 @@ function openSearch() {
 document.querySelectorAll('[data-open-search]').forEach(button => button.addEventListener('click', openSearch));
 dialog.querySelector('[data-close-search]')?.addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+results.addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = (event.target as Element).closest<HTMLAnchorElement>('a.search-result');
+  if (!link) return;
+  dialog.close();
+  // 重选当前锚点时浏览器不会触发hashchange，仍需让目录清除冲突筛选并展开条目。
+  if (link.href === location.href && document.querySelector('.catalog .entry:target')) {
+    event.preventDefault();
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  }
+});
 input.addEventListener('input', () => void search());
 dialog.querySelectorAll<HTMLButtonElement>('[data-search-query]').forEach(button => {
   button.addEventListener('click', () => {

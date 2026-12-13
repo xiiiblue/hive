@@ -13,10 +13,10 @@ import Icon from './Icon.astro';
     {['城市照明', '周报', '知识库', '开放API'].map(term => <button type="button" data-search-query={term}>{term}</button>)}
   </div>
   <div id="search-results" class="search-results">
-    <p class="search-hint">输入片名、章节、操作步骤或接口路径。多个关键词之间用空格分隔。</p>
+    <p class="search-hint">输入片名、章节、功能名称、操作步骤或接口路径。多个关键词之间用空格分隔。</p>
   </div>
   <div class="search-foot">
-    <span id="search-status" role="status">搜索全部影片、章节和文档</span>
+    <span id="search-status" role="status">搜索影片、章节、功能和文档</span>
     <span id="search-selection" class="sr-only" aria-live="polite"></span>
     <span>↑ ↓ 选择　↵ 打开</span>
   </div>

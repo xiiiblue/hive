@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="用两次工单周报看懂员工身份、长期工作空间、对话、单次任务与企业业务权限的关系。">
+  <meta name="description" content="同一名员工、两次独立任务，看看周报模板怎样复用，谁决定能查哪些工单。">
   <link rel="canonical" href="https://www.bluexiii.com/hive/media/diagrams/employee-digital-twin.html">
   <meta property="og:url" content="https://www.bluexiii.com/hive/media/diagrams/employee-digital-twin.html">
   <link rel="stylesheet" href="diagram-atlas.css">
@@ -13,48 +13,55 @@
 <main>
 <figure class="hive-atlas twin-atlas" aria-labelledby="twin-atlas-title">
   <figcaption class="atlas-head">
-    <h1 class="atlas-title" id="twin-atlas-title">员工数字分身概念图</h1>
-    <p>员工用自己的身份、资料和获配工具，让智能体协助工作。下面用一名客服员工的两次工单周报说明。</p>
+    <h1 class="atlas-title" id="twin-atlas-title">员工数字分身如何工作</h1>
+    <p>同一名客服员工，在「工单周报」对话里先后交办两次任务。</p>
   </figcaption>
-  <div class="atlas-field">
-    <div class="twin-identity">
-      <span class="twin-person" aria-hidden="true"></span>
-      <div><strong>一名客服员工</strong><p>用本人账号登录蜂巢。</p></div>
-      <span class="atlas-edge"><span>拥有</span></span>
-      <div><strong>一个长期工作空间</strong><p>这名员工的不同对话使用同一份个人文件和工具。</p></div>
-    </div>
-    <div class="twin-work">
-      <section class="twin-thread">
-        <h2 class="atlas-panel-title">同一段「工单周报」对话</h2>
-        <p class="atlas-panel-intro">对话串起交流，每次新要求各有一条执行记录。</p>
-        <ol class="twin-turns">
-          <li><span class="twin-time">第一周</span><strong>按状态汇总本周工单</strong><p>智能体读取获准查看的记录，列出待跟进项。员工核对后保存周报和模板。</p></li>
-          <li><span class="twin-time">第二周</span><strong>沿用模板，更新本周数据</strong><p>智能体取回上次保存的模板，重新查询本周可见工单，另存新周报。</p></li>
-        </ol>
-      </section>
-      <div class="twin-exchange" aria-hidden="true">
-        <span>存下模板<i></i></span>
-        <span>读回模板<i></i></span>
-      </div>
-      <section class="twin-assets">
-        <h2 class="atlas-panel-title">两次任务之间留下什么</h2>
-        <dl>
-          <dt>文件与模板</dt><dd>周报和模板保存在个人目录，换一个对话也能打开。</dd>
-          <dt>做事的方法</dt><dd>员工可把验证过的步骤保存为个人技能（Skill），下次调用。</dd>
-          <dt>背景与要求</dt><dd>个人记忆可保存常用格式等偏好。员工从自己的能力组获得企业工作规范。</dd>
-        </dl>
-      </section>
-    </div>
-    <section class="twin-access">
-      <h2 class="atlas-panel-title">每次查询，谁决定能看哪些工单？</h2>
-      <div class="twin-gates">
-        <div><span class="atlas-route-name">蜂巢</span><strong>核对系统资格</strong><p>对接蜂巢身份时，为获配该系统的员工提供面向它的短期身份证明。</p></div>
-        <span class="atlas-edge"><span>验明身份</span></span>
-        <div class="atlas-outside"><span class="atlas-route-name">工单系统</span><strong>检查业务权限</strong><p>关联自己的业务账号，按角色和数据范围决定可读取的工单。</p></div>
-      </div>
+  <div class="twin-cycle">
+    <section>
+      <small>第一周 · 生成模板</small>
+      <h2>“按处理状态汇总工单”</h2>
+      <p>智能体查询获准查看的工单，列出待跟进项。员工核对后，把周报和模板存入个人目录。</p>
     </section>
-    <p class="twin-close"><strong>一次任务结束后</strong>本次模型访问码失效。对话记录、周报文件和已保存的技能可供下次使用。</p>
+    <div class="asset-bridge">
+      <svg class="hive-engine" viewBox="0 0 200 154" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="twin-side"><stop stop-color="#8d4604"/><stop offset=".49" stop-color="#ffad18"/><stop offset=".51" stop-color="#8f3900"/><stop offset="1" stop-color="#f99e0b"/></linearGradient>
+            <linearGradient id="twin-face" x2="1" y2="1"><stop stop-color="#fff3a0"/><stop offset=".45" stop-color="#ffba24"/><stop offset="1" stop-color="#bd5100"/></linearGradient>
+          </defs>
+          <g stroke="#fcb537" stroke-linejoin="round">
+            <path d="M1 89l99-49 99 49-99 50zM1 101l99-49 99 49-99 50z" stroke-opacity=".3" stroke-dasharray="3 4"/>
+            <g transform="translate(0 56)">
+              <path d="M30 43v12l70 36 70-36V43" fill="#33200d"/>
+              <path d="M30 43l70-35 70 35-70 36z" fill="#181715" stroke="#ffda74"/>
+              <path d="M100 79v12m38-25 23-12" stroke="#fff2a6" stroke-width="2"/>
+            </g>
+            <g transform="translate(0 28)">
+              <path d="M30 43v12l70 36 70-36V43" fill="#33200d"/>
+              <path d="M30 43l70-35 70 35-70 36z" fill="#181715" stroke="#ffda74"/>
+              <path d="M100 79v12m38-25 23-12" stroke="#fff2a6" stroke-width="2"/>
+            </g>
+            <g transform="translate(0 0)">
+              <path d="M30 43v12l70 36 70-36V43" fill="url(#twin-side)"/>
+              <path d="M30 43l70-35 70 35-70 36z" fill="url(#twin-face)" stroke="#ffda74"/>
+              <path d="M100 79v12m38-25 23-12" stroke="#fff2a6" stroke-width="2"/>
+            </g>
+          </g>
+          <path d="M100 22l35 17v9l-13 7v-9l-22-11-22 11v9l-13-7v-9z M100 40l17 9v9l-17 8-17-8v-9z" fill="#362107"/>
+        </svg>
+      <strong>员工工作空间</strong>
+      <span>周报模板 · 个人技能</span>
+    </div>
+    <section>
+      <small>第二周 · 复用模板</small>
+      <h2>“沿用上周格式，更新数据”</h2>
+      <p>智能体读回模板，重新查询本周可见的记录，另存新周报。两次任务各自保留执行记录。</p>
+    </section>
   </div>
+  <dl class="atlas-pairs">
+    <div><dt><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M8 7a4 4 0 1 1 8 0a4 4 0 1 1-8 0M4 21a8 7 0 0 1 16 0"/></svg>员工决定保留什么</dt><dd>个人文件跨对话保留。员工可保存格式偏好，把核实过的步骤整理成个人技能。</dd></div>
+    <div><dt><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3h8v6H8zM2 15h7v6H2zM15 15h7v6h-7zM12 9v3m-6 3v-3h12v3"/></svg>蜂巢核对可用资源</dt><dd>能力组和当前业务范围决定可用的企业工具与资料。本次模型访问码随任务结束失效。</dd></div>
+    <div><dt><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21V5h11v16m0-11h7v11M2 21h20M7 9h3m-3 4h3m-3 4h3"/></svg>工单系统核对业务权限</dt><dd>接入蜂巢身份后，工单系统核验短期身份证明，按关联账号的角色和数据范围返回工单。</dd></div>
+  </dl>
 </figure>
 </main>
 </body>

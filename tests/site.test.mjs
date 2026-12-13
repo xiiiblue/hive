@@ -241,10 +241,25 @@ test('公开页面使用唯一的HTTPS规范URL和正确的/hive/基础路径', 
   }
 });
 
-test('搜索索引覆盖每篇Markdown的标题、摘要和完整正文，包括代码示例', () => {
+test('搜索索引覆盖功能锚点、影片章节及每篇Markdown的完整正文和代码示例', () => {
   assert.ok(Array.isArray(searchEntries), '搜索索引应是数组');
-  assert.equal(searchEntries.length, documents.length + films.length, '索引需覆盖文档和影片');
-  assert.equal(new Set(searchEntries.map((entry) => entry.url)).size, documents.length + films.length, '搜索索引URL重复');
+  const directory = htmlPages.get(path.join(dist, 'capabilities/index.html'));
+  const features = tags(directory).filter(tag => tag.name === 'li' && tag.attrs.class?.split(/\s+/).includes('entry'));
+  assert.ok(features.length >= 77, '功能目录至少应保留77项');
+  assert.equal(new Set(features.map(tag => tag.attrs.id)).size, features.length, '功能锚点必须唯一');
+  assert.equal(searchEntries.length, documents.length + films.length + features.length, '索引需覆盖文档、影片和功能');
+  assert.equal(new Set(searchEntries.map((entry) => entry.url)).size, searchEntries.length, '搜索索引URL重复');
+  for (const { attrs: { id } } of features) {
+    assert.match(id, /^功能-.+/);
+    const record = searchEntries.find(item => item.url === base + 'capabilities/#' + id);
+    assert.equal(record?.section, '功能', id + '未进入搜索索引');
+    const entry = directory.split('id="' + id + '"')[1].split('</li>')[0];
+    const title = visibleText(entry.match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/i)[1]);
+    const description = visibleText(entry.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)[1]);
+    assert.equal(record.title, title);
+    assert.equal(record.description, description);
+    assert.equal(record.content, description);
+  }
   for (const film of films) {
     const record = searchEntries.find(item => item.url === base + 'videos/' + film.slug + '/');
     assert.equal(record?.section, '影片');
