@@ -143,6 +143,32 @@ export async function checkVideo(page, go) {
       await dialog.waitFor({ timeout: 5000 });
       await close(covers.first());
       assert.equal(await topics.nth(1).getAttribute('aria-pressed'), 'true');
+      // 同一部影片也可从交班清单打开。检查指南往返后仍能接着核对原工单。
+      const handover = page.locator('#handover');
+      for (const [id, road, owner] of [['LD-103', '湖滨路', '周宁'], ['LD-107', '文昌路', '林悦'], ['LD-110', '滨江路', '方凯']]) {
+        const marker = handover.locator('.marker[data-ticket="' + id + '"]');
+        const row = handover.locator('.tickets [data-ticket="' + id + '"]');
+        await (id === 'LD-107' ? marker : row).click();
+        assert.equal(await marker.getAttribute('aria-pressed'), 'true');
+        assert.equal(await row.getAttribute('aria-pressed'), 'true');
+        assert.equal(await handover.locator('[aria-pressed=true]').count(), 2);
+        const info = await handover.locator('[data-result]:visible').innerText();
+        assert(info.includes(owner) && info.includes(road) && info.includes(id));
+      }
+      const zoom = handover.locator('[data-image-zoom]');
+      await zoom.click();
+      await page.locator('#image-lightbox').waitFor();
+      assert.match(await page.locator('#lightbox-image').getAttribute('src'), /02-answer-files\.png$/);
+      await page.keyboard.press('Escape');
+      assert(await zoom.evaluate(button => document.activeElement === button));
+      const handoverFilm = handover.locator('[data-watch]');
+      await play(handoverFilm, 'work-orders');
+      await guide.click();
+      await page.locator('[data-from-film="work-orders"]').click();
+      await dialog.waitFor({ timeout: 5000 });
+      await close(handoverFilm, 'button');
+      assert(await handover.locator('[data-result="LD-110"]').isVisible());
+      assert.equal(await topics.nth(1).getAttribute('aria-pressed'), 'true');
       const brand = page.locator('#telchina .watch[data-watch]');
       const xihe = page.locator('#telchina .xihe[data-watch]');
       const rain = page.locator('#telchina video');

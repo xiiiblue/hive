@@ -427,7 +427,11 @@ test('视频合集、独立页与首页主推片一致，影片按需加载，�
   assert.ok(hero?.attrs.src.includes('/_astro/hive-glass.'));
   const heroAsset = await readFile(routeFile(hero.attrs.src));
   assert.ok(heroAsset.length < 200000 && heroAsset.equals(await readFile(path.join(root,'src/assets/scenes/hive-glass.webp'))));
-  assert.ok(home.findIndex(tag => tag.attrs.id === 'telchina') > home.findIndex(tag => tag.attrs.id === 'faq-heading'));
+  const order = ['films', 'handover', 'learn-title', 'faq-heading', 'telchina'].map(id => home.findIndex(tag => tag.attrs.id === id));
+  assert.ok(order.every((i, n) => i >= 0 && (!n || i > order[n - 1])), '影片后展示交班示例，常见问题只保留指南入口');
+  assert.equal(home[order[3]].attrs.href, base + 'docs/product/faq/');
+  assert.equal(home.filter(tag => 'data-ticket' in tag.attrs).length, 6);
+  assert.deepEqual(home.filter(tag => 'data-result' in tag.attrs).map(tag => tag.attrs['data-result']), ['LD-103','LD-107','LD-110']);
   const [rain] = home.filter(tag => tag.name === 'video' && 'data-rain' in tag.attrs);
   assert.equal(rain.attrs['data-rain'], base + 'media/telchina/rain.mp4');
   assert.equal(rain.attrs.preload, 'none');

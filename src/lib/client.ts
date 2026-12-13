@@ -17,7 +17,9 @@ const lightboxImage = document.querySelector<HTMLImageElement>('#lightbox-image'
 const lightboxBody = document.querySelector<HTMLElement>('.lightbox-body');
 const zoomButton = document.querySelector<HTMLButtonElement>('[data-toggle-image-size]');
 document.querySelectorAll('[data-image-zoom]').forEach(button => button.addEventListener('click', () => {
-  const image = button.querySelector('img');
+  // 交班案例和图文演示共用同一张手册原图，弹窗关闭后焦点仍回到当前按钮。
+  const sourceId = button.getAttribute('data-image-zoom');
+  const image = (sourceId ? document.getElementById(sourceId) : button)?.querySelector('img');
   if (!image || !lightbox || !lightboxImage) return;
   lightboxImage.src = image.currentSrc || image.src;
   lightboxImage.alt = image.alt;

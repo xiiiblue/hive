@@ -404,11 +404,14 @@ try {
   await demo.click();
   assert(await play.isVisible(), '减少动态效果时点击演示也不自动切换');
   assert(await page.locator('#example-report').isVisible());
-  await page.locator('.questions summary').first().click();
+  const faq = page.locator('#faq-heading');
+  assert.equal(await faq.getAttribute('href'), '/hive/docs/product/faq/');
+  assert.equal(await page.locator('.common-questions,.questions').count(), 0);
+  await faq.click();
+  await page.waitForURL('**/hive/docs/product/faq/');
+  assert.equal(await page.locator('article .prose h2').count(), 5);
   assert(await page.getByRole('link', { name: '查看登录步骤' }).isVisible());
-  await page.locator('.questions summary').first().click();
-  assert(!(await page.getByRole('link', { name: '查看登录步骤' }).isVisible()));
-  checks.push('主动播放演示、放大暂停、减少动态效果与常见问题');
+  checks.push('主动播放演示、放大暂停、减少动态效果与文档中心常见问题');
 
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 850 });

@@ -219,13 +219,10 @@ const storyFiles = cityStories.map(filmFile);
         if (!template) return;
         event.preventDefault();
         // 打开播放器时只加一条同地址记录。接着看其它片子时复用，返回一次即回到原列表。
-        const state = { ...history.state, hiveFilm: file, hiveTime: 0, hiveOpener: opener?.dataset.source ?? file };
+        if (!dialog.open || !opener) opener = link;
+        const state = { ...history.state, hiveFilm: file, hiveTime: 0, hiveOpener: opener.dataset.source ?? file, hiveOpenerId: opener.id };
         if (dialog.open) history.replaceState(state, '');
-        else {
-          opener = link;
-          state.hiveOpener = file;
-          history.pushState(state, '');
-        }
+        else history.pushState(state, '');
         present(template, true);
         if (link.closest('[data-stories]')) video.focus({ preventScroll: true });
       });
@@ -235,10 +232,12 @@ const storyFiles = cityStories.map(filmFile);
       const template = templates.get(history.state?.hiveFilm);
       if (!template) dialog!.close();
       else if (!dialog!.open) {
-        const { hiveFilm, hiveTime, hiveOpener } = history.state;
+        const { hiveFilm, hiveTime, hiveOpener, hiveOpenerId } = history.state;
         if (hiveTime && !resume.has(hiveFilm)) resume.set(hiveFilm, hiveTime);
-        opener = [...document.querySelectorAll<HTMLAnchorElement>('[data-watch]')]
-          .find(link => !player.contains(link) && link.dataset.source === hiveOpener) ?? null;
+        // 同一部片在片单与交班案例中各有一个入口。从手册返回时回到原来的入口。
+        const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-watch]')]
+          .filter(link => !player.contains(link) && link.dataset.source === hiveOpener);
+        opener = links.find(link => link.id === hiveOpenerId) ?? links[0] ?? null;
         present(template, false);
       }
     }
