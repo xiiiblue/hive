@@ -79,7 +79,7 @@ export async function checkHomeMotion(page, go) {
     assert.equal(await rain.getAttribute('src'), null);
     await reduced(false);
     await page.waitForFunction(() => document.querySelector('[data-rain]').currentTime > 0);
-    assert.equal(await rain.evaluate(video => video.duration), 7.12);
+    assert.equal(await rain.evaluate(video => video.duration), 5.4);
     await rain.evaluate(video => { video.currentTime = video.duration - .25; });
     await page.waitForFunction(() => {
       const video = document.querySelector('[data-rain]');

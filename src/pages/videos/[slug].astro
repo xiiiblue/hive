@@ -29,7 +29,7 @@ const guideUrl = corporate ? guide : guide + '?from=' + film.slug;
     <p>{film.description}</p>
     <FilmPlayer film={film} />
     {film.slug === xiheFilm.slug && <p class="note">片中用示例数据、产品界面和三维动画说明羲和的分析过程。用电差额和离线报警的原因需现场核实。</p>}
-    {film.slug === companyFilm.slug && <p class="note">片中归家和清扫落叶的情节为艺术创作，部分场景采用实拍素材与三维动画演绎。</p>}
+    {film.slug === companyFilm.slug && <p class="note">开场为江西鹰潭道路调光实拍。80%和50%表示亮度指令。片中的照明路网、管线剖面和厂区布局为示意，城市街景用于表现日常生活。</p>}
     <FilmTranscript film={film} />
     {exercise && <a class="exercise" href={url(tutorial(exercise))}>
       <Icon name="file"/><strong>相关练习 · {cases[exercise].title}</strong><span>{cases[exercise].question}</span><Icon size={18}/>

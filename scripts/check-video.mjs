@@ -320,9 +320,15 @@ export async function checkVideo(page, go) {
       await page.locator('.film-meta a').click();
       await page.waitForURL('**/hive/videos/');
 
-      await input.fill('泰华 羲和');
+      await input.fill('泰华 照明');
       assert.deepEqual(await matches.evaluateAll(cards => cards.map(a => a.pathname)),
-        [filmPath('city-as-usual'), filmPath('xihe')]);
+        [filmPath('city-lighting'), filmPath('city-as-usual'), filmPath('xihe')]);
+      await input.fill('济南 26万');
+      assert.equal(await matches.getAttribute('href'), filmPath('city-as-usual'));
+      assert.deepEqual(await page.locator('.film-list article:visible [data-chapter-start]:not([hidden])')
+        .evaluateAll(links => links.map(link => link.dataset.chapterStart)), ['44']);
+      await input.fill('泰华 羲和');
+      assert.deepEqual(await matches.evaluateAll(cards => cards.map(a => a.pathname)), [filmPath('xihe')]);
       await input.fill('羲和 单灯离线');
       assert.equal(await matches.getAttribute('href'), filmPath('xihe'));
       await input.fill('xyznotfound');

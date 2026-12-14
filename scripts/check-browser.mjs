@@ -543,7 +543,7 @@ try {
     assert(bounds.y < 170 && bounds.y >= 58, '标题未被固定导航遮挡');
   }
   await checkHomeMotion(page, go);
-  checks.push('首页光效、五层功能、请求路径、键盘与手动暂停、减少动态效果和雨滴循环');
+  checks.push('首页光效、五层功能、请求路径、键盘与手动暂停、减少动态效果和车流循环');
   await checkJourneys(page, go);
   checks.push('企业试点清单与数据流向、手机工单特写、角色选片、台词检索、字幕加载和跳播');
   await checkPractice(page, origin);
