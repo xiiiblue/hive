@@ -8,34 +8,32 @@ export async function checkPractice(page, origin) {
       await page.setViewportSize({ width, height: 844 });
       const intro = await page.goto(origin + '/hive/demo/');
       assert(intro?.ok());
-      assert.equal(await page.locator('#tasks article').count(), 2);
-      assert.equal(await page.locator('main input, main form, main iframe').count(), 0);
+      const scenes = ['orders','reconcile','owner','night','repair','energy'];
+      const cards = page.locator('[data-case]');
+      assert.equal(await cards.count(), scenes.length);
+      assert.equal(await page.locator('main input, main form, main iframe, [data-trial], [data-presenter]').count(), 0);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      const first = page.locator('#self-service [data-trial]');
-      const second = page.locator('#presenter [data-presenter]');
-      const [a, b] = await Promise.all([first.boundingBox(), second.boundingBox()]);
-      assert(a && b && a.y + a.height <= 844 && b.y + b.height <= 844, '两种入口首屏可见');
-      assert(width > 840 ? Math.abs(a.y - b.y) < 2 && b.x > a.x : b.y > a.y, '电脑并排，手机依次展示');
-      assert.equal(await page.locator('a[data-trial]').count(), 1);
-      assert.equal(await page.locator('a[data-presenter]').count(), 1);
-      assert.equal((await first.textContent()).trim(), '选择共享账号');
-      assert.equal((await second.textContent()).trim(), '进入演示工作台');
-      assert(await page.locator('main .scene').getByText('仅限公司内网', {exact:true}).isVisible());
-      const help = page.locator('main .help');
-      assert(await help.locator('ol').isHidden());
-      await help.locator('summary').click();
-      assert(await help.locator('ol').isVisible());
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await help.locator('summary').click();
-      assert(await help.locator('ol').isHidden());
-      assert.deepEqual(await page.locator('#tasks article .watch').evaluateAll(links => links.map(a => a.pathname)),
-        ['/hive/videos/work-orders/', '/hive/videos/reconcile/']);
-      // 截住新标签页的导航，检查跳转行为，不访问真实内网页面。
-      for (const button of await page.locator('a[data-trial], a[data-presenter]').all()) {
+      const [a,b] = await Promise.all([cards.first().boundingBox(), cards.nth(1).boundingBox()]);
+      assert(a && b && a.y + a.height <= 844);
+      assert(width > 840 ? Math.abs(a.y - b.y) < 2 && b.x > a.x : b.y > a.y);
+      for (const scene of scenes) {
+        await page.locator('[data-case="' + scene + '"]').click();
+        const tutorial = origin + '/hive/practice/' + (scene === 'orders' ? '' : scene + '/');
+        await page.waitForURL(tutorial);
+        assert.equal(await page.locator('a[data-trial]').count(), 1);
+        const button = page.locator('a[data-trial]');
+        assert.equal((await button.textContent()).trim(), '获取体验账号');
+        assert.equal(await page.locator('[data-report][open]').count(), 0);
+        assert(await page.locator('[data-copy-prompt]').isVisible());
+        await page.locator('.help summary').click();
+        await page.locator('.help img').evaluate(img => img.decode());
+        await page.locator('.help summary').click();
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        // 锚点仅由浏览器处理。拦截实际发出的请求，避免访问内网。
         const href = await button.getAttribute('href');
-        assert(href);
+        assert.equal(href, 'http://10.10.50.220/try/#' + scene);
         const destination = new URL(href);
-        const match = url => url.href === destination.href;
+        const match = url => url.origin === destination.origin && url.pathname === destination.pathname;
         const intercept = route => route.fulfill({ contentType:'text/html', body:'<!doctype html><title>练习测试页</title>' });
         await page.context().route(match,intercept);
         try {
@@ -44,12 +42,17 @@ export async function checkPractice(page, origin) {
           assert.equal(popup.url(),href);
           assert(await popup.evaluate(() => window.opener === null && !document.referrer));
           await popup.close();
-          assert.equal(page.url(), intro.url());
+          assert.equal(page.url(), tutorial);
         } finally {
           await page.context().unroute(match,intercept);
         }
+        await page.locator('a[href="#report"]').click();
+        await page.locator('[data-report][open]').waitFor();
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await page.locator('#report a[href="/hive/demo/"]').click();
+        await page.waitForURL(intro.url());
       }
-      await page.locator('#tasks article').last().getByText('打开练习').click();
+      await page.locator('[data-case="reconcile"]').click();
       const compare = page.locator('[data-practice]');
       assert.equal(await compare.locator('.sheet table tbody tr').count(), 6);
       assert.equal(await compare.locator('[data-report][open]').count(), 0);

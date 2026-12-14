@@ -6,21 +6,25 @@ import FileSpreadsheet from '@lucide/astro/icons/file-spreadsheet';
 import Icon from './Icon.astro';
 import TrialLink from './TrialLink.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import map from '../assets/scenes/handover.webp';
+import { cases, roles } from '../lib/experiences';
 import { renderDoc, url } from '../lib/content';
 import { filmBySlug, filmPage, timestamp } from '../lib/videos';
 
-import supplies from '../assets/scenes/purchase-check.svg';
-
-interface Props { purchasing?: boolean }
-const { purchasing = false } = Astro.props;
-const film = filmBySlug(purchasing ? 'reconcile' : 'work-orders');
-const chapter = film.chapters[1];
+interface Props { purchasing?: boolean; roleKey?: keyof typeof roles }
+const { purchasing = false, roleKey } = Astro.props;
+const key = roleKey ?? (purchasing ? 'reconcile' : 'orders');
+const info = cases[key];
+const role = roleKey ? roles[roleKey] : undefined;
+const manual = key === 'night' ? '06-panels/' : key === 'repair' ? '05-systems-and-channels/#查阅企业知识库'
+  : role ? '07-workspace/' : '02-conversations/#给出资料和要求';
+const filmKey = role ? role.film : (purchasing ? 'reconcile' : 'work-orders');
+const film = filmKey ? filmBySlug(filmKey) : null;
+const start = !role && film ? film.chapters[1].start : 0;
 const sample = '/practice/work-orders.csv';
 const report = purchasing ? '/practice/reconciliation.md' : '/practice/weekly-report.md';
-const image = purchasing ? supplies : map;
+const { image, prompt, question } = info;
 const result = purchasing ? '对账.md' : '工单周报.md';
-const caption = purchasing ? '参考对账稿' : '参考周报';
+const caption = role ? '参考结果' : purchasing ? '参考对账稿' : '参考周报';
 const sheets = purchasing ? [
   { name:'采购单.csv', file:'/practice/purchase.csv' },
   { name:'收货记录.csv', file:'/practice/receipts.csv' },
@@ -31,47 +35,47 @@ const [columns, ...orders] = read(sample).split(/\r?\n/).map(line => line.split(
 const pending = orders.filter(row => row[3] === '待跟进');
 const original = read(report);
 const preview = renderDoc(original.replace(/^## /gm, '### '));
-const prompt = purchasing
-  ? '请按订单号逐笔核对采购和收货，差额按收货登记减采购数量计算。保留每条原始登记，重复单号的所有记录都先待核，缺少登记不代表没有到货。只说账面差额，不断言实收或欠货，不推测表外单号。逐单列出差额、收货单号和需补查的凭证，起草一句问仓库的话，不要发送。保留原件，另存为“对账.md”并给出文件链接。'
-  : '请把这份工单整理成一页周报，先列待跟进的编号、路段、问题和负责人，再按工单编号统计各状态的数量和占比。有冲突就列出原始行号，留待核实。附上原表，保留原文件。另存为“工单周报.md”，回复关键数字和文件链接。';
-const title = purchasing ? '两张表，为什么对不上？' : '从工单到周报';
-const description = purchasing ? '用两张模拟样表核对采购和收货。逐笔检查差额、重复登记和缺失凭证。' : '用《从工单到周报》的12张模拟工单练习上传文件、提出要求和检查结果。下载样表，筛选待跟进工单，查看参考周报。';
+const title = role?.title ?? (purchasing ? '采购和收货，逐单核对' : '把' + orders.length + '张工单整理成周报');
 ---
-<SiteLayout title={title + ' · 蜂巢上手练习'} description={description}>
+<SiteLayout title={title + ' · 蜂巢上手练习'} description={question}>
   <div data-practice>
     <header class="intro">
       <div class="container">
-        <img class:list={{purchase:purchasing}} src={image.src} width={image.width} height={image.height} alt={purchasing ? "用放大镜逐行比对采购与收货两张表" : "湖滨路、文昌路和滨江路的工单位置示意图"} />
+        <img class:list={{purchase:purchasing}} src={image.src} width={image.width} height={image.height} alt={info.alt} />
         <div class="intro-text">
           <a class="eyebrow" href={url('/demo/')}>在线体验　/　模拟数据</a>
-          <h1>{purchasing ? '采购和收货，逐单核对' : '把' + orders.length + '张工单整理成周报'}</h1>
-          <p>{purchasing ? '采购30箱，收货表也登记了30箱。现在能确认到齐吗？' : '周五交班，哪些路段还要跟进？谁负责？'}<br />在电脑上保留本页，另开工作台。共享账号仅使用以下模拟数据。</p>
+          <h1>{title}</h1>
+          <p>{question}<br/>{role ? '用' + role.role + '的账号登录，资料已备好。' : '下载样表，保留本页，另开工作台。'}</p>
           <div class="button-row">
-            {sheets.map(({file, name}) => <a class="button" href={url(file)} download={name} data-download-sample><Icon name="download" size={17} />{purchasing ? name : '下载工单样表 · CSV'}</a>)}
-            <a class="watch" href={filmPage(film) + '?t=' + chapter.start}><Icon name="demo" size={19} />看核对演示<span>{timestamp(chapter.start)}起</span></a>
+            <TrialLink scene={key} />
+            {!role && sheets.map(({file, name}) => <a class="watch" href={url(file)} download={name} data-download-sample><Icon name="download" size={17} />{purchasing ? name : '下载工单样表 · CSV'}</a>)}
           </div>
-          <TrialLink class="skip" />
-          <a class="skip" href="#report">直接看{caption}<Icon name="arrow" size={15}/></a>
+          <small>登录仅限公司内网。同一账号的使用者可以看到彼此的文件和对话，请只用模拟资料。</small>
+          <div class="extras">
+            {film && <a class="skip" href={filmPage(film) + (role ? '' : '?t=' + start)}><Icon name="demo" size={17} />{role ? '看相关影片' : '看核对演示 · ' + timestamp(start) + '起'}</a>}
+            <a class="skip" href="#report">直接看{caption}<Icon name="arrow" size={15}/></a>
+          </div>
         </div>
       </div>
     </header>
 
     <div class="exercise container">
       <section class="step">
-        <h2><span>01</span>上传样表</h2>
-        <p>首次进入时若提示连接业务系统，可直接跳过。新建对话，点击输入框旁的“＋”，选择“上传文件”。{purchasing ? '在同一条消息里附上刚下载的采购单和收货记录，确认有两个附件。' : '添加刚下载的“本周工单.csv”，确认只有一个附件。'}</p>
-        <a class="inline-link" href={url('/docs/employee/02-conversations/#给出资料和要求')}>查看操作手册<Icon size={16} /></a>
+        <h2><span>01</span>{role?.action ?? '上传样表'}</h2>
+        {role ? <p>{role.how}</p> : <p>首次进入时若提示连接业务系统，可直接跳过。新建对话，点击输入框旁的“＋”，选择“上传文件”。{purchasing ? '在同一条消息里附上刚下载的采购单和收货记录，确认有两个附件。' : '添加刚下载的“本周工单.csv”，确认只有一个附件。'}</p>}
+        <a class="inline-link" href={url('/docs/employee/' + manual)}>查看操作手册<Icon size={16} /></a>
         <details class="help">
-          <summary>在工作台哪里上传？<Icon name="chevron" size={18}/></summary>
-          <button type="button" data-image-zoom aria-label="放大输入框操作示例">
-            <img src={url('/media/manuals/employee/02-compose-tools.png')} alt="员工工作台输入框与工具入口" loading="lazy" width="1440" height="1100" />
+          <summary>{role?.help ?? '在工作台哪里上传？'}<Icon name="chevron" size={18}/></summary>
+          <button type="button" data-image-zoom aria-label="放大工作台操作示例">
+            <img src={url('/media/manuals/employee/' + (role?.screen ?? '02-compose-tools') + '.png')} alt={role?.help ?? "员工工作台输入框与工具入口"} loading="lazy" width="1440" height="1100" />
           </button>
-          <small>操作示意图，点击放大。实际附件以本次下载为准。</small>
+          <small>操作示意图，点击放大。具体内容以当前工作台为准。</small>
         </details>
       </section>
       <section class="step">
-        <h2><span>02</span>{purchasing ? '请蜂巢逐笔对账' : '请蜂巢整理周报'}</h2>
-        <p>确认附件无误，粘贴下方的请求并发送。</p>
+        <h2><span>02</span>{role ? '在新对话里提问' : purchasing ? '请蜂巢逐笔对账' : '请蜂巢整理周报'}</h2>
+        {role && 'scope' in role && <p>{role.scope}</p>}
+        <p>{role ? '复制整段请求并发送。保留开头的案例名称，方便系统归档练习。' : '确认附件无误，粘贴下方的请求并发送。'}</p>
         <div class="request">
           <p data-practice-prompt>{prompt}</p>
           <div class="button-row">
@@ -81,7 +85,14 @@ const description = purchasing ? '用两张模拟样表核对采购和收货。�
         </div>
       </section>
 
-      {purchasing ? <section class="sheet" aria-label="模拟采购与收货原表">
+      {role ? <section class="sheet" aria-label={role.source}>
+        <div class="toolbar"><h2><FileSpreadsheet size={20} aria-hidden="true" />{role.source}</h2></div>
+        <table><caption class="sr-only">{role.source}</caption>
+          <thead><tr>{role.columns.map(label => <th scope="col">{label}</th>)}</tr></thead>
+          <tbody>{role.rows.map(row => <tr>{row.map(cell => <td>{cell}</td>)}</tr>)}</tbody>
+        </table>
+        <small>模拟资料摘录，供核对结果时参考。</small>
+      </section> : purchasing ? <section class="sheet" aria-label="模拟采购与收货原表">
         {sheets.map(({name,file}) => {
           const [head,...rows] = read(file).split(/\r?\n/).map(line => line.split(','));
           return <div>
@@ -116,16 +127,26 @@ const description = purchasing ? '用两张模拟样表核对采购和收货。�
       </section>}
 
       <section class="step check" id="report">
-        <h2><span>03</span>{purchasing ? '逐行回查收货凭证' : '对照原表检查周报'}</h2>
-        <p>点击回复中的“{result}”链接，或在右侧“本次对话”中打开文件。{purchasing ? '核对每笔差额是否按相同方向计算，再找出哪些记录需要仓库确认。' : '检查每种状态的工单数量。筛出“待跟进”的工单，逐一核对编号、位置、问题和负责人。'}</p>
-        {!purchasing && <p class="source-note"><strong>读原片参考稿时请留意</strong>　同一路段有两张工单，无法据此判定是同一个点位。表里也没有处置方案，是否可以复用需要另外核实。</p>}
-        <details data-report>
-          <summary>查看{caption}<Icon name="chevron" size={18} /></summary>
-          <article aria-label={'模拟数据' + caption} set:html={preview.html} />
-        </details>
-        <a class="inline-link" href={url(report)} download={result} data-download-report><Icon name="download" size={16} />下载{caption} · Markdown</a>
-        <p>核对后在工作台的文件预览中点“下载”，保存自己的成果。退出工作台并关闭窗口。</p>
-        <a class="inline-link" href={url(purchasing ? '/practice/' : '/practice/reconcile/')}>{purchasing ? '再试工单周报' : '再试采购核对'}<Icon size={16}/></a>
+        {role ? <>
+          <h2><span>03</span>{role.check}</h2>
+          <p>{role.hint}</p>
+          <details data-report>
+            <summary>查看参考结果<Icon name="chevron" size={18} /></summary>
+            <article>{role.answer.map(line => <p>{line}</p>)}</article>
+          </details>
+        </> : <>
+          <h2><span>03</span>{purchasing ? '逐行回查收货凭证' : '对照原表检查周报'}</h2>
+          <p>点击回复中的“{result}”链接，或在右侧“本次对话”中打开文件。{purchasing ? '核对每笔差额是否按相同方向计算，再找出哪些记录需要仓库确认。' : '检查每种状态的工单数量。筛出“待跟进”的工单，逐一核对编号、位置、问题和负责人。'}</p>
+          {!purchasing && <p class="source-note"><strong>读原片参考稿时请留意</strong>　同一路段有两张工单，无法据此判定是同一个点位。表里也没有处置方案，是否可以复用需要另外核实。</p>}
+          <details data-report>
+            <summary>查看{caption}<Icon name="chevron" size={18} /></summary>
+            <article aria-label={'模拟数据' + caption} set:html={preview.html} />
+          </details>
+          <a class="inline-link" href={url(report)} download={result} data-download-report><Icon name="download" size={16} />下载{caption} · Markdown</a>
+        </>}
+        <p class="source-note"><strong>再问一句</strong>　{info.follow}</p>
+        <p>需要留存的成果请及时下载。用完请退出工作台，系统每天凌晨归档空闲账号的练习。</p>
+        <a class="inline-link" href={url('/demo/')}>试试其他案例<Icon size={16}/></a>
       </section>
     </div>
   </div>
@@ -172,17 +193,19 @@ const description = purchasing ? '用两张模拟样表核对采购和收货。�
     mask-image:linear-gradient(90deg,transparent,#000 24%,#000 87%,transparent);
   }
   .intro img.purchase { object-fit:contain; }
-  .intro-text { padding-block:clamp(42px,4.7vw,68px); }
+  .intro-text { max-width:56%; padding-block:clamp(42px,4.7vw,68px); }
   .intro .eyebrow,.watch span { color:#c5d5dd; }
   h1 { color:white; font-size:clamp(2rem,3.7vw,3.3rem); margin:14px 0; }
   .intro p { color:#d8e2e8; line-height:1.8; text-wrap:pretty; }
   .intro .button-row { margin-top:24px; gap:8px 24px; }
-  .intro .button { background:var(--honey); border-color:transparent; }
-  .intro .button:hover { background:#ffd05a; }
+  .intro small { display:block; margin-top:14px; color:#c5d5dd; }
+  .extras { display:flex; flex-wrap:wrap; column-gap:18px; }
+  .intro :global(.account) { color:#132331; background:var(--honey); border-color:transparent; }
+  .intro :global(.account):hover { background:#ffd05a; }
   .watch,.toolbar,.toolbar h2,summary { display:flex; align-items:center; gap:8px; }
   .watch { min-height:44px; font-size:.92rem; font-weight:560; }
   :global(.skip) { display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:5px; color:#e0e9ec; font-size:.88rem; }
-  :global(.skip) + :global(.skip) { margin-left:18px; }
+  article p + p { margin-top:10px; }
   .help button { display:block; width:100%; cursor:zoom-in; }
   .help img { width:100%; height:auto; }
   .intro .eyebrow:hover { color:white; }
@@ -241,11 +264,11 @@ const description = purchasing ? '用两张模拟样表核对采购和收货。�
   }
   @media (max-width:760px) {
     .intro img { width:125%; max-width:none; right:-22%; opacity:.25; filter:blur(2px); mask-image:linear-gradient(90deg,transparent,#000); }
-    .intro-text { padding-block:32px; }
+    .intro-text { max-width:none; padding-block:32px; }
     h1 { font-size:clamp(1.65rem,7.3vw,2.2rem); }
     .intro p { font-size:.93rem; }
     .intro .button-row { margin-top:18px; gap:4px 14px; }
-    .intro .button { padding-inline:12px; font-size:.86rem; }
+    .intro :global(.account) { color:#132331; padding-inline:12px; font-size:.86rem; }
     .watch { font-size:.86rem; }
     .request { padding:14px; }
   }

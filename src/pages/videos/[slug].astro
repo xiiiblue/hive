@@ -1,4 +1,5 @@
 ---
+import { roles, cases, tutorial } from '../../lib/experiences';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import FilmCover from '../../components/FilmCover.astro';
 import FilmTranscript from '../../components/FilmTranscript.astro';
@@ -12,6 +13,7 @@ export function getStaticPaths() {
 }
 interface Props { film: Film }
 const { film } = Astro.props;
+const exercise = (Object.keys(roles) as (keyof typeof roles)[]).find(key => roles[key].film === film.slug);
 const corporate = film.category === companyFilm.category;
 const { guide, label, next } = viewingPath(film);
 const guideUrl = corporate ? guide : guide + '?from=' + film.slug;
@@ -29,6 +31,9 @@ const guideUrl = corporate ? guide : guide + '?from=' + film.slug;
     {film.slug === xiheFilm.slug && <p class="note">片中用示例数据、产品界面和三维动画说明羲和的分析过程。用电差额和离线报警的原因需现场核实。</p>}
     {film.slug === companyFilm.slug && <p class="note">片中归家和清扫落叶的情节为艺术创作，部分场景采用实拍素材与三维动画演绎。</p>}
     <FilmTranscript film={film} />
+    {exercise && <a class="exercise" href={url(tutorial(exercise))}>
+      <Icon name="file"/><strong>相关练习 · {cases[exercise].title}</strong><span>{cases[exercise].question}</span><Icon size={18}/>
+    </a>}
     {film.slug === 'work-orders' && <a class="exercise" href={url('/practice/')}>
       <Icon name="file"/><strong>用同一份表练习</strong><span>下载12张模拟工单和参考周报</span><Icon size={18}/>
     </a>}

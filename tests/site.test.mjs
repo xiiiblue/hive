@@ -11,7 +11,7 @@ const dist = path.join(root, 'dist');
 const content = path.join(root, 'content');
 const origin = 'https://www.bluexiii.com';
 const base = '/hive/';
-const mainRoutes = ['/', '/enterprise/', '/practice/', '/practice/reconcile/', '/demo/', '/product/', '/capabilities/', '/architecture/', '/handbooks/', '/developers/', '/downloads/', '/library/', '/docs/'];
+const mainRoutes = ['/', '/enterprise/', '/practice/', '/practice/reconcile/', '/practice/owner/', '/practice/night/', '/practice/repair/', '/practice/energy/', '/demo/', '/product/', '/capabilities/', '/architecture/', '/handbooks/', '/developers/', '/downloads/', '/library/', '/docs/'];
 let documents;
 let publicFiles;
 let htmlPages;
@@ -247,7 +247,7 @@ test('搜索索引覆盖站内页面、下载平台、功能锚点、影片章�
   const features = tags(directory).filter(tag => tag.name === 'li' && tag.attrs.class?.split(/\s+/).includes('entry'));
   assert.ok(features.length >= 77, '功能目录至少应保留77项');
   assert.equal(new Set(features.map(tag => tag.attrs.id)).size, features.length, '功能锚点必须唯一');
-  const pages = ['', 'product/', 'architecture/', 'videos/', 'docs/', 'handbooks/', 'developers/', 'library/', 'enterprise/', 'practice/', 'practice/reconcile/', 'demo/', 'downloads/'];
+  const pages = ['', 'product/', 'architecture/', 'videos/', 'docs/', 'handbooks/', 'developers/', 'library/', 'enterprise/', 'practice/', 'practice/reconcile/', 'practice/owner/', 'practice/night/', 'practice/repair/', 'practice/energy/', 'demo/', 'downloads/'];
   for (const route of pages) {
     assert.equal(searchEntries.find(item => item.url === base + route)?.section, '页面', '缺少站内页面：' + route);
     assert.ok(htmlPages.has(path.join(dist, route, 'index.html')), '搜索中的页面不存在：' + route);
@@ -344,10 +344,12 @@ test('各文档页标题正确，前后章节按同一分区的顺序连接', as
 });
 
 const trialUrl = 'http://10.10.50.220/try/';
-const presenterUrl = 'http://10.10.50.220/demo/';
-const trialPaths = new Map([['demo/index.html',1],['practice/index.html',1],['practice/reconcile/index.html',1]]);
+const sceneNames = { orders:'工单周报', reconcile:'采购对账', owner:'业主周报', night:'昨夜照明', repair:'维修回单复核', energy:'道路用电分析' };
+const trialPaths = new Map(Object.keys(sceneNames).map(key => [
+  key === 'orders' ? 'practice/index.html' : 'practice/' + key + '/index.html', key
+]));
 
-test('仅允许三页跳转到内网体验页、体验首页额外跳转一次到演示工作台，公开站点不含凭据、其他内网地址或私有源码链接', async () => {
+test('六个教程分别只链接一次对应的内网账号页，公开站点不含凭据、其他内网地址或私有源码链接', async () => {
   const patterns = [
     ['模拟工号', /\b(?:cc(?:lab|qa)\d+|cd[1-5]0[1-3])\b/i],
     ['本机用户路径', /\/Users\/[^\s/]+|[A-Z]:\\Users\\|\/(?:private\/)?var\/folders\/|\/home\/(?!employee(?:[\s`/"'<]|$))[^\s/"'<]+/i],
@@ -371,22 +373,17 @@ test('仅允许三页跳转到内网体验页、体验首页额外跳转一次�
     let source = await readFile(file, 'utf8');
     if (trialPaths.has(relative)) {
       const links = tags(source).filter(t => t.name === 'a');
-      for (const [marker, url, count] of [
-        ['data-trial', trialUrl, trialPaths.get(relative)],
-        ['data-presenter', presenterUrl, relative === 'demo/index.html' ? 1 : 0],
-      ]) {
-        const anchors = links.filter(t => marker in t.attrs);
-        assert.equal(anchors.length, count);
-        for (const { attrs } of anchors) {
-          assert.equal(attrs.href, url);
-          assert.equal(attrs.target, '_blank');
-          assert.equal(attrs.rel, 'noopener noreferrer');
-          assert(!('ping' in attrs || 'data-astro-prefetch' in attrs));
-        }
-        // 只排除核对过的完整href，脚本、裸IP和额外链接仍须拒绝。
-        assert.equal(source.split(url).length - 1, count);
-        source = source.replaceAll('href="' + url + '"', 'href=""');
-      }
+      const url = trialUrl + '#' + trialPaths.get(relative);
+      const anchors = links.filter(t => 'data-trial' in t.attrs);
+      assert.equal(anchors.length, 1);
+      const { attrs } = anchors[0];
+      assert.equal(attrs.href, url);
+      assert.equal(attrs.target, '_blank');
+      assert.equal(attrs.rel, 'noopener noreferrer');
+      assert(!('ping' in attrs || 'data-astro-prefetch' in attrs));
+      // 只排除核对过的完整href，脚本、裸IP和额外链接仍须拒绝。
+      assert.equal(source.split(url).length - 1, 1);
+      source = source.replaceAll('href="' + url + '"', 'href=""');
     }
     // JSON解码后再检查，覆盖转义斜杠；不扫描压缩JavaScript或二进制图片。
     const texts = file.endsWith('.json') ? [source, ...stringValues(JSON.parse(source))] : [decodeEntities(source)];
@@ -617,28 +614,35 @@ test('手册使用统一翻页，首页、页脚和影片给出对应的下一�
   }
 });
 
-test('公开练习仅使用静态样表，不索要凭据。保留原始登记、核对方向和待查状态', async () => {
+test('六项练习使用模拟资料，不索要凭据。保留原始登记、核对方向和待查状态', async () => {
   const load = file => readFile(path.join(dist,file),'utf8');
   const hub = await load('demo/index.html');
-  for (const target of ['practice/', 'practice/reconcile/']) {
-    assert.ok(hub.includes('href="' + base + target + '"'));
-    const page = await load(target + 'index.html');
-    assert.ok(page.includes(trialUrl));
-    assert.match(page,/立即体验（仅限公司内网）/);
+  const cards = tags(hub).filter(t => 'data-case' in t.attrs);
+  assert.deepEqual(cards.map(t => t.attrs['data-case']), Object.keys(sceneNames));
+  assert.match(hub,/通用办公[\s\S]*智慧照明/);
+  assert.match(hub,/登录工作台需连接公司内网/);
+  assert.doesNotMatch(hub, /<form\b|type="password"|<iframe\b|内部演示|自助体验|data-trial|data-presenter|申请体验账号/);
+  for (const [file, key] of trialPaths) {
+    const target = base + file.replace('index.html', '');
+    assert.equal(cards.find(t => t.attrs['data-case'] === key).attrs.href, target);
+    assert.ok(hub.includes(sceneNames[key]));
+    const page = await load(file);
+    assert.match(page,/获取体验账号/);
+    assert.match(page,/仅限公司内网[\s\S]*同一账号的使用者可以看到/);
     assert.match(page, /data-copy-prompt/);
     assert.match(page, /data-image-zoom/);
-    assert.doesNotMatch(page, /<details[^>]+open[^>]*data-report/);
+    assert.match(page, /再问一句/);
+    assert.doesNotMatch(page, /<details[^>]+open[^>]*data-report|<form\b|type="password"|<iframe\b/);
+    if (!['orders','reconcile'].includes(key)) {
+      assert.ok(page.match(/<p[^>]*data-practice-prompt[^>]*>(.*?)<\/p>/)[1].startsWith('【在线体验·' + sceneNames[key] + '】'));
+      if (['owner','night','energy'].includes(key)) assert.match(page,/个人目录“体验成果”/);
+      assert.match(page,/查看参考结果/);
+      assert.doesNotMatch(page,/data-download-sample/);
+    }
   }
-  assert.doesNotMatch(hub, /<form\b|type="password"|<iframe\b/);
-  assert.doesNotMatch(hub,/立即体验（仅限公司内网）/);
-  const intro = hub.match(/<header class="scene"[^>]*>([\s\S]*?)<\/header>/)[1];
-  assert.deepEqual(tags(intro).filter(t => t.name === 'a' && [trialUrl, presenterUrl].includes(t.attrs.href))
-    .map(t => t.attrs.href), [trialUrl, presenterUrl]);
-  assert.match(intro,/仅限公司内网/);
-  assert.match(intro,/自助体验[\s\S]*两个共享账号[\s\S]*选择共享账号/);
-  assert.match(intro,/内部演示[\s\S]*九个模拟岗位[\s\S]*进入演示工作台/);
-  assert.match(hub,/同一账号的使用者可以看到/);
-  assert.doesNotMatch(hub,/复制申请|申请体验账号|首次改密|预约独立账号/);
+  for (const [film,key] of [['city-lighting','night'], ['knowledge','repair'], ['energy-board','energy']]) {
+    assert.ok((await load('videos/' + film + '/index.html')).includes('href="' + base + 'practice/' + key + '/"'));
+  }
   const compare = await load('practice/reconcile/index.html');
   const [orders, receipts] = await Promise.all(['purchase','receipts'].map(async id =>
     (await load('practice/' + id + '.csv')).trim().split(/\r?\n/).slice(1).map(row => row.split(','))));

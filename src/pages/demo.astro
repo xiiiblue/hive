@@ -1,223 +1,88 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Icon from '../components/Icon.astro';
-import TrialLink from '../components/TrialLink.astro';
-import city from '../assets/scenes/city-lighting.webp';
-import map from '../assets/scenes/handover.webp';
-import sheets from '../assets/scenes/purchase-check.svg';
 import { url } from '../lib/content';
-import { filmBySlug, filmPage, timestamp } from '../lib/videos';
+import { cases, tutorial } from '../lib/experiences';
+import Clock from '@lucide/astro/icons/clock';
+import glass from '../assets/scenes/hive-glass.webp';
 
-const tasks = [
-  {
-    slug: 'work-orders', page: '/practice/', image: map, alt: '地图上标出的三处待跟进工单', title: '工单周报',
-    detail: '从12张工单中找出待办，核对负责人，整理一份交班周报。',
-  },
-  {
-    slug: 'reconcile', page: '/practice/reconcile/', image: sheets, alt: '用放大镜比对采购单和收货记录', title: '采购对账',
-    detail: '采购和收货都登记了30箱。逐单比对两张表，找出需要向仓库核实的差异。',
-  },
-];
+const groups = [
+  ['通用办公', ['orders','reconcile','owner']],
+  ['智慧照明', ['night','repair','energy']],
+] as const;
 ---
-<SiteLayout title="在线体验 · 蜂巢" description="自助体验可用样表练习工单周报和采购对账。内部演示提供九个模拟岗位和三条讲解路线。两个入口仅限公司内网，影片、样表和参考稿可公开查看。">
-  <header class="scene" id="access">
-    <div class="backdrop">
-      <img src={city.src} width={city.width} height={city.height} alt="夜幕下，澄川城区的路灯沿道路向远处延伸" />
-    </div>
+<SiteLayout title="在线体验 · 蜂巢" description="在三只蜜蜂有限公司体验蜂巢。任选一个案例，动手做周报、对账、查灯、复核回单或生成用电看板。">
+  <header class="welcome">
+    <img src={glass.src} width={glass.width} height={glass.height} alt="蜂巢中亮起的一枚金色六边形" />
     <div class="container">
-      <div class="heading">
-        <h1>选择体验方式</h1>
-        <span>仅限公司内网</span>
-      </div>
-      <div class="entrance">
-        <div class="choices">
-          <section id="self-service" aria-labelledby="self-title">
-            <h2 id="self-title"><Icon name="file" size={24}/>自助体验</h2>
-            <p>适合第一次上手。从两个共享账号中选一个，跟着图文步骤，用样表做工单周报或采购对账。</p>
-            <TrialLink class="button">选择共享账号</TrialLink>
-          </section>
-          <section id="presenter" aria-labelledby="presenter-title">
-            <h2 id="presenter-title"><Icon name="workspace" size={24}/>内部演示</h2>
-            <p>适合客户演示和团队培训。可选3、12或20分钟的讲解路线，按需切换九个模拟岗位，复制提示词。</p>
-            <a class="button" href="http://10.10.50.220/demo/" data-presenter target="_blank" rel="noopener noreferrer">进入演示工作台<Icon name="external" size={17}/></a>
-          </section>
-        </div>
-        <div class="help">
-          <p>同一账号的使用者可以看到彼此的对话和文件。请只用模拟资料，不要修改密码。</p>
-          <details>
-            <summary>首次使用说明<Icon name="chevron" size={15}/></summary>
-            <ol>
-              <li>自助体验时，选一个空闲账号。内部演示时，按路线或岗位选择账号。</li>
-              <li>复制工号和密码，打开员工工作台登录。换岗位前请先退出当前账号。</li>
-              <li>自助体验请在下方打开练习，下载样表，按步骤上传并发送请求。内部演示请跟着演示工作台上的步骤操作。</li>
-              <li>完成后下载自己的成果，退出员工工作台。</li>
-            </ol>
-            <p>无法接入公司内网时，可先看下方的影片和参考稿，或<a href="https://www.telchina.com.cn/lxwm" target="_blank" rel="noopener noreferrer">联系泰华智慧</a>。</p>
-          </details>
-        </div>
-      </div>
+      <h1>亲手体验蜂巢</h1>
+      <p>三只蜜蜂有限公司是一家虚构的路灯运维企业。<br/>任选一件工作，跟着教程试一试。</p>
+      <small>教程与参考结果公开可看，登录工作台需连接公司内网。</small>
     </div>
   </header>
-
-  <section class="container" id="tasks" aria-labelledby="tasks-title">
-    <div class="intro">
-      <h2 id="tasks-title">公开练习</h2>
-      <p>无需登录即可观看影片、下载样表和参考稿。</p>
-    </div>
-    {tasks.map(({slug, page, image, alt, title, detail}) => {
-      const film = filmBySlug(slug);
-      return <article>
-        <a class="watch" href={filmPage(film)} aria-label={'观看' + title + '影片，时长' + timestamp(film.seconds)}>
-          <img src={image.src} width={image.width} height={image.height} alt={alt} />
-          <span><Icon name="play" size={12}/>{timestamp(film.seconds)}</span>
-        </a>
-        <div>
-          <h3>{title}</h3>
-          <p>{detail}</p>
-        </div>
-        <a class="exercise" href={url(page)} aria-label={'打开练习：' + title}>打开练习<Icon name="arrow" size={17}/></a>
-      </article>
-    })}
-  </section>
+  <div class="container catalog">
+    {groups.map(([label, keys]) => <section>
+      <h2>{label}</h2>
+      <div class="grid">
+        {keys.map(key => {
+          const {image,alt,title,question,minutes,feature} = cases[key];
+          return <a href={url(tutorial(key))} data-case={key}>
+            <div class="cover"><img src={image.src} width={image.width} height={image.height} alt={alt}/></div>
+            <div class="copy">
+              <h3>{title}<Icon name="arrow" size={20}/></h3>
+              <p>{question}</p>
+              <div class="meta">{feature}<span><Clock size={14} aria-hidden="true"/>约{minutes}分钟</span></div>
+            </div>
+          </a>
+        })}
+      </div>
+    </section>)}
+    <p class="note">没有内网也可以下载样表、看影片或阅读示例。需要预约演示，可<a href="https://www.telchina.com.cn/lxwm" target="_blank" rel="noopener noreferrer">联系泰华智慧</a>。</p>
+  </div>
 </SiteLayout>
 
 <style>
-  .scene {
-    --inset: clamp(26px, 3vw, 44px);
-    position: relative;
-    isolation: isolate;
+  .welcome { position:relative; isolation:isolate; overflow:hidden; background:#111213; color:white; padding-block:clamp(32px,3.4vw,52px); }
+  .welcome img { position:absolute; z-index:-1; inset:0 0 0 auto; width:65%; height:100%; object-fit:cover; object-position:60% 52%; mask-image:linear-gradient(90deg,transparent,#000 60%); }
+  h1 { color:inherit; font-size:clamp(2rem,3.65vw,3.5rem); margin-bottom:14px; }
+  .welcome p { color:#efefef; line-height:1.75; }
+  .welcome small { color:#fadd96; display:block; margin-top:14px; font-size:.88rem; }
+  .catalog { padding-block:clamp(30px,3vw,50px) 54px; }
+  section + section { margin-top:clamp(36px,3.3vw,54px); }
+  h2 { font-size:clamp(1.4rem,2vw,1.75rem); margin-bottom:20px; }
+  .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2vw,30px); }
+  .grid a { display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--paper); box-shadow:var(--shadow-xs); transition:box-shadow .2s,border-color .2s; }
+  .grid a:hover { box-shadow:var(--shadow); border-color:var(--line-strong); }
+  .cover { overflow:hidden; aspect-ratio:2.28; background:#0f2634; }
+  .cover img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .35s; }
+  .grid a:hover img { transform:scale(1.035); }
+  .copy { display:flex; flex:1; flex-direction:column; padding:clamp(16px,1.65vw,26px); }
+  h3,.meta,.meta span { display:flex; align-items:center; gap:6px; }
+  h3,.meta { justify-content:space-between; }
+  h3 { font-size:clamp(1.16rem,1.6vw,1.36rem); }
+  .grid a:hover h3 { color:var(--accent); }
+  .copy p { color:var(--muted); margin:9px 0 18px; font-size:.96rem; text-wrap:pretty; }
+  .meta { margin-top:auto; font-size:.83rem; color:var(--accent); font-weight:550; }
+  .meta span,.note { color:var(--muted); font-weight:400; }
+  .note { margin-top:36px; font-size:.9rem; }
+  .note a { text-decoration:underline; }
+  @media(max-width:960px) {
+    .welcome img { opacity:.65; }
+    .grid { gap:14px; }
+    .cover { aspect-ratio:1.9; }
   }
-  .backdrop {
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 auto;
-    height: clamp(230px, 19vw, 310px);
-    background: #0c1c2a;
-    overflow: hidden;
+  @media(max-width:800px) {
+    .welcome img { width:100%; opacity:.36; }
+    .welcome p { font-size:.95rem; }
+    .grid { grid-template-columns:1fr; }
+    .grid a { display:grid; grid-template-columns:32% 1fr; border-radius:var(--radius-md); }
+    .cover { aspect-ratio:auto; position:relative; }
+    .cover img { position:absolute; }
+    .copy { padding:14px; }
+    .copy p { font-size:.89rem; margin:6px 0 12px; }
+    h3 { font-size:1.08rem; }
+    h2 { margin-bottom:14px; }
+    .meta { font-size:.76rem; }
   }
-  .backdrop img {
-    display: block;
-    width: 72%;
-    height: 100%;
-    margin-left: auto;
-    object-fit: cover;
-    object-position: 50% 73%;
-    mask-image: linear-gradient(90deg, transparent, #000 56%);
-  }
-  .heading, .choices h2, .intro, .exercise, summary, .watch span {
-    display: flex;
-    align-items: center;
-  }
-  .heading {
-    gap: 20px;
-    color: white;
-    padding-block: clamp(38px, 4vw, 66px);
-  }
-  h1 { font-size: clamp(2rem, 3.3vw, 3.2rem); color: inherit; }
-  .heading span {
-    font-size: .88rem;
-    border-left: 1px solid #ffffff55;
-    padding-left: 20px;
-    color: #f7e3ae;
-  }
-  .entrance {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background: var(--paper);
-    box-shadow: 0 10px 32px -16px #0c1c2a30;
-  }
-  .choices {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-block: var(--inset);
-  }
-  .choices section { padding-inline: var(--inset); display: flex; flex-direction: column; align-items: flex-start; }
-  .choices section + section { border-left: 1px solid var(--line); }
-  .choices h2 { gap: 12px; font-size: clamp(1.35rem, 1.8vw, 1.65rem); }
-  .choices h2 :global(svg) { color: var(--accent); }
-  p, li { color: var(--muted); text-wrap: pretty; }
-  .choices p { max-width: 30em; margin: 14px 0 24px; flex: 1; }
-  .choices :global(.button) { min-width: 174px; background: var(--honey); border-color: transparent; }
-  .choices :global(.button:hover) { background: #ffcf4b; }
-  .help {
-    margin-inline: var(--inset);
-    padding-block: 16px;
-    border-top: 1px solid var(--line);
-    font-size: .875rem;
-    position: relative;
-  }
-  .help > p { padding-right: 10em; }
-  .help a { text-decoration: underline; color: var(--ink-secondary); }
-  summary {
-    position: absolute;
-    right: 0;
-    top: 16px;
-    gap: 4px;
-    cursor: pointer;
-    color: var(--ink-secondary);
-    font-weight: 600;
-    list-style: none;
-  }
-  summary::-webkit-details-marker { display: none; }
-  summary :global(svg) { transform: rotate(90deg); }
-  details[open] summary :global(svg) { transform: rotate(-90deg); }
-  ol { padding-left: 1.5em; margin: 12px 0; }
-  li + li { margin-top: 5px; }
-  #tasks { padding-block: clamp(38px, 4vw, 60px) 64px; }
-  .intro { gap: 18px; align-items: baseline; margin-bottom: 22px; }
-  .intro h2 { font-size: clamp(1.4rem, 2vw, 1.75rem); }
-  .intro p { font-size: .925rem; }
-  article {
-    display: grid;
-    grid-template-columns: clamp(145px, 13vw, 185px) 1fr auto;
-    align-items: center;
-    gap: clamp(18px, 2.3vw, 34px);
-    padding-block: 22px;
-    border-top: 1px solid var(--line);
-  }
-  article p { margin-top: 7px; }
-  .watch { position: relative; overflow: hidden; border-radius: var(--radius-sm); background: #0c1c2a; }
-  .watch img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
-  .watch span {
-    position: absolute;
-    inset: auto auto 7px 7px;
-    gap: 5px;
-    padding: 2px 8px;
-    border-radius: 6px;
-    color: white;
-    background: #08121ed9;
-    font-size: .75rem;
-    font-variant-numeric: tabular-nums;
-  }
-  .watch :global(svg) { fill: currentColor; }
-  .watch:hover span { color: var(--honey); }
-  .exercise { gap: 8px; min-height: 44px; font-size: .95rem; font-weight: 600; }
-  .exercise:hover, summary:hover { color: var(--accent); text-decoration: underline; }
-  @media (max-width: 840px) {
-    .scene { --inset: 22px; }
-    .backdrop { height: 180px; }
-    .backdrop img { width: 100%; mask-image: linear-gradient(90deg, transparent, #0005 65%, #000); }
-    .heading { padding-block: 30px; gap: 12px; }
-    .heading span { padding-left: 12px; font-size: .8rem; }
-    h1 { font-size: 1.7rem; }
-    .choices { grid-template-columns: 1fr; padding: 0 var(--inset); }
-    .choices section { padding: 21px 0; }
-    .choices section + section { border-left: 0; border-top: 1px solid var(--line); }
-    .choices p { max-width: none; font-size: .94rem; margin: 9px 0 14px; line-height: 1.6; }
-    .choices h2 { gap: 8px; font-size: 1.22rem; }
-    .choices h2 :global(svg) { width: 21px; }
-    .help { font-size: .82rem; }
-    .help > p { padding-right: 0; }
-    summary { position: static; padding-block: 8px; }
-    .intro { display: block; margin-bottom: 16px; }
-    .intro p { margin-top: 6px; }
-  }
-  @media (max-width: 620px) {
-    .scene { --inset: 18px; }
-    #tasks { padding-block: 32px; }
-    article { grid-template-columns: 32% 1fr; gap: 4px 14px; align-items: start; padding-block: 18px 10px; }
-    article h3 { font-size: 1.1rem; }
-    article p { font-size: .89rem; line-height: 1.6; }
-    .exercise { grid-column: 2; font-size: .88rem; }
-  }
+  @media(max-width:365px) { .grid a { grid-template-columns:25% 1fr; } }
 </style>

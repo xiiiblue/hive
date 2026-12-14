@@ -1,6 +1,8 @@
 ---
+import type { Scene } from '../lib/experiences';
 import Icon from './Icon.astro';
+interface Props { scene: Scene }
 ---
-<a href="http://10.10.50.220/try/" data-trial target="_blank" rel="noopener noreferrer" class={Astro.props.class}>
-  <slot>立即体验（仅限公司内网）</slot><Icon name="external" size={17}/>
+<a class="button account" href={'http://10.10.50.220/try/#' + Astro.props.scene} data-trial target="_blank" rel="noopener noreferrer">
+  获取体验账号<Icon name="external" size={17}/>
 </a>

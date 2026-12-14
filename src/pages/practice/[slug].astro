@@ -1,0 +1,9 @@
+---
+import { roles } from '../../lib/experiences';
+import Practice from '../../components/Practice.astro';
+
+export function getStaticPaths() {
+  return Object.keys(roles).map(slug => ({ params:{slug} }));
+}
+---
+<Practice roleKey={Astro.params.slug as keyof typeof roles}/>
