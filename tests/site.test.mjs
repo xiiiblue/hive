@@ -616,12 +616,12 @@ test('手册使用统一翻页，首页、页脚和影片给出对应的下一�
 
 test('六项练习使用模拟资料，不索要凭据。保留原始登记、核对方向和待查状态', async () => {
   const load = file => readFile(path.join(dist,file),'utf8');
-  const weekly = await load('practice/weekly-report.htm');
-  assert.match(weekly, /^<!doctype html>/i);
-  assert.match(weekly, /@media print/);
-  assert.doesNotMatch(weekly, /<script|<iframe/i);
-  assert.equal(weekly.match(/<tbody>([\s\S]*?)<\/tbody>/)[1].match(/<tr>/g).length, 12);
-  assert.equal(weekly.match(/<li>/g).length, 3);
+  const weeklyFile = await load('practice/weekly-report.htm');
+  assert.match(weeklyFile, /^<!doctype html>/i);
+  assert.match(weeklyFile, /@media print/);
+  assert.doesNotMatch(weeklyFile, /<script|<iframe/i);
+  assert.equal(weeklyFile.match(/<tbody>([\s\S]*?)<\/tbody>/)[1].match(/<tr>/g).length, 12);
+  assert.equal(weeklyFile.match(/<li>/g).length, 3);
   const workbook = await readFile(path.join(dist,'practice/reconciliation.xlsx'));
   for (const file of ['xl/workbook.xml', 'xl/worksheets/sheet1.xml', 'xl/worksheets/sheet2.xml']) {
     assert.ok(workbook.includes(Buffer.from(file)));
