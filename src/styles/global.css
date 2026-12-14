@@ -361,19 +361,26 @@ small {
 }
 .nav-panel a { padding: 11px 14px; border-radius: 10px; font-size: .92rem; gap: 12px; }
 .nav-panel a:hover, .nav-panel a[aria-current=page], .nav-panel a:focus-visible { background: var(--accent-soft); color: var(--accent); }
-.search-trigger { background: transparent; padding: 8px 0; margin-left: auto; gap: 9px; font-size: .875rem; opacity: .78; }
-.search-trigger:hover { opacity: 1; }
-.search-trigger kbd { font: 500 .72rem/1.7 -apple-system, BlinkMacSystemFont, sans-serif; border: 1px solid #8888; border-radius: 5px; padding: 0 5px; }
-.nav-download {
+.search-trigger, .nav-download {
   gap: 8px;
   padding: 8px 18px;
   border-radius: 99px;
-  color: white;
-  background: var(--ink);
   border: 1px solid transparent;
   font-size: .875rem;
-  transition: background .2s;
+  transition: background-color .2s, border-color .2s, color .2s;
 }
+.search-trigger {
+  margin-left: auto;
+  padding-inline: 16px;
+  color: var(--ink-secondary);
+  background: var(--paper);
+  border-color: var(--line);
+}
+.search-trigger:hover { background: var(--soft); border-color: var(--line-strong); color: var(--ink); }
+.on-dark .search-trigger { color: #fffd; background: transparent; border-color: #ffffff36; }
+.on-dark .search-trigger:hover { background: #ffffff16; border-color: #ffffff54; color: white; }
+.search-trigger kbd { font: 500 .72rem/1.7 -apple-system, BlinkMacSystemFont, sans-serif; border: 1px solid #8885; border-radius: 5px; padding: 0 5px; }
+.nav-download { color: white; background: var(--ink); }
 .on-dark .nav-download { background: #ffffff08; border-color: #ffffff54; }
 .nav-download:is([aria-current],:hover) { color: var(--ink); background: var(--honey); }
 .mobile-actions, .mobile-nav { display: none; }

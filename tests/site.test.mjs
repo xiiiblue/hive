@@ -629,6 +629,10 @@ test('六项练习使用模拟资料，不索要凭据。保留原始登记、�
     assert.ok(workbook.includes(Buffer.from(file)));
   }
   const hub = await load('demo/index.html');
+  const banner = tags(hub.match(/<header class="welcome"[^>]*>([\s\S]*?)<\/header>/)[1]).find(t => t.name === 'img');
+  assert.ok(banner?.attrs.src.includes('/_astro/demo-streetlights.'), '在线体验使用独立的路灯街景横幅');
+  const bannerAsset = await readFile(routeFile(banner.attrs.src));
+  assert.ok(bannerAsset.length < 200000 && !bannerAsset.equals(await readFile(path.join(root,'src/assets/scenes/hive-glass.webp'))));
   const cards = tags(hub).filter(t => 'data-case' in t.attrs);
   assert.deepEqual(cards.map(t => t.attrs['data-case']), Object.keys(sceneNames));
   assert.match(hub,/通用办公[\s\S]*智慧照明/);
