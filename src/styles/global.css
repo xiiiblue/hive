@@ -489,7 +489,7 @@ small {
 /* 页脚 */
 .site-footer {
   border-top: 1px solid var(--line);
-  padding-top: 60px;
+  padding-top: 42px;
   background: var(--bg-subtle);
 }
 
@@ -497,7 +497,7 @@ small {
   display: grid;
   grid-template-columns: 1.65fr 1fr 1fr 1fr;
   gap: 48px;
-  padding-bottom: 52px;
+  padding-bottom: 36px;
 }
 
 .footer-intro > p {
@@ -505,7 +505,7 @@ small {
   font-weight: 550;
   color: var(--ink-secondary);
   line-height: 1.7;
-  margin-top: 18px;
+  margin-top: 14px;
 }
 
 .footer-label {
@@ -514,7 +514,7 @@ small {
   font-weight: 680;
   letter-spacing: 0.05em;
   color: var(--ink);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .footer-grid > div:not(:first-child) > a {
@@ -524,7 +524,7 @@ small {
   width: fit-content;
   font-size: 0.875rem;
   color: var(--muted);
-  margin-top: 10px;
+  margin-top: 5px;
   transition: color 0.15s ease;
 }
 
@@ -538,7 +538,7 @@ small {
   align-items: center;
   flex-wrap: wrap;
   gap: 16px 32px;
-  padding-block: 22px 32px;
+  padding-block: 16px 20px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.8rem;
@@ -548,11 +548,10 @@ small {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 18px;
+  gap: 6px 24px;
 }
 
 .footer-meta a {
-  margin-left: 6px;
   color: var(--ink-secondary);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1674,19 +1673,24 @@ body:has(dialog[open]) { overflow: hidden; }
   }
   .footer-grid {
     grid-template-columns: 1.3fr 1fr 1fr;
+    row-gap: 20px;
+  }
+  .footer-label {
+    margin-bottom: 8px;
+  }
+  .footer-grid > div:not(:first-child) > a {
+    margin-top: 0;
+    min-height: 32px;
   }
   .footer-grid > div:last-child {
     grid-column: 2 / -1;
     display: flex;
-    gap: 18px;
+    gap: 8px 18px;
     flex-wrap: wrap;
   }
   .footer-grid > div:last-child .footer-label {
     width: 100%;
     margin-bottom: 0;
-  }
-  .footer-grid > div:last-child > a {
-    margin-top: 0;
   }
 }
 
@@ -1749,12 +1753,12 @@ body:has(dialog[open]) { overflow: hidden; }
     grid-column: auto;
   }
   .site-footer {
-    padding-top: 42px;
+    padding-top: 32px;
   }
   .footer-grid {
     grid-template-columns: 1fr 1fr;
-    gap: 28px 20px;
-    padding-bottom: 36px;
+    column-gap: 20px;
+    padding-bottom: 24px;
   }
   .footer-intro {
     grid-column: 1 / -1;
@@ -1765,7 +1769,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .footer-bottom {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: 10px;
   }
   .footer-site-info {
     justify-content: flex-start;
