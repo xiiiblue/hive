@@ -22,7 +22,7 @@ export async function checkPractice(page, origin) {
         await page.waitForURL(tutorial);
         assert.equal(await page.locator('a[data-trial]').count(), 1);
         const button = page.locator('a[data-trial]');
-        assert.equal((await button.textContent()).trim(), '获取体验账号');
+        assert.equal((await button.textContent()).trim(), '进入工作台');
         assert.equal(await page.locator('[data-report][open]').count(), 0);
         assert(await page.locator('[data-copy-prompt]').isVisible());
         await page.locator('.help summary').click();
@@ -58,10 +58,10 @@ export async function checkPractice(page, origin) {
       assert.equal(await compare.locator('[data-report][open]').count(), 0);
       assert.equal(await compare.locator('a[href="/hive/videos/reconcile/?t=8"]').count(), 1);
       const inputs = compare.locator('[data-download-sample], [data-download-report]');
-      for (const [i, file] of ['purchase.csv', 'receipts.csv', 'reconciliation.md'].entries()) {
+      for (const [i, file] of ['purchase.csv', 'receipts.csv', 'reconciliation.xlsx'].entries()) {
         const [d] = await Promise.all([page.waitForEvent('download'), inputs.nth(i).click()]);
         assert.deepEqual(await readFile(await d.path()), await readFile('public/practice/' + file));
-        assert.equal(d.suggestedFilename(), ['采购单.csv','收货记录.csv','对账.md'][i]);
+        assert.equal(d.suggestedFilename(), ['采购单.csv','收货记录.csv','采购对账.xlsx'][i]);
       }
       await compare.locator('.help summary').click();
       await compare.locator('.help button').click();
@@ -77,7 +77,7 @@ export async function checkPractice(page, origin) {
       const rows = exercise.locator('[data-orders] tbody tr:visible');
       assert.equal(await rows.count(), 12);
       assert.equal(await exercise.locator('a[href="/hive/videos/work-orders/?t=51"]').count(), 1);
-      for (const [key, file] of [['sample', 'work-orders.csv'], ['report', 'weekly-report.md']]) {
+      for (const [key, file] of [['sample', 'work-orders.csv'], ['report', 'weekly-report.htm']]) {
         const [download] = await Promise.all([
           page.waitForEvent('download'), exercise.locator('[data-download-' + key + ']').click(),
         ]);

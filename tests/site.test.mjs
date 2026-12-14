@@ -616,6 +616,16 @@ test('手册使用统一翻页，首页、页脚和影片给出对应的下一�
 
 test('六项练习使用模拟资料，不索要凭据。保留原始登记、核对方向和待查状态', async () => {
   const load = file => readFile(path.join(dist,file),'utf8');
+  const weekly = await load('practice/weekly-report.htm');
+  assert.match(weekly, /^<!doctype html>/i);
+  assert.match(weekly, /@media print/);
+  assert.doesNotMatch(weekly, /<script|<iframe/i);
+  assert.equal(weekly.match(/<tbody>([\s\S]*?)<\/tbody>/)[1].match(/<tr>/g).length, 12);
+  assert.equal(weekly.match(/<li>/g).length, 3);
+  const workbook = await readFile(path.join(dist,'practice/reconciliation.xlsx'));
+  for (const file of ['xl/workbook.xml', 'xl/worksheets/sheet1.xml', 'xl/worksheets/sheet2.xml']) {
+    assert.ok(workbook.includes(Buffer.from(file)));
+  }
   const hub = await load('demo/index.html');
   const cards = tags(hub).filter(t => 'data-case' in t.attrs);
   assert.deepEqual(cards.map(t => t.attrs['data-case']), Object.keys(sceneNames));
@@ -627,7 +637,10 @@ test('六项练习使用模拟资料，不索要凭据。保留原始登记、�
     assert.equal(cards.find(t => t.attrs['data-case'] === key).attrs.href, target);
     assert.ok(hub.includes(sceneNames[key]));
     const page = await load(file);
-    assert.match(page,/获取体验账号/);
+    assert.match(page,/data-trial[^>]*>\s*进入工作台/);
+    assert.doesNotMatch(page,/获取体验账号|提示连接业务系统/);
+    const prompts = JSON.parse(await readFile('src/lib/trial-questions.json','utf8'));
+    assert.equal(page.match(/<p[^>]*data-practice-prompt[^>]*>(.*?)<\/p>/)[1], prompts[key]);
     assert.match(page,/仅限公司内网[\s\S]*同一账号的使用者可以看到/);
     assert.match(page, /data-copy-prompt/);
     assert.match(page, /data-image-zoom/);
@@ -663,7 +676,8 @@ test('六项练习使用模拟资料，不索要凭据。保留原始登记、�
   assert.match(compare,/两行都保留待核/);
   assert.match(compare,/不能确认货物全部到齐/);
   const weekly = await load('practice/index.html');
-  assert.match(weekly, /另存为“工单周报.md”/);
+  assert.match(weekly, /另存为“工单周报\.html”/);
+  assert.match(compare,/采购对账\.xlsx/);
   assert.match(weekly, /无法据此判定是同一个点位/);
   assert.match(weekly, /表里也没有处置方案/);
   assert.doesNotMatch(compare, /读原片参考稿时请留意/);

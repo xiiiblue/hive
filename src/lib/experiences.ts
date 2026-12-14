@@ -1,3 +1,4 @@
+import questions from './trial-questions.json';
 import orders from '../assets/scenes/handover.webp';
 import reconcile from '../assets/scenes/purchase-check.svg';
 import owner from '../assets/scenes/knowledge.webp';
@@ -10,37 +11,37 @@ export const cases = {
   orders: {
     title: '工单周报', feature: '文件整理', minutes: 5, image: orders, alt: '标有三处待跟进工单的地图',
     question: '周五交班，12张工单里哪些还要跟进？',
-    prompt: '把这份工单整理成一页周报，先列待跟进的单号、路段、问题和负责人，再统计各状态数量和占比。附上原表，另存为“工单周报.md”，给我文件链接。',
+    prompt: questions.orders,
     follow: '滨江路上还有谁在跟进？请给我原表里的工单号和问题。'
   },
   reconcile: {
     title: '采购对账', feature: '多表核对', minutes: 5, image: reconcile, alt: '用放大镜逐行核对采购和收货登记',
     question: '采购和收货都是30箱，为什么还要查？',
-    prompt: '帮我逐单对账，算出收货登记减采购数量的差额。重复或缺失的登记先标待核，不猜实际到货量，不推测表外单号。列出要补查的凭证，另存为“对账.md”，给我文件链接。',
+    prompt: questions.reconcile,
     follow: '帮我写一句给仓库的询问，说明要核对哪些凭证。只起草，不发送。'
   },
   owner: {
     title: '业主周报', feature: '共享空间', minutes: 5, image: owner, alt: '存放项目组核准材料的共享文件夹',
     question: '同一份进展，给班组和给业主怎么写？',
-    prompt: '【在线体验·业主周报】只用共享空间“项目周报”里的巡查、维修、备件三份摘要，写一份内部跟进清单和一份180字以内的业主周报。对外隐去姓名和成本，不承诺未确认的日期。两份草稿都另存到个人目录“体验成果”下的新文件夹，给我文件链接，不发送。',
+    prompt: questions.owner,
     follow: '请把业主周报里的每项进展对应到原文，哪些还需要负责人确认？'
   },
   night: {
     title: '昨夜照明', feature: '业务面板与查询', minutes: 5, image: night, alt: '城市夜幕中沿路亮起的路灯',
     question: '亮灯率99.4%，早班该先查哪段路？',
-    prompt: '【在线体验·昨夜照明】用照明运维查询工具比较12月9日和10日21点的记录。哪里未亮最集中？滨江路先查哪段？区分两晚都未亮和新增的灯杆。只读查询，直接回复。若需工作副本，只能存到个人目录“体验成果”下的新文件夹。',
+    prompt: questions.night,
     follow: '帮我把巡查建议缩成三句话，标出哪些原因还需要现场确认。'
   },
   repair: {
     title: '维修回单复核', feature: '知识库与技能', minutes: 5, image: repair, alt: '等待复核的18号和19号路灯',
     question: '回单写着已维修，就能结案了吗？',
-    prompt: '【在线体验·维修回单复核】请用维修回单复核技能，按照维修质量知识库检查工作空间“今天待办/松林路维修回单.csv”。哪些灯还缺证据？谁跟进？给出条款原文链接，直接回复。',
+    prompt: questions.repair,
     follow: '把还需补交的材料列成一张现场核对清单，不要代填结果。'
   },
   energy: {
     title: '道路用电分析', feature: '生成交互看板', minutes: 8, image: energy, alt: '不同片区街道的照明分布',
     question: '总用电量降了10%，每条路都下降了吗？',
-    prompt: '【在线体验·道路用电分析】用两周用电分析技能，把工作空间“今天待办/道路用电周表.csv”做成可离线打开的HTML看板，能按片区筛选、只看上升道路。在个人目录“体验成果”下另存新文件，给我下载链接。',
+    prompt: questions.energy,
     follow: '要判断是不是节能改造的效果，还需要哪些数据？请按优先级列出。'
   },
 };

@@ -23,7 +23,8 @@ const start = !role && film ? film.chapters[1].start : 0;
 const sample = '/practice/work-orders.csv';
 const report = purchasing ? '/practice/reconciliation.md' : '/practice/weekly-report.md';
 const { image, prompt, question } = info;
-const result = purchasing ? '对账.md' : '工单周报.md';
+const downloadPath = purchasing ? '/practice/reconciliation.xlsx' : '/practice/weekly-report.htm';
+const result = purchasing ? '采购对账.xlsx' : '工单周报.html';
 const caption = role ? '参考结果' : purchasing ? '参考对账稿' : '参考周报';
 const sheets = purchasing ? [
   { name:'采购单.csv', file:'/practice/purchase.csv' },
@@ -45,7 +46,7 @@ const title = role?.title ?? (purchasing ? '采购和收货，逐单核对' : '�
         <div class="intro-text">
           <a class="eyebrow" href={url('/demo/')}>在线体验　/　模拟数据</a>
           <h1>{title}</h1>
-          <p>{question}<br/>{role ? '用' + role.role + '的账号登录，资料已备好。' : '下载样表，保留本页，另开工作台。'}</p>
+          <p>{question}<br/>{role ? '以' + role.role + '身份体验，资料已备好。进入前可以先复制提问。' : '先下载下方样表，再进入工作台。登录前可以复制提问。'}</p>
           <div class="button-row">
             <TrialLink scene={key} />
             {!role && sheets.map(({file, name}) => <a class="watch" href={url(file)} download={name} data-download-sample><Icon name="download" size={17} />{purchasing ? name : '下载工单样表 · CSV'}</a>)}
@@ -62,7 +63,7 @@ const title = role?.title ?? (purchasing ? '采购和收货，逐单核对' : '�
     <div class="exercise container">
       <section class="step">
         <h2><span>01</span>{role?.action ?? '上传样表'}</h2>
-        {role ? <p>{role.how}</p> : <p>首次进入时若提示连接业务系统，可直接跳过。新建对话，点击输入框旁的“＋”，选择“上传文件”。{purchasing ? '在同一条消息里附上刚下载的采购单和收货记录，确认有两个附件。' : '添加刚下载的“本周工单.csv”，确认只有一个附件。'}</p>}
+        {role ? <p>{role.how}</p> : <p>新建对话，点击输入框旁的“＋”，选择“上传文件”。{purchasing ? '在同一条消息里附上刚下载的采购单和收货记录，确认有两个附件。' : '添加刚下载的“本周工单.csv”，确认只有一个附件。'}</p>}
         <a class="inline-link" href={url('/docs/employee/' + manual)}>查看操作手册<Icon size={16} /></a>
         <details class="help">
           <summary>{role?.help ?? '在工作台哪里上传？'}<Icon name="chevron" size={18}/></summary>
@@ -136,13 +137,13 @@ const title = role?.title ?? (purchasing ? '采购和收货，逐单核对' : '�
           </details>
         </> : <>
           <h2><span>03</span>{purchasing ? '逐行回查收货凭证' : '对照原表检查周报'}</h2>
-          <p>点击回复中的“{result}”链接，或在右侧“本次对话”中打开文件。{purchasing ? '核对每笔差额是否按相同方向计算，再找出哪些记录需要仓库确认。' : '检查每种状态的工单数量。筛出“待跟进”的工单，逐一核对编号、位置、问题和负责人。'}</p>
+          <p>下载回复中的“{result}”。{purchasing ? '用Excel打开，先看差额列，再到收货明细中核对两行R21。登记总数相同，能不能确认每笔都到齐？' : '用浏览器打开，核对待办清单和原表明细。打印预览中可以查看交班版式。'}</p>
           {!purchasing && <p class="source-note"><strong>读原片参考稿时请留意</strong>　同一路段有两张工单，无法据此判定是同一个点位。表里也没有处置方案，是否可以复用需要另外核实。</p>}
           <details data-report>
             <summary>查看{caption}<Icon name="chevron" size={18} /></summary>
             <article aria-label={'模拟数据' + caption} set:html={preview.html} />
           </details>
-          <a class="inline-link" href={url(report)} download={result} data-download-report><Icon name="download" size={16} />下载{caption} · Markdown</a>
+          <a class="inline-link" href={url(downloadPath)} download={result} data-download-report><Icon name="download" size={16} />下载{caption} · {purchasing ? "Excel" : "HTML"}</a>
         </>}
         <p class="source-note"><strong>再问一句</strong>　{info.follow}</p>
         <p>需要留存的成果请及时下载。用完请退出工作台，系统每天凌晨归档空闲账号的练习。</p>
