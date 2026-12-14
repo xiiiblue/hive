@@ -648,8 +648,8 @@ test('六项练习使用模拟资料，不索要凭据。保留原始登记、�
     assert.match(page, /data-image-zoom/);
     assert.match(page, /再问一句/);
     if (key === 'owner') assert.match(page, /用户主目录[\s\S]*审核提醒只写在对话里[\s\S]*另存修订稿/);
-    if (key === 'night') assert.match(page, /不能推断东西方向[\s\S]*删去没有依据的行进方向/);
-    if (key === 'repair') assert.match(page, /第三条待核[\s\S]*第四条适用于未复亮[\s\S]*不新增补交材料/);
+    if (key === 'night') assert.match(page, /不能推断东西方向[\s\S]*全域有13盏，滨江片区有5盏，其中滨江路有2盏[\s\S]*删去没有依据的行进方向/);
+    if (key === 'repair') assert.match(page, /第三条待核[\s\S]*第四条适用于未复亮[\s\S]*不能据此判定逾期[\s\S]*不新增补交材料/);
     if (key === 'night') assert.match(page, /培训换题[\s\S]*data-practice-prompt[\s\S]*指出差异并停止/);
     if (key === 'repair') assert.match(prompts[key], /原报修登记.*逐灯说明.*只列待核项.*建议单列/);
     if (['orders', 'reconcile', 'energy'].includes(key)) assert.match(page, /预览区的“下载”/);
