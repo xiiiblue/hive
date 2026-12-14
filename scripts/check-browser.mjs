@@ -158,10 +158,45 @@ try {
   const desktopNav = page.getByRole('navigation', { name: '主导航' });
   assert.deepEqual(await desktopNav.locator('summary,.film-nav,.trial-nav').evaluateAll(nodes =>
     nodes.map(node => node.textContent.trim())), ['产品', '影片', '文档', '在线体验']);
-  await desktopNav.locator('summary').first().click();
+  const productMenu = desktopNav.locator('summary').first();
+  const docsMenu = desktopNav.locator('summary').last();
+  const overview = desktopNav.getByRole('link', { name: '产品概览' });
+  const deployment = desktopNav.getByRole('link', { name: '企业部署' });
+  const docCenter = desktopNav.getByRole('link', { name: '文档中心' });
+  await productMenu.hover();
+  await overview.waitFor();
+  const titleBox = await productMenu.boundingBox();
+  const panelBox = await desktopNav.locator('.nav-panel:visible').boundingBox();
+  const bridgeY = (titleBox.y + titleBox.height + panelBox.y) / 2;
+  await page.mouse.move(titleBox.x + titleBox.width / 2, bridgeY);
+  assert(await desktopNav.locator('.nav-group[open]:hover').count(), '标题与下拉框之间可连续滑入');
+  await deployment.hover();
+  const currentBox = await overview.boundingBox();
+  const hoveredBox = await deployment.boundingBox();
+  assert(hoveredBox.y - currentBox.y - currentBox.height >= 4, '当前页面和悬停项的高亮之间留有空隙');
+  await page.screenshot({ path: resolve(output, 'nav-hover.png'), clip: {
+    x: panelBox.x - 20, y: 0, width: panelBox.width + 40, height: panelBox.y + panelBox.height + 24,
+  } });
+  await docsMenu.hover();
+  await docCenter.waitFor();
+  assert(!await overview.isVisible(), '悬停文档时收起产品');
+  await desktopNav.locator('.trial-nav').hover();
+  await docCenter.waitFor({ state: 'hidden', timeout: 2000 });
+  await productMenu.click();
   assert(await desktopNav.getByRole('link', { name: '功能目录' }).isVisible());
   await page.keyboard.press('Escape');
   assert(!await desktopNav.getByRole('link', { name: '功能目录' }).isVisible());
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  assert(await overview.evaluate(link => link === document.activeElement));
+  await page.keyboard.press('Escape');
+  assert(await productMenu.evaluate(summary => summary === document.activeElement));
+  await desktopNav.locator('.film-nav').hover();
+  await productMenu.hover();
+  await overview.waitFor();
+  await desktopNav.locator('.film-nav').hover();
+  await overview.waitFor({ state: 'hidden', timeout: 2000 });
+  checks.push('主导航悬停展开、连续滑入、高亮间距、切换与移出收起、点击和键盘操作');
   assert.equal(await desktopNav.locator('[aria-current=page]').textContent(), '产品概览');
   await desktopNav.getByRole('link', { name: '下载客户端', exact: true }).click();
   await page.waitForURL(origin + '/hive/downloads/');

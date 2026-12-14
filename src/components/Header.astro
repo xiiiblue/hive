@@ -87,6 +87,34 @@ const filmLink = url('/videos/');
     if (!menu.hidden && !toggle.contains(target) && !menu.contains(target)) setOpen(false);
     for (const group of groups) if (!group.contains(target)) group.open = false;
   }
+  for (const group of groups) {
+    const summary = group.querySelector('summary')!;
+    let closeTimer: number | undefined;
+    let openedByHover = false;
+    group.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      window.clearTimeout(closeTimer);
+      if (group.open || event.buttons) return;
+      closeOutside(group);
+      group.open = true;
+      openedByHover = true;
+    });
+    group.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'mouse' || !group.open) return;
+      // 斜着移向子菜单时，允许鼠标短暂离开。
+      closeTimer = window.setTimeout(() => {
+        // 保留键盘操作中的菜单。按Esc留在标题上的焦点不影响下一次悬停。
+        const focus = group.querySelector(':focus-visible');
+        if (!focus || (openedByHover && focus === summary)) group.open = false;
+      }, 150);
+    });
+    summary.addEventListener('click', event => {
+      window.clearTimeout(closeTimer);
+      // 鼠标移入后紧接着点击，避免原生开关又把菜单收起。
+      if (openedByHover && group.open && event.detail > 0) event.preventDefault();
+      openedByHover = false;
+    });
+  }
   toggle.addEventListener('click', () => setOpen(menu.hidden));
   menu.addEventListener('click', () => setOpen(false));
   document.addEventListener('keydown', event => {

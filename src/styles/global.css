@@ -351,6 +351,8 @@ small {
   position: absolute;
   left: -20px;
   top: calc(100% + 4px);
+  display: grid;
+  row-gap: 6px;
   width: 192px;
   padding: 8px;
   border: 1px solid var(--line);
@@ -359,6 +361,8 @@ small {
   box-shadow: var(--shadow);
   border-radius: 16px;
 }
+/* 让鼠标可以慢慢穿过标题和面板之间的留白。 */
+.nav-panel::before { content: ""; position: absolute; inset: -5px 0 auto; height: 5px; }
 .nav-panel a { padding: 11px 14px; border-radius: 10px; font-size: .92rem; gap: 12px; }
 .nav-panel a:hover, .nav-panel a[aria-current=page], .nav-panel a:focus-visible { background: var(--accent-soft); color: var(--accent); }
 .search-trigger, .nav-download {
