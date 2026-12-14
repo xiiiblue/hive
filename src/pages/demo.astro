@@ -15,8 +15,9 @@ const groups = [
   <header class="welcome">
     <img src={streetlights.src} width={streetlights.width} height={streetlights.height} alt="夜色中，沿街路灯照亮弯道" />
     <div class="container">
-      <h1>亲手体验蜂巢</h1>
-      <p>三只蜜蜂有限公司是一家虚构的路灯运维企业。<br/>任选一件工作，跟着教程试一试。</p>
+      <span class="eyebrow">三只蜜蜂有限公司 <span aria-hidden="true">/</span> 虚构的路灯运维企业</span>
+      <h1>亲手体验<span>蜂巢</span></h1>
+      <p>任选一件工作，跟着教程试一试。</p>
       <small>教程与参考结果公开可看，登录工作台需连接公司内网。</small>
     </div>
   </header>
@@ -42,20 +43,34 @@ const groups = [
 </SiteLayout>
 
 <style>
-  .welcome { position:relative; isolation:isolate; overflow:hidden; background:#111213; color:white; padding-block:clamp(32px,3.4vw,52px); }
+  .welcome {
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    display:grid;
+    align-items:center;
+    min-height:clamp(248px,min(24vw,41svh),390px);
+    padding-block:32px;
+    background:#0b0c0e;
+    color:white;
+  }
   .welcome img {
     position:absolute;
     z-index:-1;
     inset:0 0 0 auto;
-    width:min(65%,940px);
+    width:auto;
+    max-width:82%;
     height:100%;
+    aspect-ratio:3.45;
     object-fit:cover;
     object-position:70% 38%;
-    mask-image:linear-gradient(90deg,transparent,#000 42%);
+    mask-image:linear-gradient(90deg,transparent 8%,#000 43%);
   }
-  h1 { color:inherit; font-size:clamp(2rem,3.65vw,3.5rem); margin-bottom:14px; }
-  .welcome p { color:#efefef; line-height:1.75; }
-  .welcome small { color:#fadd96; display:block; margin-top:14px; font-size:.88rem; }
+  .welcome .eyebrow { display:flex; color:#f6dba4; gap:12px; font-size:.875rem; font-weight:550; }
+  h1 { color:inherit; font-size:clamp(2.5rem,4.6vw,4.75rem); line-height:1.16; letter-spacing:0; margin:18px 0; }
+  h1 span { color:var(--honey); }
+  .welcome p { font-size:clamp(1rem,1.25vw,1.25rem); line-height:1.6; }
+  .welcome small { color:#c8c8ca; display:block; margin-top:10px; font-size:.9rem; }
   .catalog { padding-block:clamp(30px,3vw,50px) 54px; }
   section + section { margin-top:clamp(36px,3.3vw,54px); }
   h2 { font-size:clamp(1.4rem,2vw,1.75rem); margin-bottom:20px; }
@@ -75,14 +90,19 @@ const groups = [
   .meta span,.note { color:var(--muted); font-weight:400; }
   .note { margin-top:36px; font-size:.9rem; }
   .note a { text-decoration:underline; }
-  @media(min-width:1761px) {
+  @media(min-width:1921px) {
     .welcome img {
-      right:calc(50% - 880px);
+      right:calc(50% - 960px);
       mask-image:linear-gradient(90deg,transparent,#000 42% 83%,transparent);
     }
   }
+  @media(min-width:961px) and (max-height:800px) {
+    .welcome { min-height:34svh; padding-block:26px; }
+    h1 { margin:12px 0; }
+  }
   @media(max-width:960px) {
-    .welcome img { mask-image:linear-gradient(90deg,transparent 24%,#000 59%); }
+    .welcome img { max-width:70%; mask-image:linear-gradient(90deg,transparent 33%,#000 64%); }
+    .welcome .eyebrow { font-size:.76rem; gap:8px; letter-spacing:.04em; }
     .grid { gap:14px; }
     .cover { aspect-ratio:1.9; }
   }
@@ -103,12 +123,14 @@ const groups = [
     .welcome img {
       top:auto;
       width:min(100%,540px);
+      max-width:100%;
       height:var(--street-height);
       object-position:84% 35%;
       mask-image:linear-gradient(180deg,transparent,#000 16%),linear-gradient(90deg,transparent,#000 14%);
       mask-composite:intersect;
     }
-    .welcome p, .welcome small { text-wrap:balance; }
+    h1 { font-size:clamp(2.25rem,10vw,3rem); margin:12px 0; }
+    .welcome small { font-size:.86rem; text-wrap:balance; }
   }
   @media(max-width:365px) { .grid a { grid-template-columns:25% 1fr; } }
 </style>
