@@ -648,6 +648,8 @@ test('六项练习使用模拟资料，不索要凭据。保留原始登记、�
     assert.match(page, /data-image-zoom/);
     assert.match(page, /再问一句/);
     if (key === 'owner') assert.match(page, /用户主目录/);
+    if (key === 'night') assert.match(page, /培训换题[\s\S]*data-practice-prompt[\s\S]*指出差异并停止/);
+    if (key === 'repair') assert.match(prompts[key], /原报修登记.*逐灯说明.*只列待核项.*建议单列/);
     if (['orders', 'reconcile', 'energy'].includes(key)) assert.match(page, /预览区的“下载”/);
     assert.doesNotMatch(page, /<details[^>]+open[^>]*data-report|<form\b|type="password"|<iframe\b/);
     if (!['orders','reconcile'].includes(key)) {
