@@ -26,7 +26,7 @@ const filmLink = url('/videos/');
 ---
 <header class:list={['site-header', { 'on-dark': dark }]} id="site-header">
   <div class="nav-wrap container">
-    <a class="brand" href={url('/')} aria-current={current('/')} aria-label="HiveOS蜂巢首页"><Logo /><span>HiveOS</span></a>
+    <a class="brand" href={url('/')} aria-current={current('/')} aria-label="HiveOS蜂巢首页"><Logo dark={dark} /><span>HiveOS</span></a>
     <nav class="desktop-nav" aria-label="主导航">
       {groups.map(({ title, items }, index) => (
         <>

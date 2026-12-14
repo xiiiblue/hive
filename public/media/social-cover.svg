@@ -12,7 +12,7 @@
   <path d="M76 543h1048" stroke="#b2c9e4" stroke-opacity=".22"/>
   <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
     <rect x="72" y="49" width="46" height="46" rx="10" fill="#f8faff"/>
-    <use href="#hive-logo" transform="translate(75 52) scale(.425532)"/>
+    <use href="#hive-logo" transform="translate(73 50) scale(.468085)"/>
     <text x="132" y="82" fill="#f8faff" font-size="31" font-weight="700">蜂巢</text>
     <text x="220" y="80" fill="#b2c9e4" font-size="13" font-weight="600" letter-spacing="3">HIVEOS</text>
     <rect x="76" y="156" width="163" height="29" rx="14.5" fill="#34506f" fill-opacity=".3" stroke="#b2c9e4" stroke-opacity=".3"/>
@@ -26,7 +26,7 @@
     <g filter="url(#shadow)">
       <rect x="736" y="163" width="388" height="302" rx="25" fill="#f8faff"/>
       <path d="M758 225h344" stroke="#dce7ff"/>
-      <use href="#hive-logo" transform="translate(760 183) scale(.265957)"/>
+      <use href="#hive-logo" transform="translate(758 181) scale(.308511)"/>
       <text x="797" y="202" fill="#071c48" font-size="18" font-weight="700">个人工作空间</text>
       <text x="1067" y="201" text-anchor="middle" fill="#56719a" font-size="10">概念示意</text>
       <rect x="758" y="247" width="153" height="118" rx="15" fill="#e8efff"/>

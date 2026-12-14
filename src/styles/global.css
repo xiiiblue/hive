@@ -324,7 +324,6 @@ small {
   border-color: rgb(255 255 255 / 8%);
   color: #fff;
 }
-.on-dark .brand-mark { filter: invert(1) hue-rotate(190deg) brightness(2.12) saturate(1.4); }
 .on-dark .nav-wrap :focus-visible:not(.nav-panel a) { outline-color: var(--honey); }
 .nav-wrap, .brand, .desktop-nav, .desktop-nav a, .nav-group summary, .search-trigger, .mobile-actions {
   display: flex;

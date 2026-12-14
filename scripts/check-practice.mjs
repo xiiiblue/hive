@@ -38,7 +38,8 @@ export async function checkPractice(page, origin) {
         await page.context().route(match,intercept);
         try {
           const [popup] = await Promise.all([page.waitForEvent('popup'), button.click()]);
-          await popup.waitForLoadState('domcontentloaded');
+          // 新窗口可能先报告空白页加载完成，等到目标地址后再核对。
+          await popup.waitForURL(href, { waitUntil: 'domcontentloaded' });
           assert.equal(popup.url(),href);
           assert(await popup.evaluate(() => window.opener === null && !document.referrer));
           await popup.close();

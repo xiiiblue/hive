@@ -6,67 +6,67 @@
   },
   "previews/city-lighting.mp4": {
     "source": "city-lighting.mp4",
-    "sourceHash": "377101cfaa03c692f3a002fa328ae3783adad0dd60a48bb83ea0520f6099cc41",
-    "clipHash": "82ade9583610746903e863ab51170009509218d84c9d503d5c86156e21325002"
+    "sourceHash": "9c6790a03c0cae5608fcc7520ed88d3ecaabc8b4cef8761a42ebb0f3f06c5b41",
+    "clipHash": "ae1e77977fbe940913fc82968552d60891fa274a9647f5cdb1c2be276f587383"
   },
   "previews/data-boundaries.mp4": {
     "source": "data-boundaries.mp4",
-    "sourceHash": "05b62011150360ccc21a5e4ddaf2b2bcb04fce72135f6030df7d1a7d893bfbd4",
-    "clipHash": "ee0903fe99bfa0117f2fcf1316f6f79a53e007a8ffe14183ad11d538aef5c871"
+    "sourceHash": "d4c31157a22e32e8442722c8301638c1d210c3549e113b3acf4df279c977e48a",
+    "clipHash": "9085ef718bfa6fc3ac0ab4156bbc97b7905241da4e018a6ae995681afdc8e6d7"
   },
   "previews/energy-board.mp4": {
     "source": "energy-board.mp4",
-    "sourceHash": "050f089d78013abdcbf320969779efaf2856befb4026a4ba68cbb69aac36b542",
-    "clipHash": "3145acea2990c6ceb24e6d92ff5c6adae046bed97245f161924a6fe4102aa519"
+    "sourceHash": "eb395d47b08440e9f4b8ece50fa9cdb286f7679b65bc8360f1e531b21d9f2a02",
+    "clipHash": "c8f3ffeb2c545a3bff81a66d0cd1d4bb7639604788df11cab7b47c64c222ddfd"
   },
   "previews/knowledge.mp4": {
     "source": "knowledge.mp4",
-    "sourceHash": "3f598a603ef2ce9df809c3241b289588f59ffa6f77dcb124c838728d1ff8e658",
-    "clipHash": "e1352abb9b69c02e5cb60c1b84d8f795d7d7a6e3cecd17a675797485d1de3325"
+    "sourceHash": "48f02c4de4d0044828db8a54c7ab303998c4806c484e40575b0c57c99b04dce1",
+    "clipHash": "b903cb9f22e3465b12e47518ca0915b625cff6994ba79deba04fc4f5bbb5fd4e"
   },
   "previews/memory.mp4": {
     "source": "memory.mp4",
-    "sourceHash": "be7112d9a19797e28cc82c53230776bb5f3eb50407bd9ffbd5226f0124680f7b",
-    "clipHash": "0c8c172c68bb4226cceb5876b26a930f521785a7111eab7c02aa93c1f9aa9525"
+    "sourceHash": "06595d17e01887597433c18f2ab181bfb6db6a50fe5d148f4450d3485f982e95",
+    "clipHash": "a062f360d1f3863cbed01de34b1231bc4b73f80aa3542843f23e0ac6155caa49"
   },
   "previews/mobile.mp4": {
     "source": "mobile.mp4",
-    "sourceHash": "57198f3256e712f271ba3c757029f7dcf277641967b29e835b5f992bbc183ab4",
-    "clipHash": "d81ffdd2f4b76cf96fdb4dc6e01e647610b8477a987361602fd852f296ae3547"
+    "sourceHash": "cf62a64d350e67c567708618abaa874a2d156e5d6595fa3b476da16ea86a039c",
+    "clipHash": "a0f4310f0d85c022f4a049c972485f9c3979bf95042ebd61c3cb860a53051dcc"
   },
   "previews/schedules.mp4": {
     "source": "schedules.mp4",
-    "sourceHash": "2a264143fd354af980b29306edf7c240ab7080d6052686934567f96bcf8057c1",
-    "clipHash": "7dda7c1d35682c33e265d60b7f6d77cdccc8a7b8060c0b1677e46f47dbd687af"
+    "sourceHash": "5fa9e73cbf87cd269e1e44cbd3d22732e233d2ff28aa069fbea87be7b7516c1d",
+    "clipHash": "7dc8731090bde88a8bdc4b36238794cd5c4a56a2dd2ff4adbcbf2c6bb979e7f9"
   },
   "previews/systems.mp4": {
     "source": "systems.mp4",
-    "sourceHash": "b11a6d97629effb655b05c58f3a478c0372c9aabe818bdf7ffbd5dcba99a486c",
-    "clipHash": "85422eedb5b83fca43f009cddf3566565f963d8eb6b3e7adfa59475fbcb3ab19"
+    "sourceHash": "d6ae989caca1d98418f08e4acc3beace7d37268d95de5595a7cf08e9ddacb564",
+    "clipHash": "54d4b60c820a91de5ca3067c378383f8b43ff411c20d095331c1e9bde5ca6af1"
   },
   "previews/team-skills.mp4": {
     "source": "team-skills.mp4",
-    "sourceHash": "e4993abd4954b4a953ae1af67b5ac7afc1cf4a43b0349374fd76628480f38b3d",
-    "clipHash": "c99aac3d900c22e920b14c7ec0dd137da695381648223dd34b52b96d71f2fab8"
+    "sourceHash": "c0e073000d577cc7a2adef5fcefe66c795a189a473678c2885ea5d01cf78ecf2",
+    "clipHash": "e9cacf3a7dadae77f750b2efe09883d39b365e5c09a65e1e47f4b3eb786d44d8"
   },
   "previews/usage-budget.mp4": {
     "source": "usage-budget.mp4",
-    "sourceHash": "cad03b490ba3d8566315ecec2c69a7a2dfcb60d55f3b4a81f57affc16d4a3fbb",
-    "clipHash": "df1a4c37cbd806ef98170eed3ec3f70d66f761ecfc87ba3ff064a2f0ea827503"
+    "sourceHash": "4e8f5698d33e0ce54cb23d596091ab6716182c97aa99272d72da01c40b77aef7",
+    "clipHash": "8f57f0de3c09b3567645f411efaacb6649d2836139b31e0cb36d38f1a4e36b13"
   },
   "previews/wecom-water.mp4": {
     "source": "wecom-water.mp4",
-    "sourceHash": "ee088017a08291d790bae187d5bb0dd921ead6666c01a4afb4f6ccf354b9f67b",
-    "clipHash": "06ea3b77beb83ce7124e04028f9fa23f887455b69e5cccde689098f76563f48a"
+    "sourceHash": "d8c978696baac8f75158592ec5ddcf51b7738f388b04b0c6a554d76f6cf52915",
+    "clipHash": "ef71874ea369cbef8d19bcc75336d196284f3113004837bbee283f9c2e11c4a6"
   },
   "previews/work-orders.mp4": {
     "source": "work-orders.mp4",
-    "sourceHash": "2f531af34cdfec1b4836b71c420bc1691f457e70d344ddb0648637a1f6e0d367",
-    "clipHash": "466df71062a990fba73ef6c01d6a276514eca2436e314a3f8cf4712bd8fdeafa"
+    "sourceHash": "e10ede679571e2f09f0ca98b9010bca73f79779a3106242a9feef778d67e3a2f",
+    "clipHash": "23887fedc6c2bf1b77119be7e120524484487be6fce54c0b0c51d38fbef1318c"
   },
   "previews/reconcile.mp4": {
     "source": "reconcile.mp4",
-    "sourceHash": "4d74f70c5fa4effda599e04021a71e5a1f30bfa681b636982120eee8b759c017",
-    "clipHash": "bb22a75a973305b493b9976ee884d5e82022c9c7e86477d7c3d5e9e1ee905dd9"
+    "sourceHash": "f37c0ecabffab8d5bcd74914b97e3c956474e107369abf13cee6543826fadb48",
+    "clipHash": "77899954b426e4e874a855d4d23f6ae73f4a1b9c51c04017b9e8a5cf705d94ca"
   }
 }

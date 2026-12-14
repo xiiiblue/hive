@@ -5,7 +5,7 @@ import { url } from '../lib/content';
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-intro">
-      <a class="brand" href={url('/')}><Logo /><span>HiveOS</span></a>
+      <a class="brand" href={url('/')}><Logo dark={Astro.url.pathname === url('/videos/')} /><span>HiveOS</span></a>
       <p>蜂巢 · 企业内网员工数字分身平台</p>
     </div>
     <div>

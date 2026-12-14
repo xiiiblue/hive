@@ -186,6 +186,20 @@ test('首页、架构页和产品页展示手册原图的完整正文与样式',
   }
 });
 
+test('首页、影片库和文档页的页头与页脚按背景使用蜂巢Logo', () => {
+  const light = base + 'media/hive-logo.png';
+  const dark = base + 'media/hive-logo-dark.png';
+  for (const [page, expected] of [
+    ['index.html', [dark, light]],
+    ['videos/index.html', [dark, dark]],
+    ['docs/index.html', [light, light]],
+  ]) {
+    const marks = tags(htmlPages.get(path.join(dist, page)))
+      .filter(tag => tag.name === 'img' && tag.attrs.class?.split(/\s+/).includes('brand-mark'));
+    assert.deepEqual(marks.map(tag => tag.attrs.src), expected, page);
+  }
+});
+
 test('所有HTML的站内href和src均能解析，页面片段和图片存在', async () => {
   const ids = new Map();
   const fragmentChecks = [];

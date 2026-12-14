@@ -21,7 +21,8 @@ surface = sk.Surface(W, H)
 cv = surface.getCanvas()
 fonts = sk.FontMgr.RefDefault()
 r = sk.Rect.MakeXYWH
-logo = sk.Image.open(str(root / "public/media/hive-logo.png"))
+logos = [sk.Image.open(str(root / "public/media" / name))
+         for name in ("hive-logo.png", "hive-logo-dark.png")]
 
 
 def ease(t, start, dur=0.6):
@@ -106,15 +107,9 @@ def at(x, y, k=1, angle=0):
 
 def mark(x, y, k=1, dark=True):
     at(x, y, k)
-    if dark:
-        poly([(0, 22), (36, 2), (72, 22), (72, 31), (36, 12), (0, 31)], "ffb900")
-        poly([(0, 33), (10, 39), (10, 56), (34, 70), (34, 81), (0, 61)], white)
-        poly([(72, 33), (62, 39), (62, 56), (38, 70), (38, 81), (72, 61)], white)
-        poly([(36, 20), (55, 31), (55, 51), (36, 62), (17, 51), (17, 31)], "ffbb00")
-    else:
-        cv.drawImageRect(
-            logo, r(-10, -3, 92, 92), sk.SamplingOptions(sk.FilterMode.kLinear)
-        )
+    cv.drawImageRect(
+        logos[int(dark)], r(-12, -7, 96, 96), sk.SamplingOptions(sk.FilterMode.kLinear)
+    )
     cv.restore()
 
 
