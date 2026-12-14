@@ -619,6 +619,8 @@ test('六项练习使用模拟资料，不索要凭据。保留原始登记、�
   const weeklyFile = await load('practice/weekly-report.htm');
   assert.match(weeklyFile, /^<!doctype html>/i);
   assert.match(weeklyFile, /@media print/);
+  assert.match(weeklyFile, /模拟数据/);
+  assert.doesNotMatch(weeklyFile, /下班前/);
   assert.doesNotMatch(weeklyFile, /<script|<iframe/i);
   assert.equal(weeklyFile.match(/<tbody>([\s\S]*?)<\/tbody>/)[1].match(/<tr>/g).length, 12);
   assert.equal(weeklyFile.match(/<li>/g).length, 3);
@@ -645,6 +647,8 @@ test('六项练习使用模拟资料，不索要凭据。保留原始登记、�
     assert.match(page, /data-copy-prompt/);
     assert.match(page, /data-image-zoom/);
     assert.match(page, /再问一句/);
+    if (key === 'owner') assert.match(page, /用户主目录/);
+    if (['orders', 'reconcile', 'energy'].includes(key)) assert.match(page, /预览区的“下载”/);
     assert.doesNotMatch(page, /<details[^>]+open[^>]*data-report|<form\b|type="password"|<iframe\b/);
     if (!['orders','reconcile'].includes(key)) {
       assert.ok(page.match(/<p[^>]*data-practice-prompt[^>]*>(.*?)<\/p>/)[1].startsWith('【在线体验·' + sceneNames[key] + '】'));

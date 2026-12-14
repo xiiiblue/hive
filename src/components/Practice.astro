@@ -76,7 +76,7 @@ const title = role?.title ?? (purchasing ? '采购和收货，逐单核对' : '�
       <section class="step">
         <h2><span>02</span>{role ? '在新对话里提问' : purchasing ? '请蜂巢逐笔对账' : '请蜂巢整理周报'}</h2>
         {role && 'scope' in role && <p>{role.scope}</p>}
-        <p>{role ? '复制整段请求并发送。保留开头的案例名称，方便系统归档练习。' : '确认附件无误，粘贴下方的请求并发送。'}</p>
+        <p>{role ? '复制整段请求并发送，保留开头的案例名以便归档。' : '确认附件无误，粘贴下方的请求并发送。'}等待时可以收起“思考过程”。</p>
         <div class="request">
           <p data-practice-prompt>{prompt}</p>
           <div class="button-row">
@@ -137,7 +137,7 @@ const title = role?.title ?? (purchasing ? '采购和收货，逐单核对' : '�
           </details>
         </> : <>
           <h2><span>03</span>{purchasing ? '逐行回查收货凭证' : '对照原表检查周报'}</h2>
-          <p>下载回复中的“{result}”。{purchasing ? '用Excel打开，先看差额列，再到收货明细中核对两行R21。登记总数相同，能不能确认每笔都到齐？' : '用浏览器打开，核对待办清单和原表明细。打印预览中可以查看交班版式。'}</p>
+          <p>点回复中的“{result}”，再点预览区的“下载”。{purchasing ? '用Excel打开，先看差额列，再到收货明细中核对两行R21。登记总数相同，能不能确认每笔都到齐？' : '若预览显示网页代码，下载后用浏览器打开即可。核对待办和原表明细，用打印预览查看交班版式。'}</p>
           {!purchasing && <p class="source-note"><strong>读原片参考稿时请留意</strong>　同一路段有两张工单，无法据此判定是同一个点位。表里也没有处置方案，是否可以复用需要另外核实。</p>}
           <details data-report>
             <summary>查看{caption}<Icon name="chevron" size={18} /></summary>
