@@ -1,10 +1,13 @@
 ---
 title: 开发业务面板
-description: 用HTML或ZIP交付业务页面，通过异步上下文接口和浏览器直连业务API。
+description: 用HTML或ZIP交付业务页面，调用业务API，预览和下载聊天生成的报表。
 section: developers
 order: 70
-updated: '2026-11-23'
+updated: '2026-12-17'
 sources:
+  - docs/11-手册/07-业务系统集成手册/04-业务面板对接指南.md
+  - examples/panels/report-center/PANEL.md
+  - examples/skills/report-sample/SKILL.md
   - docs/02-设计/02-能力设计/CAP-013-业务面板与个人定制.md
   - docs/02-设计/02-能力设计/CAP-022-业务系统公共属性与统一身份.md
   - packages/http-contracts/src/panel-resources.ts
@@ -18,6 +21,8 @@ sources:
 业务面板把经常查看的数据或操作入口做成员工可直接打开的页面。正常打开企业面板或已保存个人面板，不需要启动聊天、模型或员工Runtime；页面通过浏览器访问自己的业务API。
 
 蜂巢负责页面版本、文件交付和当前员工的上下文；业务网关负责身份检查，业务系统负责数据与操作权限。面板不是一个能上传任意后端程序的应用托管环境。
+
+想把聊天生成的月报放进面板？下方第6节提供[经营报表面板](/examples/report-center.zip)和[生成示例月报Skill](/examples/report-sample.zip)，两个ZIP分别上传。请先核对工作台是否支持`window.hivePanel.files`。
 
 ## 1.准备页面包
 
@@ -146,3 +151,90 @@ Vary: Origin
 员工可保存个人副本后“聊天修改”。副本独立维护，企业更新不会覆盖；关闭编辑保留草稿，保存与历史恢复生成新版本。**员工预览使用真实身份，可能产生真实业务操作**，不要在页面加载时自动发出写请求。
 
 只撤销面板资源不会收回员工已有系统资格，已交付Token最多仍可能有效5分钟；需要立即停止该系统业务身份，应撤销系统资格。出现错误时按[接入排查](/docs/developers/troubleshooting/)定位，不能把“预览已打开”当成业务成功。
+
+## 6.展示工作空间中的报表
+
+[下载经营报表面板](/examples/report-center.zip) · [下载配套Skill](/examples/report-sample.zip)
+
+### 从聊天生成第一份月报
+
+1. 管理员将经营报表ZIP上传为业务面板，将生成示例月报ZIP上传为企业Skill。核对面板的只读目录，发布两个包并把业务系统、面板和Skill分配给测试员工。
+2. 员工在聊天中发送“请使用report-sample生成2026年12月模拟销售报表”。示例仅使用Python标准库，所有金额均为模拟数据。也可以在支持AI副驾的面板中点击“生成示例月报”发起对话。
+3. 等待聊天回复生成成功，打开“经营报表”或点击“刷新”。切换网页里的金额与占比，点开Excel的“说明”工作表，再下载原件。重复生成会另存一组文件。
+4. 接入自己的报表时，让生成脚本和面板使用同一目录。文件写完后再移入目录。面板每次刷新都重新读取，无需重新发布。
+
+### 声明只读目录
+
+在ZIP根目录的`PANEL.md`开头填写以下内容。只需要个人目录时删掉`team`一行。使用团队目录时将占位符替换为实际共享目录ID。
+
+```yaml
+---
+name: report-center
+display_name: 经营报表
+description: 查看聊天生成的月报
+file_directories:
+  sales: ~/reports/sales
+  team: /shared/<共享目录ID>/reports/sales
+---
+```
+
+`~`指登录员工在蜂巢中的主目录。共享目录还要求当前员工是成员。使用专门存放报表的子目录，不能填整个主目录、隐藏根目录或个人技能目录。别名以小写字母开头，可含小写字母、数字、下划线和连字符，最长32个字符，最多16个目录。
+
+**发布前核对目录范围。** 面板脚本及其引用的第三方脚本可以读取声明目录及其子目录的文件内容。此能力仅在已发布的上传面板中开放，管理端静态预览、本地跳转示例、外部网页、个人面板与草稿不提供目录访问。页面脚本不能靠修改调用参数增加目录。
+
+### 在指定区域预览
+
+在面板自己的HTML中预留一个有高度的容器。下面的示例打开第一个可预览文件，下载操作由员工点击按钮触发。
+
+```html
+<button id="save" disabled>下载原件</button>
+<div id="preview" style="height:70vh"></div>
+<script type="module">
+  const files = window.hivePanel.files;
+  const root = 'sales';
+  const preview = document.querySelector('#preview');
+  const save = document.querySelector('#save');
+  try {
+    const page = await files.list({ root, path: '', sort: 'modified_desc' });
+    const file = page.entries.find(item => item.previewType);
+    if (file) {
+      await files.preview(file.path, preview, { root });
+      save.disabled = false;
+      save.onclick = () => files.download(file.path, { root });
+    } else {
+      preview.textContent = '当前页暂无可预览报表';
+    }
+  } catch (error) {
+    preview.textContent = '请检查目录是否已创建、面板是否已发布及当前文件权限。';
+  }
+</script>
+```
+
+### 接口速查
+
+所有方法返回Promise。只声明一个目录时可省略`root`。路径相对于所选目录，直接传中文、空格等原始字符，无需编码。
+
+|调用|结果|
+|---|---|
+|`files.list({root, path, keyword, sort, cursor})`|返回`entries`和`nextCursor`。根目录用空字符串。按名称筛选当前目录，排序可选`name`或默认的`modified_desc`。下一页沿用筛选和排序，将返回的游标传给`cursor`，直到游标为空。|
+|`files.preview(path, container, options)`|容器可传元素或CSS选择器。返回实例支持`open(path)`、`refresh()`和`destroy()`。同一容器再次预览会替换前一份。|
+|`files.download(path, {root})`|下载原件到员工电脑。|
+|`files.readText(path, {root})`|读取UTF-8字符串，最多1MiB。例如用JSON.parse处理报表数据。|
+|`files.readBlob(path, {root})`|读取二进制Blob，最多100MiB。可用于自定义图表和图片。|
+
+每项包含`name`、`path`、`kind`（FILE或DIRECTORY）、`size`（字节）、`modifiedAt`、`extension`和`previewType`。目录可用返回的路径再次列举。预览类型为空的文件仍可下载。
+
+`options`支持`root`、`toolbar`、`fileName`、`download`、`fullscreen`和`zoom`。HTML默认隐藏工具栏，其它格式默认显示。PDF、Word和图片可传初始缩放倍数，例如1.2。全屏取决于浏览器支持。
+
+### 文件格式与限制
+
+|格式|预览方式|
+|---|---|
+|HTML、HTM|每个资源最多20MiB。支持脚本、图表及同目录或下级目录的相对资源。引用脚本、样式、图片和JSON时使用相对路径。离线使用时请把依赖随报告保存。报表独立运行，不能使用面板身份接口。|
+|PDF|最多100MiB。翻页、跳转、缩放和搜索。扫描件没有文字层时只能阅读。|
+|DOCX|最多30MiB。展示正文、图片、表格与分页，字体和版式可能有差异。旧版DOC请下载打开。|
+|XLSX、XLS、CSV、TSV|最多30MiB。切换工作表、调整列宽、搜索和复制单元格。优先显示保存的计算值，未保存结果时显示公式。生成文件时请同时写入公式与计算结果。复杂图表和透视表请查看原件。CSV、TSV使用UTF-8。|
+|PNG、JPEG、GIF、WebP|最多10MiB，可缩放、拖动和旋转。|
+|Markdown、文本和常见代码|最多1MiB。Markdown可切换原文，代码按扩展名高亮。|
+
+预览不会改写文件。超限、加密或解析失败时可下载原件。目录尚未创建时先完成一次报告生成。下载或读取权限失效时，请重新打开面板并检查分配和团队成员资格。
