@@ -13,7 +13,8 @@ import logo from '../assets/scenes/telchina.webp';
     <MotionButton label="背景动画" />
   </div>
   <div class="container">
-    <img class="logo" src={logo.src} width={logo.width} height={logo.height} loading="lazy" alt="泰华智慧" />
+    <span class="logo" role="img" aria-label="泰华智慧"
+      style={{ aspectRatio: `${logo.width} / ${logo.height}`, '--logo': `url("${logo.src}")` }}></span>
     <h2 id="telchina-heading">蜂巢背后的<span>泰华智慧</span></h2>
     <p>从一盏路灯，到一座城市。<br/>二十余年来，泰华智慧深耕城市照明、<span>市政与城市管理。</span><br/>今天，我们把这些经验带进了蜂巢。</p>
     <div class="actions">
@@ -53,9 +54,14 @@ import logo from '../assets/scenes/telchina.webp';
   }
   .scene :global(.motion-control) { position:absolute; bottom:24px; right:clamp(20px,3vw,64px); }
   #telchina[data-still] video { display:none; }
-  .logo { display:block; width:92px; height:auto; margin-bottom:24px; filter:brightness(0) invert(1); }
+  .logo {
+    display:block; width:92px; margin-bottom:24px;
+    background:currentColor;
+    -webkit-mask:var(--logo) center / contain no-repeat;
+    mask:var(--logo) center / contain no-repeat;
+  }
   h2 { color:inherit; font-size:clamp(1.9rem,3.15vw,3.35rem); letter-spacing:.01em; font-weight:640; }
-  h2 span { color:#ffda9c; }
+  .logo,h2 span { color:#ffda9c; }
   p { margin:20px 0 32px; color:#d5e1ec; font-size:clamp(1rem,1.13vw,1.125rem); line-height:1.95; }
   p span { white-space:nowrap; }
   .actions,a { display:flex; align-items:center; }
