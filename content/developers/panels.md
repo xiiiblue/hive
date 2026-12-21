@@ -3,7 +3,7 @@ title: 开发业务面板
 description: 用HTML或ZIP交付业务页面，调用业务API，预览和下载聊天生成的报表。
 section: developers
 order: 70
-updated: '2026-12-17'
+updated: '2026-12-21'
 sources:
   - docs/11-手册/07-业务系统集成手册/04-业务面板对接指南.md
   - examples/panels/report-center/PANEL.md
@@ -216,13 +216,23 @@ file_directories:
 
 |调用|结果|
 |---|---|
-|`files.list({root, path, keyword, sort, cursor})`|返回`entries`和`nextCursor`。根目录用空字符串。按名称筛选当前目录，排序可选`name`或默认的`modified_desc`。下一页沿用筛选和排序，将返回的游标传给`cursor`，直到游标为空。|
+|`files.list({root, path, keyword, sort, cursor, recursiveModifiedAt})`|返回`entries`和`nextCursor`。根目录用空字符串。按名称筛选当前目录，排序可选`name`或默认的`modified_desc`。下一页沿用筛选、排序和递归时间设置，将返回的游标传给`cursor`，直到游标为空。|
 |`files.preview(path, container, options)`|容器可传元素或CSS选择器。返回实例支持`open(path)`、`refresh()`和`destroy()`。同一容器再次预览会替换前一份。|
 |`files.download(path, {root})`|下载原件到员工电脑。|
 |`files.readText(path, {root})`|读取UTF-8字符串，最多1MiB。例如用JSON.parse处理报表数据。|
 |`files.readBlob(path, {root})`|读取二进制Blob，最多100MiB。可用于自定义图表和图片。|
 
 每项包含`name`、`path`、`kind`（FILE或DIRECTORY）、`size`（字节）、`modifiedAt`、`extension`和`previewType`。目录可用返回的路径再次列举。预览类型为空的文件仍可下载。
+
+**按目录内最近一次修改排序**。比如将报表按月份存放，今天改了上个月目录里的日报，希望上个月排在前面，可以这样查询。
+
+```js
+const page = await files.list({ root: 'sales', path: '', sort: 'modified_desc', recursiveModifiedAt: true });
+```
+
+`recursiveModifiedAt`是可选布尔值，默认`false`，此时`modifiedAt`表示文件或目录自身的最后修改时间（UTC）。开启后，目录取自身、所有下级目录和普通文件中最新的修改时间，空目录和文件仍返回自身时间。接口只列出当前层，先列目录再列文件，`modified_desc`按返回的时间在各组内倒序排列。
+
+个人目录和团队目录都支持此参数。每次查询都会扫描匹配目录下的所有层级，跳过符号链接，不修改磁盘时间。文件多时建议缩小查询路径。
 
 `options`支持`root`、`toolbar`、`fileName`、`download`、`fullscreen`和`zoom`。HTML默认隐藏工具栏，其它格式默认显示。PDF、Word和图片可传初始缩放倍数，例如1.2。全屏取决于浏览器支持。
 
