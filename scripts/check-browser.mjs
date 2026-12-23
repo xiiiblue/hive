@@ -49,23 +49,18 @@ async function go(path) {
 }
 
 async function checkUniverse() {
-  const nodes = page.locator('[data-node]');
-  assert.equal(await nodes.count(), 7);
-  for (const node of await nodes.all()) {
-    await node.click();
-    const id = await node.getAttribute('href');
-    assert.equal(new URL(page.url()).hash, id);
-    assert.equal(await page.locator('.info article:visible').count(), 1);
-    assert(await page.locator(id).isVisible());
-    const zoom = page.locator(id + ' [data-image-zoom]');
-    if (await zoom.count()) {
-      await zoom.click();
-      await page.locator('#lightbox-image').waitFor();
-      await page.keyboard.press('Escape');
-    }
+  for (const id of ['HiveOS', 'HiveDesktop', 'HiveMobile', 'HiveBridge', 'ACDL', 'HiveFlow', 'HiveFDE']) {
+    const entry = page.locator('#' + id);
+    assert(await entry.locator('p').isVisible(), id + '无需点选即可阅读介绍');
+    assert(await entry.locator('a:visible').count() >= 2, id + '直接展示入口');
   }
-  await page.reload();
-  await page.locator('#HiveFDE:visible').waitFor();
+  const screenshots = page.locator('.universe [data-image-zoom]');
+  assert.equal(await screenshots.count(), 4);
+  for (const button of await screenshots.all()) {
+    await button.click();
+    await page.locator('#lightbox-image').waitFor();
+    await page.keyboard.press('Escape');
+  }
 }
 
 async function checkArchitecture() {

@@ -20,7 +20,7 @@ const groups = [
   ] },
 ];
 const path = Astro.url.pathname;
-const dark = path === url('/') || path === url('/videos/') || path === url('/universe/');
+const dark = path === url('/') || path === url('/videos/');
 const current = (href: string) => path === url(href) ? 'page' :
   (href !== '/' && path.startsWith(url(href))) || (href === '/demo/' && path.startsWith(url('/practice/'))) ? 'location' : undefined;
 const filmLink = url('/videos/');
