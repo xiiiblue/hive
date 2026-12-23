@@ -11,7 +11,7 @@ const dist = path.join(root, 'dist');
 const content = path.join(root, 'content');
 const origin = 'https://www.bluexiii.com';
 const base = '/hive/';
-const mainRoutes = ['/', '/universe/', '/enterprise/', '/practice/', '/practice/reconcile/', '/practice/owner/', '/practice/night/', '/practice/repair/', '/practice/energy/', '/demo/', '/product/', '/capabilities/', '/architecture/', '/handbooks/', '/developers/', '/downloads/', '/library/', '/docs/'];
+const mainRoutes = ['/', '/enterprise/', '/practice/', '/practice/reconcile/', '/practice/owner/', '/practice/night/', '/practice/repair/', '/practice/energy/', '/demo/', '/product/', '/capabilities/', '/architecture/', '/handbooks/', '/developers/', '/downloads/', '/library/', '/docs/'];
 let documents;
 let publicFiles;
 let htmlPages;
@@ -261,7 +261,7 @@ test('搜索索引覆盖站内页面、下载平台、功能锚点、影片章�
   const features = tags(directory).filter(tag => tag.name === 'li' && tag.attrs.class?.split(/\s+/).includes('entry'));
   assert.ok(features.length >= 77, '功能目录至少应保留77项');
   assert.equal(new Set(features.map(tag => tag.attrs.id)).size, features.length, '功能锚点必须唯一');
-  const pages = ['', 'universe/', 'product/', 'architecture/', 'videos/', 'docs/', 'handbooks/', 'developers/', 'library/', 'enterprise/', 'practice/', 'practice/reconcile/', 'practice/owner/', 'practice/night/', 'practice/repair/', 'practice/energy/', 'demo/', 'downloads/'];
+  const pages = ['', 'product/', 'architecture/', 'videos/', 'docs/', 'handbooks/', 'developers/', 'library/', 'enterprise/', 'practice/', 'practice/reconcile/', 'practice/owner/', 'practice/night/', 'practice/repair/', 'practice/energy/', 'demo/', 'downloads/'];
   for (const route of pages) {
     assert.equal(searchEntries.find(item => item.url === base + route)?.section, '页面', '缺少站内页面：' + route);
     assert.ok(htmlPages.has(path.join(dist, route, 'index.html')), '搜索中的页面不存在：' + route);
