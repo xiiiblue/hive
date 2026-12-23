@@ -4,29 +4,7 @@ import DocCards from '../components/DocCards.astro';
 import Icon from '../components/Icon.astro';
 import { url, sectionDocs } from '../lib/content';
 
-const projects = [
-  {
-    name: 'ACDL',
-    category: '协同研发方法',
-    description: '让人与Agent围绕同一个目标协作。从说清需求、确定设计，到完成改动并验证结果。',
-    action: '查看ACDL手册',
-    href: 'https://www.bluexiii.com/acdl/',
-  },
-  {
-    name: 'HiveFlow',
-    category: '自动化开发流水线',
-    description: '跟着一条开发者反馈，看智能体怎样调查问题、修改代码、运行测试，并把结果告诉提出问题的人。',
-    action: '查看HiveFlow案例',
-    href: 'https://www.bluexiii.com/flow/',
-  },
-  {
-    name: 'HiveFDE',
-    category: '业务落地工程方法',
-    description: '面向运行多年的传统行业系统，通过源码实证、四仓治理、一源多端分发与分层验收，把复杂旧业务稳妥装进AI工作台。',
-    action: '查看HiveFDE手册',
-    href: 'https://www.bluexiii.com/fde/',
-  },
-];
+import { projects } from '../lib/projects';
 ---
 <SiteLayout title="研发实践 · 蜂巢" description="了解蜂巢如何用ACDL组织研发、用HiveFlow处理反馈，并阅读产品设计与业务接入案例。">
   <section class="page-intro container">

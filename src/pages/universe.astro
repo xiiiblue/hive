@@ -1,0 +1,185 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Icon from '../components/Icon.astro';
+import FilmCover from '../components/FilmCover.astro';
+import { url } from '../lib/content';
+import { downloads } from '../lib/downloads';
+import { projects } from '../lib/projects';
+import { filmBySlug, filmPage } from '../lib/videos';
+
+const screenshots: Record<string, [string, string, number, number]> = {
+  HiveOS: ['manuals/employee/02-answer-files.png', '工单周报和对话中的文件列表', 1440, 1100],
+  HiveDesktop: ['manuals/employee/06-panel-home.png', '电脑工作台中的工单看板', 1440, 1100],
+  HiveMobile: ['manuals/employee/01-mobile.png', '手机工作台的AI助手和底部菜单', 390, 844],
+  HiveBridge: ['hive-bridge/desktop-environments.png', 'HiveBridge管理多个工作台环境', 2240, 1536],
+};
+
+const clients = downloads.filter(item => item.id !== 'ios').map(item => ({
+  name: item.app, icon: item.icon,
+  category: { desktop: '电脑工作台', android: '手机工作台', bridge: '企业资源发布' }[item.id],
+  description: item.id === 'android' ? '在现场查工单、继续电脑上的对话。Android可安装客户端，iPhone和iPad可使用企业开通的手机网页版。' : item.description,
+  links: [[item.id === 'android' ? '下载Android版' : item.action, '/downloads/#' + item.id], [item.help, item.guide]],
+}));
+const methods = projects.map(item => ({
+  ...item, icon: { ACDL: 'book', HiveFlow: 'code', HiveFDE: 'layers' }[item.name],
+  links: [[item.action, item.href], ...(item.name === 'HiveFDE' ? [['开发者指南', '/developers/']] :
+    [['开源项目', 'https://github.com/xiiiblue/hive-' + (item.name === 'ACDL' ? 'acdl' : 'flow')]])],
+}));
+const nodes = [
+  { name: 'HiveOS', category: '员工数字分身平台', icon: 'boxes',
+    description: '每位员工都有自己的AI工作空间。把工单交给蜂巢整理成周报，到了现场，还能用手机接着问哪几单需要跟进。',
+    links: [['了解产品', '/product/'], ['文档中心', '/docs/']] },
+  ...clients, ...methods,
+];
+// 电脑、手机和发布工具在左，研发方法在右。
+const coords = [[50,50],[30,16],[10,50],[30,84],[70,16],[90,50],[70,84]];
+const films = ['work-orders','mobile','team-skills'].map(slug => filmBySlug(slug));
+---
+<SiteLayout title="蜂巢宇宙 · HiveOS" description="从一张全景图认识HiveOS、电脑与手机工作台、HiveBridge和三种研发实践。看蜂巢怎样把12张工单整理成一份周报。">
+  <section class="sky" aria-labelledby="universe">
+    <div class="container stage">
+      <div class="intro">
+        <h1 id="universe">蜂巢宇宙</h1>
+        <p>员工用什么工具处理业务？研发团队怎样把新功能交到员工手里？点选图中的项目，了解它们如何配合。</p>
+      </div>
+      <nav class="map" aria-label="探索蜂巢产品与研发实践">
+        <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <g stroke="#efb95f" stroke-width=".12">
+            <circle cx="50" cy="50" r="39.7" opacity=".42"/>
+            <circle cx="50" cy="50" r="46" stroke-dasharray=".15 1.35" stroke-width=".4" opacity=".5"/>
+            <circle cx="50" cy="50" r="26" opacity=".22"/>
+            <circle cx="50" cy="50" r="16" opacity=".5"/>
+            {coords.slice(1).map(([x,y]) => <path d={`M50 50 L${x} ${y}`} opacity=".6"/>)}
+          </g>
+          <g class="orbit" fill="#ffe5ac">
+            <circle cx="50" cy="10.3" r=".58"/><circle cx="50" cy="89.7" r=".4"/>
+            <circle cx="24" cy="50" r=".65"/><circle cx="66" cy="50" r=".45"/>
+          </g>
+        </svg>
+        {nodes.map(({name,icon},i) => (
+          <a href={'#'+name} style={`left:${coords[i][0]}%;top:${coords[i][1]}%`} data-node>
+            <span>{i ? <Icon name={icon} size={24}/> : <img src={url('/media/hive-logo-dark.png')} width="52" height="52" alt="蜂巢标志" aria-hidden="true"/>}</span>
+            {name}
+          </a>
+        ))}
+      </nav>
+      <div class="info" aria-live="polite">
+        {nodes.map(({name,category,description,links}) => (
+          <article id={name}>
+            <h2>{name}<small>{category}</small></h2>
+            <p>{description}</p>
+            <div class="actions">
+              {links.map(([label,path]) => <a href={path.startsWith('/') ? url(path) : path}>{label}<Icon name={path.startsWith('/') ? 'arrow' : 'external'} size={16}/></a>)}
+              {screenshots[name] && (
+                <button type="button" data-image-zoom="" aria-haspopup="dialog">
+                  看界面<Icon name="expand" size={15}/>
+                  <img hidden src={url('/media/' + screenshots[name][0])} alt={screenshots[name][1]}
+                    width={screenshots[name][2]} height={screenshots[name][3]}/>
+                </button>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="container stories">
+    <h2>看蜂巢怎样工作</h2>
+    <div class="examples">
+      {films.map(film => (
+        <a href={filmPage(film)}>
+          <FilmCover film={film} lazy/>
+          <h3>{film.title}<Icon size={18}/></h3>
+          <p>{film.description}</p>
+        </a>
+      ))}
+    </div>
+    <a class="inline-link" href={url('/practice/')}>用12张模拟工单试做周报<Icon size={17}/></a>
+  </section>
+</SiteLayout>
+
+<script>
+  const nodes = document.querySelectorAll<HTMLAnchorElement>('[data-node]');
+  function select(hash: string) {
+    const match = Array.from(nodes).find(node => node.hash === hash) ?? nodes[0];
+    for (const node of nodes) {
+      node.setAttribute('aria-current', node === match ? 'true' : 'false');
+      document.getElementById(node.hash.slice(1))!.hidden = node !== match;
+    }
+  }
+  nodes.forEach(node => node.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.replaceState(null, '', node.hash);
+    select(node.hash);
+  }));
+  select(location.hash);
+  window.addEventListener('hashchange', () => select(location.hash));
+</script>
+
+<style>
+  .sky {
+    color: white;
+    background: radial-gradient(ellipse at 73% 48%, #41281170, transparent 48%),
+      url('../assets/stars.svg'), #0a0c0f;
+    overflow: hidden;
+  }
+  .stage { display:grid;grid-template-columns: 40% 56%;justify-content:space-between;align-items:center;padding-block:36px; }
+  .intro { align-self:end; }
+  h1 { font-size:clamp(52px,5.5vw,84px);letter-spacing:.03em;color:white;line-height:1.2; }
+  .sky p { color:#c7c8ce;line-height:1.8;font-size:16px;margin:14px 0 0; }
+  .intro p { font-size:clamp(16px,1.32vw,20px);max-width:24em; }
+  .map { grid-column:2;grid-row:1/3;position:relative;aspect-ratio:1;width:100%;max-width:650px;justify-self:center;
+    background:radial-gradient(circle,#ff9f2044,transparent 32%); }
+  .map svg { width:100%;height:100%; }
+  .orbit { transform-origin:center;filter:drop-shadow(0 0 1px #ffb338); }
+  @media(prefers-reduced-motion:no-preference) { .orbit { animation:spin 48s linear infinite; } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .map a { position:absolute;transform:translate(-50%,-50%);font-size:clamp(13px,1.18vw,18px);font-weight:600;
+    display:grid;justify-items:center;gap:7px;text-shadow:0 1px 5px #000; }
+  .map span { width:clamp(48px,4.7vw,68px);aspect-ratio:1;display:grid;place-items:center;
+    border-radius:50%;background:linear-gradient(145deg,#383029,#100f10);border:1px solid #947144;color:#ffcf77;transition:box-shadow .2s; }
+  .map a:first-of-type {font-size:clamp(17px,1.6vw,24px);}
+  .map a:first-of-type span { width:clamp(68px,7vw,104px); }
+  .map a:is(:hover,:focus-visible,[aria-current=true]) { color:#ffd271; }
+  .map a:is(:hover,:focus-visible,[aria-current=true]) span { border-color:#ffc55a;box-shadow:0 0 0 5px #ffbd371c,0 0 36px #ff9f205e,inset 0 0 18px #ffbd3726; }
+  .info { align-self:start;margin-top:32px;min-height:240px; }
+  article { padding-top:24px;border-top:1px solid #ffffff38;scroll-margin-top:100px; }
+  .actions button { display:flex;align-items:center;gap:6px;background:transparent;padding:8px 0;font-size:14px; }
+  .actions button:hover {color:var(--honey);}
+  article h2 { display:flex;align-items:center;gap:16px;color:white;font-size:30px; }
+  small { font-size:14px;font-weight:500;color:#ffcb6b;letter-spacing:0; }
+  .actions { display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:24px 0; }
+  .actions a,h3 { display:flex;align-items:center;gap:8px; }
+  .actions a {font-size:15px;font-weight:600;}
+  .actions a:first-child { padding:11px 17px;background:var(--honey);color:#171309;border-radius:9px; }
+  .actions a:hover {text-decoration:underline;}
+  .stories { padding-block:64px 84px; }
+  .examples {display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:32px 0;}
+  .examples a { border-radius:16px; }
+  h3 { font-size:20px;margin:18px 0 8px; }
+  .examples a:hover h3 {color:var(--accent);}
+  .examples p { font-size:15px;color:var(--muted);line-height:1.75; }
+  @media(max-width:900px) {
+    .stage {display:block;max-width:560px;}
+    h1 {font-size:40px;}
+    .intro p {max-width:none;}
+    .map {width:94%;margin:8px auto;}
+    .info {margin-top:14px;min-height:0;}
+    .examples {grid-template-columns:1fr;}
+    .stories {max-width:560px;padding-block:40px;}
+  }
+  @media(max-width:540px) {
+    .stage {padding-block:26px 8px;}
+    .map a {font-size:12px;gap:4px;}
+    .map span {width:40px;}
+    .map a:first-of-type span {width:56px;}
+    .map img {width:36px;height:36px;}
+    .sky p {font-size:15px;line-height:1.65;margin-top:10px;}
+    article {padding-top:18px;}
+    article h2 {font-size:24px;gap:10px;}
+    small {font-size:12px;}
+    .actions {gap:14px;flex-wrap:wrap;margin-top:16px;}
+    .actions a {font-size:14px;}
+  }
+</style>

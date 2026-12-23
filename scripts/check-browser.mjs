@@ -48,6 +48,26 @@ async function go(path) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '页面无横向溢出：' + path);
 }
 
+async function checkUniverse() {
+  const nodes = page.locator('[data-node]');
+  assert.equal(await nodes.count(), 7);
+  for (const node of await nodes.all()) {
+    await node.click();
+    const id = await node.getAttribute('href');
+    assert.equal(new URL(page.url()).hash, id);
+    assert.equal(await page.locator('.info article:visible').count(), 1);
+    assert(await page.locator(id).isVisible());
+    const zoom = page.locator(id + ' [data-image-zoom]');
+    if (await zoom.count()) {
+      await zoom.click();
+      await page.locator('#lightbox-image').waitFor();
+      await page.keyboard.press('Escape');
+    }
+  }
+  await page.reload();
+  await page.locator('#HiveFDE:visible').waitFor();
+}
+
 async function checkArchitecture() {
   const map = page.locator('.system-atlas');
   assert.equal(await map.locator('.atlas-title').evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)');
@@ -135,12 +155,13 @@ try {
   for (const [path, name] of [
     ['/', 'home'], ['/product/', 'product'], ['/architecture/', 'architecture'],
     ['/handbooks/', 'handbooks'], ['/developers/', 'developers'], ['/docs/', 'docs'],
-    ['/downloads/', 'downloads'], ['/library/', 'library'], ['/enterprise/', 'enterprise'], ['/practice/', 'practice'], ['/demo/', 'demo'], ['/practice/reconcile/', 'reconcile-practice'], ['/videos/', 'videos'], ...filmPages,
+    ['/universe/', 'universe'], ['/downloads/', 'downloads'], ['/library/', 'library'], ['/enterprise/', 'enterprise'], ['/practice/', 'practice'], ['/demo/', 'demo'], ['/practice/reconcile/', 'reconcile-practice'], ['/videos/', 'videos'], ...filmPages,
     ['/docs/employee/02-conversations/', 'employee'], ['/docs/admin/overview/', 'admin'],
     ['/docs/developers/open-api/', 'api'], ['/capabilities/', 'capabilities'],
   ]) {
     await go(path);
     await shot(name + '-desktop');
+    if (name === 'universe') await checkUniverse();
     for (const width of [320, 768, 961, 1151]) {
       await page.setViewportSize({ width, height: 900 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
@@ -260,6 +281,7 @@ try {
   await search.fill('不存在的蜂巢检索词ZZZZ');
   await page.locator('.search-empty strong').getByText('没有找到相关内容', {exact:true}).waitFor();
   for (const [term, path] of [
+    ['蜂巢宇宙', 'universe/'], ['产品全景', 'universe/'],
     ['下载客户端', 'downloads/'], ['快速开始', 'docs/product/get-started/'], ['架构图', 'architecture/'],
     ['功能目录', 'capabilities/'], ['企业部署', 'enterprise/'], ['工单练习', 'practice/'],
     ['HiveDesktop', 'downloads/#desktop'], ['Android', 'downloads/#android'], ['安卓', 'downloads/#android'],
@@ -323,12 +345,13 @@ try {
   for (const [path, name] of [
     ['/', 'home'], ['/architecture/', 'architecture'], ['/handbooks/', 'handbooks'],
     ['/docs/', 'docs'], ['/product/', 'product'], ['/developers/', 'developers'],
-    ['/downloads/', 'downloads'], ['/library/', 'library'], ['/enterprise/', 'enterprise'], ['/practice/', 'practice'], ['/videos/', 'videos'], ...filmPages,
+    ['/universe/', 'universe'], ['/downloads/', 'downloads'], ['/library/', 'library'], ['/enterprise/', 'enterprise'], ['/practice/', 'practice'], ['/videos/', 'videos'], ...filmPages,
     ['/docs/employee/02-conversations/', 'employee'], ['/docs/developers/identity/', 'identity'],
     ['/capabilities/', 'capabilities'],
   ]) {
     await go(path);
     await shot(name + '-mobile');
+    if (name === 'universe') await checkUniverse();
   }
   await go('/');
   assert(await page.locator('#examples').isVisible(), '工作台实景无需展开');
