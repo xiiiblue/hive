@@ -40,6 +40,8 @@ npm run preview -- --port 4328
 
 构建输出在`dist/`。`npm run check`执行Astro类型检查、静态构建及站点测试，核对影片和封面、站内链接、图片、锚点、规范URL、章节导航、完整正文搜索索引和公开内容中的敏感信息形状。依赖检查使用`npm audit --omit=dev --registry=https://registry.npmjs.org`。
 
+本站只在SVGO的依赖范围内锁定`css-select`和`css-what`，让SVG选择器使用已修复的解析库。升级SVGO时，先在分支中移除这两项限制，检查依赖树、审计结果和构建页面，再决定是否仍需保留。
+
 浏览器检查方法见[内容维护](docs/内容维护.md)。本地截图、失败日志和检查记录保存在`.verification/`，不进入Git。静态检查不代替浏览器或真实业务联调。
 
 ## 增补内容
