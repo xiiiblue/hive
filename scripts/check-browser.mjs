@@ -51,12 +51,14 @@ async function go(path) {
 async function checkArchitecture() {
   const map = page.locator('.system-atlas');
   assert.equal(await map.locator('.atlas-title').evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)');
-  for (const key of ['run', 'model', 'knowledge', 'business', 'panel', 'all']) {
+  for (const key of ['run', 'model', 'knowledge', 'business', 'panel', 'pulse', 'all']) {
     const radio = map.locator('input[value="' + key + '"]');
     await radio.locator('+ span').click();
     assert(await radio.isChecked());
     assert(await page.locator('#layer-panel-' + key).isVisible());
     assert.equal(await map.locator('.route-explanation section:visible').count(), 1);
+    assert.equal(await map.locator('.pulse-flow').isVisible(), key === 'pulse' || key === 'all');
+    assert.equal(await map.locator('.atlas-flow').isVisible(), key !== 'pulse');
     const path = {model: '.to-model', knowledge: '.to-knowledge', business: '.to-business', panel: '.flow-bypass'}[key];
     if (path) {
       assert.equal(await map.locator(path).evaluate(el => getComputedStyle(el).opacity), '1', '选中的路径应清晰可见');
@@ -93,6 +95,12 @@ async function openDirectory() {
   const role = diagram.getByRole('combobox', { name: '按角色筛选' });
   await query.waitFor();
   const all = await diagram.locator('.entry:visible').count();
+  await query.fill('HivePulse');
+  const monitor = diagram.locator('.entry:visible');
+  assert.equal(await monitor.count(), 1);
+  await monitor.locator('summary').click();
+  assert.equal(await monitor.locator('a').getAttribute('href'), 'https://www.bluexiii.com/hive/docs/architecture/hive-pulse/');
+  await monitor.locator('summary').click();
   await query.fill('知识库');
   await role.selectOption('admin');
   const matches = diagram.locator('.entry:visible');
@@ -239,6 +247,12 @@ try {
     assert.equal(await page.locator('main .practice-projects a').filter({ hasText: name }).getAttribute('href'), href);
     assert.equal(await page.locator('footer').getByRole('link', { name, exact: true }).getAttribute('href'), href);
   }
+  const pulse = page.locator('.pulse-sample');
+  await pulse.getByText('切换后', { exact: true }).click();
+  assert(await pulse.getByText('无需补发').isVisible());
+  assert(await pulse.getByText('已告警').isVisible());
+  await pulse.getByText('切换中', { exact: true }).click();
+  assert(await pulse.getByText('暂缓提醒').isVisible());
   const desktopHome = page.getByRole('link', { name: 'HiveOS蜂巢首页', exact: true });
   await desktopHome.click();
   await page.waitForURL(origin + '/hive/');
@@ -265,6 +279,7 @@ try {
   await search.fill('不存在的蜂巢检索词ZZZZ');
   await page.locator('.search-empty strong').getByText('没有找到相关内容', {exact:true}).waitFor();
   for (const [term, path] of [
+    ['HivePulse', 'docs/architecture/hive-pulse/'],
     ['下载客户端', 'downloads/'], ['快速开始', 'docs/product/get-started/'], ['架构图', 'architecture/'],
     ['功能目录', 'capabilities/'], ['企业部署', 'enterprise/'], ['工单练习', 'practice/'],
     ['HiveDesktop', 'downloads/#desktop'], ['Android', 'downloads/#android'], ['安卓', 'downloads/#android'],

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="从员工任务出发，分开查看智能体调用模型、查询知识库、访问业务系统和浏览器刷新面板的路径，以及各类数据的去向。">
+  <meta name="description" content="从员工任务出发，分开查看智能体调用模型、查询知识库、访问业务系统和浏览器刷新面板的路径，以及HivePulse如何监控多套蜂巢。">
   <link rel="canonical" href="https://www.bluexiii.com/hive/media/diagrams/system-architecture.html">
   <meta property="og:url" content="https://www.bluexiii.com/hive/media/diagrams/system-architecture.html">
   <link rel="stylesheet" href="diagram-atlas.css">
@@ -21,6 +21,7 @@
       <label><input type="radio" name="hive-route" value="knowledge"><span>查知识库</span></label>
       <label><input type="radio" name="hive-route" value="business"><span>查业务</span></label>
       <label><input type="radio" name="hive-route" value="panel"><span>看面板</span></label>
+      <label><input type="radio" name="hive-route" value="pulse"><span>运维监控</span></label>
     </div>
   </figcaption>
   <div class="atlas-network">
@@ -94,14 +95,28 @@
       </div>
     </div>
     <div class="flow-bypass"><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18v16H3zM3 9h18M10 9v11"/></svg>浏览器中的业务面板<span>直连业务接口<i></i></span><strong>业务系统</strong></div>
+    <section class="pulse-flow" aria-label="多环境运维监控">
+      <div class="pulse-inputs">
+        <div><strong>多套蜂巢实例</strong><small>各环境的只读运行快照</small></div>
+        <div><strong>HiveLaunch发布流程</strong><small>发布脚本通知维护开始与结束</small></div>
+      </div>
+      <div class="path-arrow" aria-hidden="true"></div>
+      <div class="pulse-monitor">
+        <h2><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg><a href="https://www.bluexiii.com/hive/docs/architecture/hive-pulse/">HivePulse</a></h2>
+        <small>独立监控台，按环境判断异常</small>
+      </div>
+      <div class="path-arrow" aria-hidden="true"></div>
+      <div><strong>运维人员</strong><small>通过邮件或企业微信接收告警</small></div>
+    </section>
   </div>
   <div class="route-explanation" aria-live="polite">
     <section class="explain-all" id="layer-panel-all"><h2>谁负责什么</h2><p>员工发起任务，平台安排执行。智能体在员工自己的环境里工作，按需调用模型、查知识或访问业务。进度和结果回到平台，员工可在对话中查看。</p><a href="https://www.bluexiii.com/hive/docs/architecture/overview/">了解详情 ↗</a></section>
-    <section class="explain-run" id="layer-panel-run"><h2>从一条消息到一份周报</h2><p>平台核对员工和业务范围，为本轮任务排队。运行环境管理服务启动或复用员工环境，执行引擎处理工单。平台记录过程，保存到个人目录的周报可在下次引用。</p><a href="https://www.bluexiii.com/hive/docs/architecture/task-lifecycle/">了解详情 ↗</a></section>
-    <section class="explain-model" id="layer-panel-model"><h2>模型能收到什么</h2><p>网关向运行环境管理服务核验本轮访问码，按选定路线转发请求并记录用量。模型会收到提交的内容。平台模型达到已启用的月度硬限额后拒绝新调用，个人模型不占平台预算。</p><a href="https://www.bluexiii.com/hive/docs/architecture/model-gateway/">了解详情 ↗</a></section>
-    <section class="explain-knowledge" id="layer-panel-knowledge"><h2>只查员工获配的资料</h2><p>智能体通过内置工具向平台核心查询。平台按当前任务身份和能力组核对资料范围，返回匹配的内容和来源。员工可以回到原文核对。</p><a href="https://www.bluexiii.com/hive/docs/employee/05-systems-and-channels/">了解详情 ↗</a></section>
+    <section class="explain-run" id="layer-panel-run"><h2>从一条消息到一份周报</h2><p>平台核对员工、业务范围和运行名额。名额已满时排队，等待也计入时限。执行引擎在员工环境中处理工单，可换手机回到原对话查进度和周报。</p><a href="https://www.bluexiii.com/hive/docs/architecture/task-lifecycle/">了解详情 ↗</a></section>
+    <section class="explain-model" id="layer-panel-model"><h2>模型能收到什么</h2><p>网关核验本轮访问码，把请求内容交给选定的模型。一次任务可多次请求，每次尝试分别记账。达到月度硬限额会阻止新的系统模型调用，个人模型另行结算。</p><a href="https://www.bluexiii.com/hive/docs/architecture/model-gateway/">了解详情 ↗</a></section>
+    <section class="explain-knowledge" id="layer-panel-knowledge"><h2>只查员工获配的资料</h2><p>电脑阅读知识库文档时，可从AI副驾引用原文提问。智能体通过内置工具查资料，平台按当前身份和能力组核对可读范围，返回匹配内容和来源。</p><a href="https://www.bluexiii.com/hive/docs/employee/05-systems-and-channels/">了解详情 ↗</a></section>
     <section class="explain-business" id="layer-panel-business"><h2>工单系统决定能看哪些工单</h2><p>技能脚本或获准的只读MCP工具访问业务接口。系统接入蜂巢身份后，可核验面向本系统的短期身份证明，关联员工业务账号，再按本系统权限返回结果。</p><a href="https://www.bluexiii.com/hive/docs/developers/identity/">了解详情 ↗</a></section>
-    <section class="explain-panel" id="layer-panel-panel"><h2>刷新图表不用唤醒智能体</h2><p>员工从工作台打开已获配的业务面板。浏览器里的面板直接请求业务接口，目标系统核验权限并返回数据。查看与刷新不经过模型网关。</p><a href="https://www.bluexiii.com/hive/docs/developers/panels/">了解详情 ↗</a></section>
+    <section class="explain-pulse" id="layer-panel-pulse"><h2>发布时如何告警</h2><p>HivePulse持续采集各环境的状态。发布脚本切换某套蜂巢时，只暂缓这套环境中与切换有关的告警。磁盘空间不足等问题仍会提醒。切换结束后立即复查。</p><a href="https://www.bluexiii.com/hive/docs/architecture/hive-pulse/">查看示例 ↗</a></section>
+    <section class="explain-panel" id="layer-panel-panel"><h2>刷新图表不用唤醒智能体</h2><p>电脑和手机可打开适配本端的企业面板。面板直接请求业务接口，由目标系统核验权限。刷新图表不调用模型。用“问AI”带回问题，确认发送后才发起对话任务。</p><a href="https://www.bluexiii.com/hive/docs/developers/panels/">了解详情 ↗</a></section>
   </div>
   <section class="atlas-persistence">
     <h2>任务结束后，数据留在哪里？</h2>

@@ -86,6 +86,15 @@
 .flow-bypass strong { font-size:14px; }
 .flow-bypass span { flex:auto; display:flex; gap:12px; align-items:center; justify-content:center; font-size:13px; }
 .flow-bypass span::before,.flow-bypass span i { display:block; content:""; border-top:1px dashed; flex:1; }
+.pulse-flow {
+  display:grid; grid-template-columns:2fr 4cqw 1.25fr 4cqw 1fr; align-items:center;
+  gap:1.3cqw; padding-top:22px; margin-top:24px; border-top:1px solid #ffffff26;
+}
+.pulse-inputs { display:grid; grid-template-columns:1fr 1.2fr; gap:14px; }
+.pulse-flow strong { font-size:15px; }
+.pulse-flow small { margin-top:4px; }
+.pulse-monitor { padding:14px; border:1px solid #ffffff36; border-radius:12px; background:#ffffff08; }
+.pulse-monitor .atlas-icon { color:var(--gold); }
 .system-atlas .route-explanation { background:#fff8e9; padding:20px var(--pad); border-bottom:1px solid #f1e7d0; }
 .route-explanation section { display:grid; grid-template-columns:minmax(130px,.85fr) 3.6fr max-content; gap:24px; align-items:center; }
 .route-explanation p { color:#594724; }
@@ -105,6 +114,10 @@
   .system-atlas:has([value=knowledge]:checked) .route-explanation .explain-knowledge { display:grid; }
   .system-atlas:has([value=business]:checked) .route-explanation .explain-business { display:grid; }
   .system-atlas:has([value=panel]:checked) .route-explanation .explain-panel { display:grid; }
+  .system-atlas:has([value=pulse]:checked) .route-explanation .explain-pulse { display:grid; }
+  .system-atlas:has([value=pulse]:checked) :is(.atlas-flow,.flow-bypass),
+  .system-atlas:has(:checked:not([value=all],[value=pulse])) .pulse-flow { display:none; }
+  .system-atlas:has([value=pulse]:checked) .pulse-flow { margin:0; padding:0; border:0; }
   .system-atlas:has(:checked:not([value=all])) :is(.flow-route,.flow-bypass),
   .system-atlas:has([value=panel]:checked) .path-node { opacity:.59; }
   .system-atlas:has([value=model]:checked) .to-model,
@@ -124,6 +137,9 @@
 @container (max-width:960px) {
   .system-atlas .atlas-head { flex-direction:column; align-items:start; }
   .atlas-flow { grid-template-columns:1fr; }
+  .pulse-flow { grid-template-columns:1fr; text-align:center; gap:4px; }
+  .pulse-monitor { justify-self:center; padding-inline:24px; }
+  .pulse-monitor :is(h2,h3) { justify-content:center; }
   .system-atlas:has(:checked:not([value=all])) .route-explanation { order:-1; }
   .system-atlas .atlas-head { order:-2; }
   .flow-sources,.flow-dest { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
@@ -149,6 +165,8 @@
 }
 @container (max-width:620px) {
   .system-atlas .atlas-head { gap:13px; padding-block:18px 12px; }
+  .system-atlas .path-select label:last-child { grid-column:1/-1; }
+  .pulse-inputs { grid-template-columns:1fr; }
   .system-atlas .path-select { display:grid; width:100%; grid-template-columns:repeat(3,1fr); }
   .path-select span { padding:9px 0; }
   .atlas-network { padding-block:18px; }

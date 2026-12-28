@@ -46,7 +46,12 @@ export async function checkHomeMotion(page, go) {
       assert.equal(await visibleLayer(), id);
       await running('#layers', false);
       assert.equal(await layers.locator('.panel:visible').count(), 1);
-      assert.equal(await layers.locator('#layer-info-' + id + ' a:visible').count(), 4);
+      const links = layers.locator('#layer-info-' + id + ' a:visible');
+      assert.equal(await links.count(), id === 'platform' ? 5 : 4);
+      if (id === 'platform') {
+        assert.equal(await links.filter({ hasText: 'HivePulse多环境监控' }).getAttribute('href'),
+          '/hive/capabilities/#功能-HivePulse多环境监控');
+      }
       assert.equal((await layers.boundingBox()).height, initialHeight);
     }
     await layers.locator('input:checked').focus();

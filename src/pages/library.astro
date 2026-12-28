@@ -35,7 +35,7 @@ const projects = [
   },
 ];
 ---
-<SiteLayout title="研发实践 · 蜂巢" description="阅读蜂巢的协同研发、反馈处理、业务接入和多环境发布案例。">
+<SiteLayout title="研发实践 · 蜂巢" description="阅读蜂巢的协同研发、反馈处理、业务接入、多环境发布和监控案例。">
   <section class="page-intro container">
     <span class="eyebrow">方法与案例</span>
     <h1>研发实践</h1>
@@ -51,6 +51,33 @@ const projects = [
       </a>
     ))}
   </div>
+  <section class="container" aria-labelledby="pulse-title">
+    <div class="pulse-example">
+      <div>
+        <span class="card-kicker">多环境监控与告警</span>
+        <h2 id="pulse-title">HivePulse</h2>
+        <p>北区正在发布，南区磁盘快满了。HivePulse会暂缓北区的入口告警，南区的磁盘告警仍会送达。切换发布阶段，看看哪些通知会发出。</p>
+        <a class="inline-link" href={url('/docs/architecture/hive-pulse/')}>了解监控与告警规则<Icon name="arrow" size={16} /></a>
+      </div>
+      <div class="pulse-sample">
+        <div class="sample-head">
+          <span>模拟数据</span>
+          <div role="radiogroup" aria-label="北区发布阶段">
+            <label><input type="radio" name="phase" value="during" checked /><span>切换中</span></label>
+            <label><input type="radio" name="phase" value="after" /><span>切换后</span></label>
+          </div>
+        </div>
+        <table aria-label="模拟环境与告警" aria-live="polite">
+          <tbody>
+            <tr class="during"><th scope="row">北区</th><td>入口暂时不可达</td><td>暂缓提醒</td></tr>
+            <tr class="after"><th scope="row">北区</th><td>入口已恢复</td><td>无需补发</td></tr>
+            <tr><th scope="row">南区</th><td>磁盘已用96%</td><td class="alert">已告警</td></tr>
+            <tr><th scope="row">西区</th><td>服务正常</td><td>无需提醒</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
   <section class="section container">
     <div class="section-heading"><h2>交流文章</h2></div>
     <DocCards docs={sectionDocs('insights')} />
@@ -62,7 +89,29 @@ const projects = [
 </SiteLayout>
 
 <style>
+  .pulse-example {
+    display:grid; gap:24px 6%; align-items:center; margin-top:18px; padding:clamp(16px,3vw,32px);
+    border:1px solid var(--line); border-radius:var(--radius-md); background:var(--bg-subtle);
+  }
+  .pulse-example h2 { font-size:1.5rem; }
+  .pulse-example p { margin:10px 0 14px; font-size:.94rem; color:var(--muted); }
+  .pulse-sample { font-size:clamp(.8rem,2.8vw,.9rem); }
+  .sample-head { display:flex; align-items:center; justify-content:space-between; color:var(--muted); margin-bottom:8px; }
+  .sample-head div { display:flex; background:var(--soft); border-radius:9px; padding:3px; }
+  .sample-head label { cursor:pointer; position:relative; }
+  .sample-head input { position:absolute; width:1px; height:1px; opacity:0; }
+  .sample-head label span { display:block; padding:9px 12px; border-radius:7px; }
+  .sample-head input:checked + span { background:var(--paper); box-shadow:var(--shadow-xs); color:var(--ink); font-weight:650; }
+  .sample-head input:focus-visible + span { outline:2px solid var(--accent); }
+  .pulse-sample table { width:100%; border-collapse:collapse; text-align:left; }
+  .pulse-sample :is(th,td) { border-top:1px solid var(--line); padding:12px 0; }
+  .pulse-sample td:last-child { text-align:right; }
+  .pulse-sample .during td:last-child { color:var(--accent); }
+  .pulse-sample .alert { color:#ad3423; font-weight:600; }
+  .after, .pulse-sample:has([value=after]:checked) .during { display:none; }
+  .pulse-sample:has([value=after]:checked) .after { display:table-row; }
   @media (min-width: 761px) {
+    .pulse-example { grid-template-columns:1fr 1fr; }
     .practice-projects {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
