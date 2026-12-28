@@ -234,6 +234,11 @@ try {
   assert.equal(await desktopNav.locator('[aria-current=page]').textContent(), '研发实践');
   assert.equal(await page.getByRole('main').getByRole('link', { name: /查看ACDL手册/ }).getAttribute('href'), 'https://www.bluexiii.com/acdl/');
   assert.equal(await page.getByRole('main').getByRole('link', { name: /查看HiveFlow案例/ }).getAttribute('href'), 'https://www.bluexiii.com/flow/');
+  for (const [name, path] of [['HiveFDE', 'fde'], ['HiveLaunch', 'launch']]) {
+    const href = 'https://www.bluexiii.com/' + path + '/';
+    assert.equal(await page.locator('main .practice-projects a').filter({ hasText: name }).getAttribute('href'), href);
+    assert.equal(await page.locator('footer').getByRole('link', { name, exact: true }).getAttribute('href'), href);
+  }
   const desktopHome = page.getByRole('link', { name: 'HiveOS蜂巢首页', exact: true });
   await desktopHome.click();
   await page.waitForURL(origin + '/hive/');
@@ -369,7 +374,7 @@ try {
   await menu.click();
   await page.keyboard.press('Escape');
   assert(await menu.isVisible() && !await mobileNav.isVisible());
-  checks.push('桌面与手机均可进入下载和研发实践，iOS指向项目仓库，ACDL和HiveFlow直达官网');
+  checks.push('桌面与手机均可进入下载和研发实践，iOS指向项目仓库，四套方法论直达官网');
   await page.evaluate(() => localStorage.setItem('hive-site-theme', 'dark'));
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.reload();

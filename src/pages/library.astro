@@ -26,9 +26,16 @@ const projects = [
     action: '查看HiveFDE手册',
     href: 'https://www.bluexiii.com/fde/',
   },
+  {
+    name: 'HiveLaunch',
+    category: '持续集成与多环境发布',
+    description: '从一次耗时三小时的发布说起，看看七套环境怎样并行上线，如何缩短停机时间，以及AI怎样接手中断的发布。',
+    action: '查看HiveLaunch手册',
+    href: 'https://www.bluexiii.com/launch/',
+  },
 ];
 ---
-<SiteLayout title="研发实践 · 蜂巢" description="了解蜂巢如何用ACDL组织研发、用HiveFlow处理反馈，并阅读产品设计与业务接入案例。">
+<SiteLayout title="研发实践 · 蜂巢" description="阅读蜂巢的协同研发、反馈处理、业务接入和多环境发布案例。">
   <section class="page-intro container">
     <span class="eyebrow">方法与案例</span>
     <h1>研发实践</h1>
@@ -57,7 +64,7 @@ const projects = [
 <style>
   @media (min-width: 761px) {
     .practice-projects {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>
