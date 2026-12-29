@@ -6,51 +6,176 @@ import { url, sectionDocs } from '../lib/content';
 
 const projects = [
   {
+    id: 'method-acdl',
+    step: '01',
+    ring: '第1环 · 协同研发',
     name: 'ACDL',
     category: '协同研发方法',
-    description: '让人与Agent围绕同一个目标协作。从说清需求、确定设计，到完成改动并验证结果。',
+    scope: '12章正文 · 3篇附录',
+    flowNote: '需求、设计、并行开发与版本验收',
+    description: '把人与Agent的软件协作沉淀为可追溯的工程闭环：谁定目标与边界、文档如何作为唯一事实源、多Agent怎样并行开发与独立验收。',
+    highlights: [
+      '用“收藏会话”贯穿需求、设计、实现到正式版本',
+      '明确ACL实施记录、DFL真实试用与ERL独立评审分工',
+      '附带术语表、登记表状态速查与开源规范模板',
+    ],
     action: '查看ACDL手册',
     href: 'https://www.bluexiii.com/acdl/',
   },
   {
+    id: 'method-flow',
+    step: '02',
+    ring: '第2环 · 自动流转',
     name: 'HiveFlow',
     category: '自动化开发流水线',
-    description: '跟着一条开发者反馈，看智能体怎样调查问题、修改代码、运行测试，并把结果告诉提出问题的人。',
+    scope: '流转规范 · 授权边界',
+    flowNote: '从群内用户反馈到研发交付与回执',
+    description: '跟着一条真实反馈，看智能体如何在授权边界内完成问题分诊、自动调查、修改代码、运行检查，并按阶段把结果回执给提出人。',
+    highlights: [
+      '群内反馈接单、采纳判定与双机分工机制',
+      '细粒度人机授权边界与异常停机保护规则',
+      '面向提出人的分阶段回执与版本公告口径',
+    ],
     action: '查看HiveFlow案例',
     href: 'https://www.bluexiii.com/flow/',
   },
   {
+    id: 'method-fde',
+    step: '03',
+    ring: '第3环 · 业务落地',
     name: 'HiveFDE',
     category: '业务落地工程方法',
-    description: '面向运行多年的传统行业系统，通过源码实证、四仓治理、一源多端分发与分层验收，把复杂旧业务稳妥装进AI工作台。',
+    scope: '14篇手册 · 脱敏实战',
+    flowNote: '复杂旧业务系统接入与四仓治理',
+    description: '面向运行多年的传统行业系统，通过源码实证、四仓治理、一源多端分发与科学评测，把复杂旧业务稳妥装进AI工作台。',
+    highlights: [
+      '从“路灯在线却不亮”看老系统口径核对与源码实证',
+      '知识、技能、面板、方案四仓解耦与一源多端分发',
+      '涵盖脱敏评测降本、调优克制与分层验收方法',
+    ],
     action: '查看HiveFDE手册',
     href: 'https://www.bluexiii.com/fde/',
   },
   {
+    id: 'method-launch',
+    step: '04',
+    ring: '第4环 · 持续发布',
     name: 'HiveLaunch',
     category: '持续集成与多环境发布',
-    description: '从一次耗时三小时的发布说起，看看七套环境怎样并行上线，如何缩短停机时间，以及AI怎样接手中断的发布。',
+    scope: '17篇手册 · 5实验室 · 15排障',
+    flowNote: '多架构CI、多环境并行发布与只读观测',
+    description: '拆解AI时代的持续集成与多环境交付：画出关键路径给CI提速、压缩单站停机窗口、实现断线无状态接手，并联动只读观测守住发版后效。',
+    highlights: [
+      '两档CI提速31.7%且覆盖率零削减的量化实证',
+      '内置5个浏览器互动实验室与15条多环境排障速查',
+      '含HivePulse发版静默专题与15分钟可运行动手包',
+    ],
     action: '查看HiveLaunch手册',
     href: 'https://www.bluexiii.com/launch/',
   },
 ];
+
+const routes = [
+  {
+    question: '想和AI协作做软件，不知如何管需求、文档和验收？',
+    target: 'ACDL',
+    links: [
+      { label: '第1章：认识ACDL', href: 'https://www.bluexiii.com/acdl/chapters/01/' },
+      { label: '第4章：收藏会话完整案例', href: 'https://www.bluexiii.com/acdl/chapters/04/' },
+    ],
+  },
+  {
+    question: '想把群内问题反馈自动流转到研发修复与回执？',
+    target: 'HiveFlow',
+    links: [
+      { label: '流程总览', href: 'https://www.bluexiii.com/flow/read/overview/' },
+      { label: '用户反馈指南', href: 'https://www.bluexiii.com/flow/read/user-guide/' },
+    ],
+  },
+  {
+    question: '要把运行多年的老业务系统稳妥装进AI工作台？',
+    target: 'HiveFDE',
+    links: [
+      { label: '方法论总览', href: 'https://www.bluexiii.com/fde/read/overview/' },
+      { label: '脱敏实战案例', href: 'https://www.bluexiii.com/fde/read/field-case/' },
+    ],
+  },
+  {
+    question: '多架构CI太慢、多环境发版停机久或担心AI中途断线？',
+    target: 'HiveLaunch',
+    links: [
+      { label: '三小时发布复盘', href: 'https://www.bluexiii.com/launch/read/three-hour-night/' },
+      { label: '5个互动实验室', href: 'https://www.bluexiii.com/launch/labs/' },
+      { label: '15条排障速查', href: 'https://www.bluexiii.com/launch/cases/' },
+    ],
+  },
+];
 ---
-<SiteLayout title="研发实践 · 蜂巢" description="阅读蜂巢的协同研发、反馈处理、业务接入、多环境发布和监控案例。">
+<SiteLayout title="研发实践 · 蜂巢" description="阅读蜂巢的四套公开工程方法论（ACDL、HiveFlow、HiveFDE、HiveLaunch）与HivePulse多环境观测案例。">
   <section class="page-intro container">
-    <span class="eyebrow">方法与案例</span>
+    <span class="eyebrow">工程方法论与研发实践</span>
     <h1>研发实践</h1>
-    <p>蜂巢团队如何和智能体一起开发产品？这里记录了我们从讨论需求、修复问题到验证交付的做法。</p>
+    <p>蜂巢在长期人机协同研发、旧业务系统接入和多环境持续交付中，沉淀出四套独立成册的公开方法论，配合多环境只读观测形成完整工程闭环。</p>
   </section>
+
+  <section class="container methodology-map" aria-labelledby="map-title">
+    <div class="map-head">
+      <h2 id="map-title">蜂巢工程方法论四环全景</h2>
+      <p>从确定目标、流转需求、接入业务到多环境发版，四座公开站点分别对应研发交付的不同阶段，可按需直达。</p>
+    </div>
+    <ol class="methodology-flow" aria-label="四环方法论顺序">
+      {projects.map(({ id, step, name, category, flowNote }) => (
+        <li>
+          <a href={`#${id}`}>
+            <span class="flow-step">{step}</span>
+            <strong>{name}</strong>
+            <span class="flow-cat">{category}</span>
+            <small>{flowNote}</small>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
   <div class="container doc-card-grid practice-projects">
-    {projects.map(({ name, category, description, action, href }) => (
-      <a class="doc-card" data-reveal data-spotlight href={href}>
-        <span class="card-kicker">{category}</span>
+    {projects.map(({ id, ring, name, scope, description, highlights, action, href }) => (
+      <a class="doc-card method-card" id={id} data-reveal data-spotlight href={href}>
+        <div class="method-meta">
+          <span class="card-kicker">{ring}</span>
+          <span class="method-scope">{scope}</span>
+        </div>
         <h2>{name}</h2>
         <p>{description}</p>
+        <ul class="method-highlights">
+          {highlights.map((item) => <li>{item}</li>)}
+        </ul>
         <span class="card-bottom">{action}<Icon name="external" size={17} /></span>
       </a>
     ))}
   </div>
+
+  <section class="container scenario-section" aria-labelledby="scenario-title">
+    <div class="scenario-head">
+      <h2 id="scenario-title">按场景选一站开始读</h2>
+      <p>不必从头通读全部四套手册，按你当前面对的工程问题直接进入对应起点。</p>
+    </div>
+    <div class="scenario-grid">
+      {routes.map(({ question, target, links }) => (
+        <article class="scenario-card">
+          <div class="scenario-top">
+            <span class="scenario-badge">{target}</span>
+            <h3>{question}</h3>
+          </div>
+          <div class="scenario-links">
+            {links.map(({ label, href }) => (
+              <a href={href}>{label}<Icon name="external" size={14} /></a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
   <section class="container" aria-labelledby="pulse-title">
     <div class="pulse-example">
       <div>
@@ -78,6 +203,7 @@ const projects = [
       </div>
     </div>
   </section>
+
   <section class="section container">
     <div class="section-heading"><h2>交流文章</h2></div>
     <DocCards docs={sectionDocs('insights')} />
@@ -89,8 +215,189 @@ const projects = [
 </SiteLayout>
 
 <style>
+  .methodology-map {
+    margin-bottom: 24px;
+    padding: clamp(18px, 2.6vw, 28px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+  }
+  .map-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-bottom: 18px;
+  }
+  .map-head h2 { font-size: 1.2rem; font-weight: 650; }
+  .map-head p { font-size: .92rem; color: var(--muted); }
+  .methodology-flow {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .methodology-flow a {
+    display: grid;
+    gap: 4px;
+    height: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    transition: border-color .16s, transform .16s;
+  }
+  .methodology-flow a:hover {
+    border-color: var(--accent-border);
+    transform: translateY(-1px);
+  }
+  .flow-step {
+    font: 650 .78rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--accent);
+    letter-spacing: .04em;
+  }
+  .methodology-flow strong {
+    font-size: 1.06rem;
+    font-weight: 660;
+    color: var(--ink);
+  }
+  .flow-cat {
+    font-size: .84rem;
+    font-weight: 560;
+    color: var(--ink-secondary);
+  }
+  .methodology-flow small {
+    font-size: .82rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .method-card {
+    scroll-margin-top: calc(var(--header-height) + 24px);
+    display: flex;
+    flex-direction: column;
+  }
+  .method-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .method-scope {
+    font-size: .78rem;
+    color: var(--muted);
+    background: var(--soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .method-highlights {
+    margin: 12px 0 18px;
+    padding: 12px 0 0;
+    border-top: 1px dashed var(--line);
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    font-size: .88rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+  .method-highlights li {
+    position: relative;
+    padding-left: 14px;
+  }
+  .method-highlights li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .62em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--honey);
+  }
+  .method-card .card-bottom {
+    margin-top: auto;
+  }
+
+  .scenario-section {
+    margin-top: 28px;
+    padding: clamp(18px, 2.8vw, 30px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--paper);
+  }
+  .scenario-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-bottom: 18px;
+  }
+  .scenario-head h2 { font-size: 1.25rem; font-weight: 650; }
+  .scenario-head p { font-size: .92rem; color: var(--muted); }
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .scenario-card {
+    display: grid;
+    gap: 12px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+  }
+  .scenario-top {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .scenario-badge {
+    font-size: .78rem;
+    font-weight: 650;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .scenario-card h3 {
+    font-size: .98rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .scenario-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .scenario-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: .88rem;
+    font-weight: 560;
+    color: var(--accent);
+  }
+  .scenario-links a:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
   .pulse-example {
-    display:grid; gap:24px 6%; align-items:center; margin-top:18px; padding:clamp(16px,3vw,32px);
+    display:grid; gap:24px 6%; align-items:center; margin-top:28px; padding:clamp(16px,3vw,32px);
     border:1px solid var(--line); border-radius:var(--radius-md); background:var(--bg-subtle);
   }
   .pulse-example h2 { font-size:1.5rem; }
@@ -110,10 +417,24 @@ const projects = [
   .pulse-sample .alert { color:#ad3423; font-weight:600; }
   .after, .pulse-sample:has([value=after]:checked) .during { display:none; }
   .pulse-sample:has([value=after]:checked) .after { display:table-row; }
+
+  @media (min-width: 640px) {
+    .methodology-flow {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .scenario-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   @media (min-width: 761px) {
     .pulse-example { grid-template-columns:1fr 1fr; }
     .practice-projects {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1040px) {
+    .methodology-flow {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 </style>
