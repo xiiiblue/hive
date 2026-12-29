@@ -364,7 +364,20 @@ try {
     assert.equal(await result.textContent(), '5次报警，涉及3盏灯。');
     await action('reset').click();
     assert(await lesson.locator('[data-stage="0"]').isVisible());
+
+    await go('/docs/employee/04-skills/');
+    const screenshots = page.locator('.prose img[src*="/04-learn-"]');
+    assert.equal(await screenshots.count(), 6);
+    const saved = screenshots.nth(3);
+    assert((await saved.boundingBox()).width <= 410);
+    await saved.click();
+    await page.locator('#image-lightbox').waitFor();
+    assert.match(await page.locator('#lightbox-image').getAttribute('src'), /04-learn-saved\.png$/);
+    await page.keyboard.press('Escape');
+    await page.getByRole('link', { name: '使用专题 · 聊天学习与经验复用' }).click();
+    await page.locator('[data-learning-guide]').waitFor();
   }
+  checks.push('员工手册第04章的六张手机原图、保存回执放大和专题链接');
   checks.push('手机和电脑核对九项用法、页内跳转、复制入口、样表宽度和截图放大');
   checks.push('手机和电脑从使用专题进入模拟对话，辨别统计方法、换数据核对、临时改要求、停用和恢复');
   await page.setViewportSize({ width: 1440, height: 1050 });

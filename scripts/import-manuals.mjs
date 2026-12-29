@@ -15,7 +15,11 @@ const hiveBridgeRoot = process.env.HIVE_BRIDGE_SOURCE
 const manualUpdated = { employee: '2026-11-22', admin: '2026-12-12' };
 const diagramUpdated = '2026-12-13';
 // 单独校正章节时保留同册其他章节的日期。
-const chapterUpdated = { 'employee/01-start': '2026-12-13' };
+const chapterUpdated = {
+  'employee/overview': '2026-12-29',
+  'employee/01-start': '2026-12-13',
+  'employee/04-skills': '2026-12-29',
+};
 const diagramDirectory = 'docs/11-手册/01-产品技术手册';
 const diagrams = [
   { source: '蜂巢功能架构与目录.html', file: 'capabilities.html', article: '/capabilities/' },

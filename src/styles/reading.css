@@ -282,6 +282,12 @@
   }
 }
 
+/* 第04章与专题共用手机操作图，手册单图按手机宽度展示。 */
+.doc-content:not([data-learning-guide]) .doc-figure:has(img[src*="/04-learn-"]) {
+  max-width: 409px;
+  margin-inline: auto;
+}
+
 /* 聊天学习专题。首表既是能力对照，也是正文的快速入口。 */
 [data-learning-guide] { container: learning / inline-size; }
 [data-learning-guide] table:first-of-type td:first-child { width: 22%; }

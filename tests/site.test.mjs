@@ -457,6 +457,11 @@ test('聊天学习专题列出九种用法，换表检验时新增和完成的�
   const figures = tags(html).filter(tag => tag.attrs.src?.includes('/04-learn-'));
   assert.equal(figures.length, 6);
   assert.ok(figures.every(tag => tag.attrs.alt));
+  const handbook = htmlPages.get(path.join(dist, 'docs/employee/04-skills/index.html'));
+  const manualImages = tags(handbook).filter(tag => tag.attrs.src?.includes('/04-learn-'));
+  const sources = images => images.map(image => image.attrs.src);
+  assert.equal(new Set(sources(figures)).size, 6);
+  assert.deepEqual(sources(manualImages), sources(figures), '技能手册和专题共用同一组六张原图');
   const csv = tags(html).find(tag => tag.attrs.download === 'weekly-check.csv');
   assert.equal(csv?.attrs.href, base + 'examples/weekly-check.csv');
   const data = await readFile(routeFile(csv.attrs.href), 'utf8');

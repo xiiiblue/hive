@@ -3,7 +3,7 @@ title: "员工工作台操作手册"
 description: "从第一次登录到对话、技能、业务面板和工作资料管理，了解员工工作台的用途和操作。"
 section: employee
 order: 0
-updated: '2026-11-22'
+updated: '2026-12-29'
 sources:
   - "docs/11-手册/04-员工工作台操作手册/README.md"
 ---
@@ -17,7 +17,7 @@ sources:
 |登录、找到入口、切换业务范围，或用手机工作|[入门与工作台导航](/docs/employee/01-start/)|
 |上传文件、选模型、引用知识库资料、查看回答和调试记录|[发起与完成对话](/docs/employee/02-conversations/)|
 |找回聊天、归档、查看执行进度或设置定时任务|[会话管理与自动化](/docs/employee/03-automation/)|
-|试用、安装、制作或共享一套固定做法|[技能广场与技能管理](/docs/employee/04-skills/)|
+|试用、安装或共享技能，保存和复用聊天里的做法|[技能广场与技能管理](/docs/employee/04-skills/)|
 |查看业务工具和知识库，连接聊天软件或配置个人邮箱|[业务系统、知识库与连接](/docs/employee/05-systems-and-channels/)|
 |打开业务看板、设为首页、制作或修改个人面板|[业务面板](/docs/employee/06-panels/)|
 |找文件、浏览团队共享空间或查看运行环境|[工作空间文件与终端](/docs/employee/07-workspace/)|
