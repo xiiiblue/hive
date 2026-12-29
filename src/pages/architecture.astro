@@ -4,27 +4,40 @@ import Icon from '../components/Icon.astro';
 import ManualDiagram from '../components/ManualDiagram.astro';
 import DocCards from '../components/DocCards.astro';
 import { url, sectionDocs } from '../lib/content';
+
+const pillars = [
+  {
+    title: '控制面与执行面分离',
+    text: '平台控制面统一管账号、岗位能力组与调度，每位员工的对话、文件和脚本都在独立隔离的持久工作空间里运行，互不串岗。',
+  },
+  {
+    title: '三条访问路径各守边界',
+    text: '模型请求经网关统一审计，知识库在平台内检索，业务系统经统一身份验证后按原有权限放行；高频业务面板还可直连后端，不经过大模型绕路。',
+  },
+  {
+    title: '只读监控与轻量单节点',
+    text: '面向多套环境提供只读监控HivePulse；日常开发用Docker、生产试点用K3S单节点，部署条件与核对清单详见企业部署页。',
+  },
+];
 ---
-<SiteLayout title="系统架构 · 蜂巢" description="查看蜂巢如何执行员工任务、调用模型、查询知识库和访问业务系统，了解数据保存位置与权限范围。">
+<SiteLayout title="系统架构 · 蜂巢" description="查看蜂巢如何执行员工任务、调用模型、查询知识库和访问业务系统，了解控制面与工作空间隔离以及HivePulse监控设计。">
   <header class="page-intro architecture-intro container">
     <h1>系统架构</h1>
     <a class="inline-link" href={url('/capabilities/')}>查看功能目录<Icon name="arrow" size={16} /></a>
-    <p>切换图中的路径，查看任务如何执行、谁来核对权限、结果保存在哪里，以及HivePulse如何监控多套环境。</p>
+    <p>点选下方架构图里的不同路径，直观查看任务如何执行、谁来把关权限、结果存在哪里，以及HivePulse如何监控多套环境。</p>
   </header>
 
   <div class="container architecture-content">
     <ManualDiagram name="system-architecture">
       <a class="inline-link" href={url('/enterprise/')}>评估企业部署条件<Icon name="arrow" size={16} /></a>
     </ManualDiagram>
-    <dl class="architecture-notes">
-      <div>
-        <dt>管理员职责</dt>
-        <dd>管理员通过岗位能力组分配知识库、工具和业务系统，设置可用模型与预算。员工能查看哪些业务数据，由对应的业务系统决定。</dd>
-      </div>
-      <div>
-        <dt>单节点部署</dt>
-        <dd>Docker用于日常开发和联调，K3S用于单节点适配验证。两种方式都保留员工文件，目前尚未验证多节点高可用。</dd>
-      </div>
+    <dl class="architecture-notes" aria-label="核心架构摘要">
+      {pillars.map(item => (
+        <div>
+          <dt>{item.title}</dt>
+          <dd>{item.text}</dd>
+        </div>
+      ))}
     </dl>
   </div>
 
@@ -56,15 +69,15 @@ import { url, sectionDocs } from '../lib/content';
   }
   .architecture-notes {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px 4%;
-    margin: 20px 0 0;
-    padding-top: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 3%;
+    margin: 22px 0 0;
+    padding-top: 22px;
     border-top: 1px solid var(--line);
     font-size: 0.92rem;
   }
-  .architecture-notes dt { font-weight: 650; }
-  .architecture-notes dd { margin: 4px 0 0; color: var(--muted); }
+  .architecture-notes dt { font-weight: 650; color: var(--ink); }
+  .architecture-notes dd { margin: 6px 0 0; color: var(--muted); line-height: 1.72; }
   @media (max-width: 760px) {
     .architecture-notes { grid-template-columns: 1fr; }
     /* 官网小屏阅读样式单独维护，保留可下载的完整手册原图。 */

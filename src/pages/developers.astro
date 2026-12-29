@@ -9,24 +9,34 @@ const paths = [
     number: '01',
     title: '从业务后端调用智能体',
     label: '开放API',
-    text: '用JSON一次获取结果，或用SSE逐步接收输出。耗时操作可提交为异步任务。每个API密钥都绑定员工、执行引擎和业务范围。',
-    link: 'open-api',
+    text: '支持常规JSON一次拿完结果，也支持SSE流式逐段接收输出；耗时较长的分析可提交为异步任务并查询进度。每把API密钥都绑定对应员工、执行引擎和业务范围。',
+    links: [
+      { label: '阅读开放API指南', href: '/docs/developers/open-api/' },
+      { label: '异步任务指南', href: '/docs/developers/async-runs/' },
+    ],
     code: 'POST /api/openai/v1/chat/completions\nPOST /api/open/v1/runs',
   },
   {
     number: '02',
     title: '让业务系统认识当前员工',
     label: '统一身份',
-    text: '网页使用OIDC完成身份登录；业务网关逐请求核验短期Token，再按自身账号和权限处理。',
-    link: 'identity',
+    text: '网页通过OIDC完成单点登录；业务网关逐请求核验短期Token，再按业务系统自己的账号与角色决定数据范围。',
+    links: [
+      { label: '阅读统一身份指南', href: '/docs/developers/identity/' },
+    ],
     code: 'OIDC + PKCE S256\nPOST /identity/introspect',
   },
   {
     number: '03',
     title: '接入技能、工具和业务面板',
     label: 'Skill · MCP · 面板',
-    text: '用Skill保存做事方法，用MCP提供远程工具，用静态面板组织页面操作。',
-    link: 'skills',
+    text: '用Skill沉淀可复用的做事步骤，用MCP把远程业务能力封装为工具，用静态业务面板把高频查询和工作空间报表直接装进员工工作台。',
+    links: [
+      { label: '开发Skill', href: '/docs/developers/skills/' },
+      { label: '接入MCP工具', href: '/docs/developers/mcp/' },
+      { label: '开发业务面板', href: '/docs/developers/panels/' },
+      { label: '工作空间报表预览', href: '/docs/developers/panel-files/' },
+    ],
     code: 'SKILL.md / scripts / references\nwindow.hivePanel.getSystemContext(...)',
   },
 ];
@@ -41,7 +51,7 @@ const paths = [
     <h1>开发对接</h1>
     <div class="page-intro-bottom">
       <p>
-        从业务系统调用蜂巢，或把现有工具接入员工工作台。按你的任务选择指南，查看接口示例和授权要求。
+        从现有业务系统调用蜂巢，或把企业工具、技能和业务面板接入员工工作台。按你的接入目标选对应指南，查看接口示例与授权要求。
       </p>
       <a class="button primary" href={url('/docs/developers/overview/')}>
         接入快速开始<Icon name="arrow" size={18} />
@@ -59,12 +69,13 @@ const paths = [
             </span>
             <h2>{path.title}</h2>
             <p>{path.text}</p>
-            <a
-              class="inline-link"
-              href={url('/docs/developers/' + path.link + '/')}
-            >
-              阅读对接指南<Icon name="arrow" size={18} />
-            </a>
+            <div class="developer-tool-actions">
+              {path.links.map(item => (
+                <a class="inline-link" href={url(item.href)}>
+                  {item.label}<Icon name="arrow" size={16} />
+                </a>
+              ))}
+            </div>
           </div>
           <pre><code>{path.code}</code></pre>
         </article>
@@ -76,11 +87,11 @@ const paths = [
         <span class="eyebrow">04 / 桌面开发者工具</span>
         <h2>用HiveBridge发布业务资源</h2>
         <p>
-          在Windows或macOS上切换目标环境，预览并发布业务面板，打包上传企业技能，批量管理知识库文档。登录凭据加密保存在本机。
+          在Windows或macOS上快速切换多套目标环境，本地预览并发布业务面板，打包上传企业技能，批量管理知识库文档。登录凭据加密保存在本机。
         </p>
         <div class="developer-tool-actions">
           <a class="inline-link" href={url('/docs/developers/hive-bridge/')}>
-            阅读使用指南<Icon name="arrow" size={18} />
+            阅读使用指南<Icon name="arrow" size={16} />
           </a>
           <a
             class="inline-link"
@@ -88,7 +99,7 @@ const paths = [
             target="_blank"
             rel="noopener noreferrer"
           >
-            下载桌面端（GitHub）<Icon name="arrow" size={18} />
+            下载桌面端（GitHub）<Icon name="arrow" size={16} />
           </a>
         </div>
       </div>
@@ -114,7 +125,7 @@ const paths = [
           蜂巢核验身份，业务系统决定权限
         </h2>
         <p>
-          请把开放API密钥保存在服务端。不要将临时身份证明写入对话、日志或持久文件。
+          请把开放API密钥保存在服务端，不要放进前端代码；临时身份凭据不要写入对话、日志或持久文件。
         </p>
       </div>
       <a class="inline-link" href={url('/docs/developers/identity/')}>
@@ -132,7 +143,7 @@ const paths = [
         </h2>
       </div>
       <p>
-        示例地址和参数仅用于说明接口用法。
+        文档中的示例地址和参数仅用于演示接口格式，接入时请替换为企业内网地址。
       </p>
     </div>
     <DocCards docs={sectionDocs('developers')} />

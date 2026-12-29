@@ -22,19 +22,39 @@ const books = [
     image: 'admin/01-overview.png',
   },
 ];
+
+const shortcuts = [
+  { label: '首次登录工作台', href: '/docs/employee/01-start/' },
+  { label: '上传表格与核对文件', href: '/docs/employee/02-conversations/' },
+  { label: '配置定时任务', href: '/docs/employee/03-automation/' },
+  { label: '管理个人记忆', href: '/docs/employee/09-settings-and-memory/' },
+  { label: '员工账号与停用交接', href: '/docs/admin/02-people/' },
+  { label: '模型接入与费用控制', href: '/docs/admin/06-models-and-costs/' },
+];
 ---
 <SiteLayout title="操作手册 · 蜂巢" description="按角色阅读蜂巢员工工作台与管理员控制台手册，查看当前界面、操作步骤和结果。">
   <section class="page-intro container">
     <span class="eyebrow">角色操作指南</span>
     <h1>操作手册</h1>
     <div class="page-intro-bottom">
-      <p>选一本手册，直接跳到要做的事。第一次使用可以从导读开始。</p>
+      <p>选一本手册，直接跳到眼下要做的事。第一次使用可以从导读或常用任务快捷入口开始。</p>
       <button class="button primary" type="button" data-open-search><Icon name="search" size={18} />搜索具体操作</button>
     </div>
   </section>
+
+  <nav class="container task-shortcuts" aria-label="高频任务直达">
+    <span class="shortcuts-label">高频任务直达：</span>
+    <div class="shortcuts-list">
+      {shortcuts.map(item => (
+        <a href={url(item.href)}>{item.label}</a>
+      ))}
+    </div>
+  </nav>
+
   <nav class="container book-jump" aria-label="选择手册">
     {books.map(book => <a class="button" href={'#' + book.id}>{book.badge}</a>)}
   </nav>
+
   <div class="container handbook-grid">
     {books.map((book, bookIdx) => (
       <section id={book.id} class="handbook-card" data-reveal data-spotlight style={`--reveal-delay: ${bookIdx * 100}ms`}>
@@ -67,10 +87,22 @@ const books = [
           </button>
           <figcaption>真实界面 · 合成示例（点击可放大）</figcaption>
         </figure>
-
       </section>
     ))}
   </div>
+
+  <section class="container tutorial-banner" aria-labelledby="tutorial-banner-title">
+    <div>
+      <span class="eyebrow">推荐专题</span>
+      <h2 id="tutorial-banner-title">聊天学习与经验复用</h2>
+      <p>聊对了一回周报，下周怎样不用从头再教？跟着一个真实案例理清个人记忆、学习建议、个人技能和只读技能使用经验的区别，文末还能直接做5步路灯报警互动练习。</p>
+    </div>
+    <div class="tutorial-banner-actions">
+      <a class="button primary" href={url('/docs/tutorials/chat-learning/')}>阅读专题指南<Icon name="arrow" size={16} /></a>
+      <a class="inline-link" href={url('/docs/tutorials/chat-learning/#路灯报警怎么数')}>直接做网页练习<Icon name="arrow" size={15} /></a>
+    </div>
+  </section>
+
   <section class="end-note container">
     <p>可见入口与可用能力以你所在企业的实际部署与能力组配置为准。</p>
     <a class="inline-link" href={url('/capabilities/#按需要查找功能')}>按功能查找章节<Icon name="arrow" size={16} /></a>
@@ -78,6 +110,41 @@ const books = [
 </SiteLayout>
 
 <style>
+.task-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 24px;
+}
+.shortcuts-label {
+  font-size: .86rem;
+  font-weight: 620;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.shortcuts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shortcuts-list a {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-subtle);
+  font-size: .84rem;
+  font-weight: 550;
+  color: var(--ink-secondary);
+  transition: border-color .16s, color .16s, background-color .16s;
+}
+.shortcuts-list a:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
 .book-jump { display: none; }
 .handbook-grid {
   display: grid;
@@ -212,6 +279,22 @@ const books = [
 .handbook-chapters a:hover :global(svg) {
   transform: translateX(3px);
 }
+.tutorial-banner {
+  margin-top: 28px;
+  padding: clamp(20px, 2.8vw, 32px);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 32px;
+}
+.tutorial-banner > div:first-child { max-width: 44em; }
+.tutorial-banner h2 { font-size: clamp(1.25rem, 1.9vw, 1.55rem); margin: 10px 0 8px; }
+.tutorial-banner p { color: var(--ink-secondary); font-size: .93rem; line-height: 1.75; }
+.tutorial-banner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
 .end-note {
   padding-top: 38px;
 }

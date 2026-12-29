@@ -46,12 +46,12 @@ const title = role?.title ?? (purchasing ? '采购和收货，逐单核对' : '�
         <div class="intro-text">
           <a class="eyebrow" href={url('/demo/')}>在线体验　/　模拟数据</a>
           <h1>{title}</h1>
-          <p>{question}<br/>{role ? '以' + role.role + '身份体验，资料已备好。进入前可以先复制提问。' : '先下载下方样表，再进入工作台。登录前可以复制提问。'}</p>
+          <p>{question}<br/>{role ? '本案例以' + role.role + '视角演示，相关资料已预置在体验账号里。' : '下载下方模拟样表，就能跟着步骤在工作台里走完一遍。'}</p>
           <div class="button-row">
             <TrialLink scene={key} />
             {!role && sheets.map(({file, name}) => <a class="watch" href={url(file)} download={name} data-download-sample><Icon name="download" size={17} />{purchasing ? name : '下载工单样表 · CSV'}</a>)}
           </div>
-          <small>登录仅限公司内网。同一账号的使用者可以看到彼此的文件和对话，请只用模拟资料。</small>
+          <small>工作台登录仅限公司内网，公网访客可先浏览样表、影片与参考结果。共享体验账号的对话和文件对同账号使用者可见，请只用模拟资料；系统会定时归档空闲练习，需要留存的成果记得及时下载。</small>
           <div class="extras">
             {film && <a class="skip" href={filmPage(film) + (role ? '' : '?t=' + start)}><Icon name="demo" size={17} />{role ? '看相关影片' : '看核对演示 · ' + timestamp(start) + '起'}</a>}
             <a class="skip" href="#report">直接看{caption}<Icon name="arrow" size={15}/></a>
@@ -76,7 +76,7 @@ const title = role?.title ?? (purchasing ? '采购和收货，逐单核对' : '�
       <section class="step">
         <h2><span>02</span>{role ? '在新对话里提问' : purchasing ? '请蜂巢逐笔对账' : '请蜂巢整理周报'}</h2>
         {role && 'scope' in role && <p>{role.scope}</p>}
-        <p>{role ? '复制整段请求并发送，保留开头的案例名以便归档。' : '确认附件无误，粘贴下方的请求并发送。'}等待时可以收起“思考过程”。</p>
+        <p>{role ? '复制下方整段提问发送到新对话（保留开头的案例标记方便系统识别），等待生成时可以收起“思考过程”。' : '确认附件上传无误后，复制下方提问并发送，等待生成时可以收起“思考过程”。'}</p>
         <div class="request">
           <p data-practice-prompt>{prompt}</p>
           <div class="button-row">
@@ -136,9 +136,8 @@ const title = role?.title ?? (purchasing ? '采购和收货，逐单核对' : '�
             <article>{role.answer.map(line => <p>{line}</p>)}</article>
           </details>
         </> : <>
-          <h2><span>03</span>{purchasing ? '逐行回查收货凭证' : '对照原表检查周报'}</h2>
-          <p>点回复中的“{result}”，再点预览区的“下载”。{purchasing ? '用Excel打开，先看差额列，再到收货明细中核对两行R21。登记总数相同，能不能确认每笔都到齐？' : '若预览显示网页代码，下载后用浏览器打开即可。核对待办和原表明细，用打印预览查看交班版式。'}</p>
-          {!purchasing && <p class="source-note"><strong>读原片参考稿时请留意</strong>　同一路段有两张工单，无法据此判定是同一个点位。表里也没有处置方案，是否可以复用需要另外核实。</p>}
+          <h2><span>03</span>{purchasing ? '对照原表回查收货凭证' : '对照原表核对周报'}</h2>
+          <p>点开回复里的“{result}”，再点预览区的“下载”。{purchasing ? '用Excel打开后先看差额列，再回查收货表里的两行R21——合计箱数虽然相等，到底能不能确认全部到齐？' : '若预览区显示网页代码，下载后用浏览器打开即可。对照原表核对3张待跟进工单和明细，也可以点打印预览看看交班版式。'}</p>
           <details data-report>
             <summary>查看{caption}<Icon name="chevron" size={18} /></summary>
             <article aria-label={'模拟数据' + caption} set:html={preview.html} />
@@ -146,7 +145,6 @@ const title = role?.title ?? (purchasing ? '采购和收货，逐单核对' : '�
           <a class="inline-link" href={url(downloadPath)} download={result} data-download-report><Icon name="download" size={16} />下载{caption} · {purchasing ? "Excel" : "HTML"}</a>
         </>}
         <p class="source-note"><strong>再问一句</strong>　{info.follow}</p>
-        <p>需要留存的成果请及时下载。用完请退出工作台，系统每天凌晨归档空闲账号的练习。</p>
         <a class="inline-link" href={url('/demo/')}>试试其他案例<Icon size={16}/></a>
       </section>
     </div>

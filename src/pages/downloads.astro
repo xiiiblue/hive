@@ -11,7 +11,7 @@ import devices from '../assets/illustrations/devices.webp';
       <div>
         <span class="eyebrow">HiveOS</span>
         <h1>下载蜂巢客户端</h1>
-        <p>向管理员索取工作台地址和员工账号，即可登录。电脑上也可以用Chrome或Edge直接打开工作台地址，免安装。</p>
+        <p>向管理员拿到地址和账号即可登录。电脑可用Chrome或Edge免安装访问；常切换多套环境推荐装桌面端。</p>
         <div class="guides">
           <a class="inline-link" href={url('/docs/employee/01-start/')}>网页版登录指南<Icon size={16} /></a>
           <a class="inline-link" href={url('/docs/product/get-started/')}>第一次使用蜂巢<Icon size={16} /></a>
@@ -20,7 +20,7 @@ import devices from '../assets/illustrations/devices.webp';
       <img src={devices.src} width={devices.width} height={devices.height} alt="蜂巢小助手与电脑、手机客户端" />
     </section>
     <p class="download-note" id="download-note"><Icon name="download" size={17} />
-      <span>点击“获取”会打开GitHub发布页。请在<strong>Assets</strong>列表中选择适合自己设备的安装包。</span>
+      <span>点击“获取”前往GitHub发布页，在<strong>Assets</strong>选对应安装包；内网离线环境请向管理员获取离线包。</span>
     </p>
     <div class="downloads-grid">
       {downloads.map(({ id, platform, icon, app, description, packageHint, action, href, help, guide }) => (
@@ -31,14 +31,14 @@ import devices from '../assets/illustrations/devices.webp';
             <small>当前设备</small>
           </div>
           <h2 id={id + '-name'}>{platform}</h2>
-          <p>{description}</p>
+          <p>{id === 'desktop' ? '独立窗口管理文件、打开业务面板，支持保存多套企业或测试环境并一键切换。' : description}</p>
           {id === 'desktop' ? (
             <dl class="package-hint">
               {desktopPackages.map(([system, name]) => (
                 <div><dt>{system}</dt><dd>{name}</dd></div>
               ))}
             </dl>
-          ) : <p class="package-hint">{packageHint}</p>}
+          ) : <p class="package-hint">{id === 'ios' ? '企业开通手机网页版后，向管理员获取工作台地址，在Safari等浏览器中即可直接登录使用。' : packageHint}</p>}
           <div class="actions">
             <a class="button" href={href.startsWith('/') ? url(href) : href} aria-describedby={id === 'ios' ? undefined : 'download-note'}>
               {action}<Icon name={id === 'ios' ? 'arrow' : 'external'} size={17} />

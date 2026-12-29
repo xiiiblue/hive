@@ -702,15 +702,15 @@ test('六项练习使用模拟资料，不索要凭据。保留原始登记、�
     assert.doesNotMatch(page,/获取体验账号|提示连接业务系统/);
     const prompts = JSON.parse(await readFile('src/lib/trial-questions.json','utf8'));
     assert.equal(page.match(/<p[^>]*data-practice-prompt[^>]*>(.*?)<\/p>/)[1], prompts[key]);
-    assert.match(page,/仅限公司内网[\s\S]*同一账号的使用者可以看到/);
+    assert.match(page,/仅限公司内网[\s\S]*同账号使用者可见/);
     assert.match(page, /data-copy-prompt/);
     assert.match(page, /data-image-zoom/);
     assert.match(page, /再问一句/);
-    if (key === 'owner') assert.match(page, /用户主目录[\s\S]*审核提醒只写在对话里[\s\S]*另存修订稿/);
-    if (key === 'night') assert.match(page, /不能推断东西方向[\s\S]*全域有13盏，滨江片区有5盏，其中滨江路有2盏[\s\S]*删去没有依据的行进方向/);
-    if (key === 'repair') assert.match(page, /第三条待核[\s\S]*第四条适用于未复亮[\s\S]*不能据此判定逾期[\s\S]*不新增补交材料/);
-    if (key === 'night') assert.match(page, /培训换题[\s\S]*data-practice-prompt[\s\S]*指出差异并停止/);
-    if (key === 'repair') assert.match(prompts[key], /原报修登记.*逐灯说明.*只列待核项.*建议单列/);
+    if (key === 'owner') assert.match(page, /用户主目录[\s\S]*180字以内[\s\S]*另存一份修订稿/);
+    if (key === 'night') assert.match(page, /滨江路101至124号[\s\S]*两晚均未亮的灯杆全域共13盏[\s\S]*早班巡查建议/);
+    if (key === 'repair') assert.match(page, /松林路18号[\s\S]*松林路19号[\s\S]*暂不能结案[\s\S]*不应直接判为逾期/);
+    if (key === 'night') assert.match(prompts[key], /两晚灯杆采样\.csv.*连续两晚未亮.*体验成果/);
+    if (key === 'repair') assert.match(prompts[key], /原报修登记\.csv.*夜间复测.*跟进清单.*不用新建文件/);
     if (['orders', 'reconcile', 'energy'].includes(key)) assert.match(page, /预览区的“下载”/);
     assert.doesNotMatch(page, /<details[^>]+open[^>]*data-report|<form\b|type="password"|<iframe\b/);
     if (!['orders','reconcile'].includes(key)) {
@@ -739,13 +739,14 @@ test('六项练习使用模拟资料，不索要凭据。保留原始登记、�
   }
   assert.match(hub,/联系泰华智慧/);
   assert.match(compare,/<summary\b[^>]*>查看参考对账稿/);
-  assert.match(compare,/不推测表外单号/);
+  assert.match(compare,/不要替我补猜到货情况/);
   assert.match(compare,/两行都保留待核/);
   assert.match(compare,/不能确认货物全部到齐/);
   const weekly = await load('practice/index.html');
   assert.match(weekly, /另存为“工单周报\.html”/);
   assert.match(compare,/采购对账\.xlsx/);
-  assert.match(weekly, /无法据此判定是同一个点位/);
-  assert.match(weekly, /表里也没有处置方案/);
+  assert.match(weekly, /未标具体杆号/);
+  assert.match(weekly, /原表未记录具体处置方案/);
+  assert.doesNotMatch(weekly, /读原片参考稿时请留意/);
   assert.doesNotMatch(compare, /读原片参考稿时请留意/);
 });

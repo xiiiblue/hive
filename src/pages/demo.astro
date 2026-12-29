@@ -11,14 +11,14 @@ const groups = [
   ['智慧照明', ['night','repair','energy']],
 ] as const;
 ---
-<SiteLayout title="在线体验 · 蜂巢" description="在三只蜜蜂有限公司体验蜂巢。任选一个案例，动手做周报、对账、查灯、复核回单或生成用电看板。">
+<SiteLayout title="在线体验 · 蜂巢" description="在三只蜜蜂有限公司体验蜂巢。任选一个案例，动手做周报、对账、查灯、复核回单或生成用电看板，也可以在网页直接完成互动练习。">
   <header class="welcome">
     <img src={streetlights.src} width={streetlights.width} height={streetlights.height} alt="夜色中，沿街路灯照亮弯道" />
     <div class="container">
-      <span class="eyebrow">三只蜜蜂有限公司 <span aria-hidden="true">/</span> 虚构的路灯运维企业</span>
+      <span class="eyebrow">三只蜜蜂有限公司 <span aria-hidden="true">/</span> 模拟路灯运维场景</span>
       <h1>亲手体验<span>蜂巢</span></h1>
-      <p>任选一件工作，跟着教程试一试。</p>
-      <small>教程与参考结果公开可看，登录工作台需连接公司内网。</small>
+      <p>选一件日常工作，看看蜂巢怎样查表、核对并生成可交付的成果。</p>
+      <small>样表、影片、参考结果和网页互动练习均公开可看；登录工作台需连接公司内网。</small>
     </div>
   </header>
   <div class="container catalog">
@@ -38,7 +38,18 @@ const groups = [
         })}
       </div>
     </section>)}
-    <p class="note">没有内网也可以下载样表、看影片或阅读示例。需要预约演示，可<a href="https://www.telchina.com.cn/lxwm" target="_blank" rel="noopener noreferrer">联系泰华智慧</a>。</p>
+    <aside class="browser-try" aria-labelledby="browser-try-title">
+      <div class="browser-try-copy">
+        <span class="browser-badge">无需登录 · 网页直接体验</span>
+        <h2 id="browser-try-title">两分钟试试“让AI记住你的规矩”</h2>
+        <p>暂时不在公司内网？直接在浏览器里做一遍《聊天学习与经验复用》的5步路灯报警模拟练习：给技能存一条使用经验，再换一组新记录，亲眼看看蜂巢下次能不能自己算对。</p>
+      </div>
+      <div class="browser-try-actions">
+        <a class="button primary" href={url('/docs/tutorials/chat-learning/#路灯报警怎么数')}>开始5步互动练习<Icon name="arrow" size={16}/></a>
+        <a class="inline-link" href={url('/docs/tutorials/chat-learning/')}>阅读完整专题<Icon name="arrow" size={15}/></a>
+      </div>
+    </aside>
+    <p class="note">公网访客也可以先看全部<a href={url('/videos/')}>实景演示影片</a>；如需为团队安排深度演示或试点评估，欢迎<a href="https://www.telchina.com.cn/lxwm" target="_blank" rel="noopener noreferrer">联系泰华智慧</a>。</p>
   </div>
 </SiteLayout>
 
@@ -88,8 +99,34 @@ const groups = [
   .copy p { color:var(--muted); margin:9px 0 18px; font-size:.96rem; text-wrap:pretty; }
   .meta { margin-top:auto; font-size:.83rem; color:var(--accent); font-weight:550; }
   .meta span,.note { color:var(--muted); font-weight:400; }
-  .note { margin-top:36px; font-size:.9rem; }
-  .note a { text-decoration:underline; }
+  .browser-try {
+    margin-top:clamp(36px,3.6vw,54px);
+    padding:clamp(22px,2.8vw,34px);
+    border:1px solid var(--accent-border);
+    border-radius:var(--radius-lg);
+    background:var(--accent-soft);
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px 32px;
+  }
+  .browser-try-copy { max-width:44em; }
+  .browser-badge {
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:999px;
+    background:var(--paper);
+    border:1px solid var(--accent-border);
+    color:var(--accent-strong);
+    font-size:.8rem;
+    font-weight:640;
+  }
+  .browser-try h2 { font-size:clamp(1.24rem,1.85vw,1.55rem); margin:12px 0 8px; }
+  .browser-try p { color:var(--ink-secondary); font-size:.94rem; line-height:1.75; text-wrap:pretty; }
+  .browser-try-actions { display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px; }
+  .note { margin-top:28px; font-size:.9rem; }
+  .note a { text-decoration:underline; text-underline-offset:3px; }
   @media(min-width:1921px) {
     .welcome img {
       right:calc(50% - 960px);

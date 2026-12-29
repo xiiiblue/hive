@@ -7,13 +7,25 @@ const symbols: Record<SectionId, string> = {
   product: 'boxes', tutorials: 'book', architecture: 'layers', employee: 'workspace',
   admin: 'shield', developers: 'code', insights: 'book',
 };
+
+const starters = [
+  { label: '员工首次使用', href: '/docs/product/get-started/' },
+  { label: '管理员部署配置', href: '/docs/admin/overview/' },
+  { label: '开发者系统接入', href: '/developers/' },
+];
 ---
 <SiteLayout title="文档中心 · 蜂巢" description="按任务浏览使用专题，按角色查阅操作手册，了解蜂巢产品、架构与开发对接。">
   <div class="container">
     <section class="page-intro docs-intro" id="topics">
-      <div>
+      <div class="docs-intro-copy">
         <span class="eyebrow">HiveOS使用指南</span>
         <h1>文档中心</h1>
+        <p class="docs-lead">按角色挑一本手册起步，或者直接搜索具体操作、功能项和开放接口。</p>
+        <div class="role-chips" aria-label="按角色起步">
+          {starters.map(item => (
+            <a class="role-chip" href={url(item.href)}>{item.label}<Icon name="arrow" size={14} /></a>
+          ))}
+        </div>
       </div>
       <button type="button" data-open-search class="open-search">
         <Icon name="search" size={22} />搜索{getDocs().length}篇文档中的操作、功能和API<kbd>⌘ K</kbd>
@@ -27,13 +39,16 @@ const symbols: Record<SectionId, string> = {
           </a>
         ))}
         <a class="directory" href={url('/capabilities/#features')}>按功能查找<Icon name="arrow" size={16} /></a>
-        <a class="directory" href={url('/library/')}>工程方法论（4站）<Icon name="arrow" size={16} /></a>
+        <a class="directory" href={url('/library/')}>研发实践（4套方法论）<Icon name="arrow" size={16} /></a>
       </nav>
       <div>
         {sections.map(section => (
           <section class="doc-index-section" id={section.id} aria-labelledby={'heading-' + section.id}>
             <header>
-              <h2 id={'heading-' + section.id}>{section.id === 'product' ? '产品入门' : section.title}</h2>
+              <div class="section-meta">
+                <h2 id={'heading-' + section.id}>{section.title}</h2>
+                <p>{section.description}</p>
+              </div>
               <a href="#topics">回到分类</a>
             </header>
             {sectionDocs(section.id).map(doc => (
@@ -72,10 +87,27 @@ const symbols: Record<SectionId, string> = {
     display: flex;
     align-items: center;
   }
-  .docs-intro { justify-content: space-between; gap: 26px; }
+  .docs-intro { justify-content: space-between; align-items: flex-end; gap: 26px; }
+  .docs-intro-copy { min-width: 0; }
   h1 { font-size: clamp(2.1rem, 4.1vw, 3.45rem); margin-top: 12px; }
+  .docs-lead { margin-top: 10px; font-size: .98rem; color: var(--muted); max-width: 38em; }
+  .role-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .role-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg-subtle);
+    font-size: .86rem;
+    font-weight: 560;
+    color: var(--ink-secondary);
+    transition: border-color .16s, color .16s, background-color .16s;
+  }
+  .role-chip:hover { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent-strong); }
   .open-search {
-    width: min(520px, 55%);
+    width: min(480px, 48%);
     padding: 16px 20px;
     color: var(--muted);
     gap: 12px;
@@ -88,7 +120,7 @@ const symbols: Record<SectionId, string> = {
   .open-search kbd { font-size: .8rem; margin-left: auto; }
   .docs-index {
     display: grid;
-    grid-template-columns: 215px minmax(0, 1fr);
+    grid-template-columns: 225px minmax(0, 1fr);
     gap: clamp(30px, 6vw, 88px);
     padding-bottom: 80px;
     align-items: start;
@@ -111,16 +143,23 @@ const symbols: Record<SectionId, string> = {
   .library-summary small { margin-left: auto; color: var(--muted); }
   .directory { margin-top: 12px; font-weight: 600; }
   .doc-index-section + .doc-index-section { margin-top: 52px; }
-  .doc-index-section header { justify-content: space-between; border-bottom: 1px solid var(--line-strong); padding: 8px 0 18px; }
+  .doc-index-section header {
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    border-bottom: 1px solid var(--line-strong);
+    padding: 8px 0 16px;
+  }
+  .section-meta p { margin-top: 5px; color: var(--muted); font-size: .9rem; }
   h2 { font-size: 1.5rem; }
-  header a { display: none; color: var(--muted); font-size: .82rem; }
+  header a { display: none; color: var(--muted); font-size: .82rem; white-space: nowrap; }
   .entry { gap: 22px; padding-block: 18px; border-bottom: 1px solid var(--line); }
   .entry strong { font-size: 1.05rem; font-weight: 620; }
   .entry p { margin-top: 4px; color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
   .entry small { margin-left: auto; color: var(--muted); white-space: nowrap; }
   .entry:hover { color: var(--accent); }
   @media (max-width: 840px) {
-    .docs-intro { display: grid; grid-template-columns: 1fr; gap: 16px; padding-bottom: 20px; }
+    .docs-intro { display: grid; grid-template-columns: 1fr; align-items: start; gap: 16px; padding-bottom: 20px; }
     .open-search { width: 100%; padding: 12px; font-size: .88rem; }
     .open-search kbd, .entry small { display: none; }
     .docs-index { grid-template-columns: 1fr; }

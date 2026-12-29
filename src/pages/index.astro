@@ -70,28 +70,39 @@ const guides = [
         </a>
       ))}
     </nav>
+    <div class="practice-strip" aria-label="动手体验与专题入口">
+      <div class="practice-strip-copy">
+        <strong>马上试试</strong>
+        <span>不用从头翻手册，挑个模拟场景动手体验或看看蜂巢怎样记住你的规矩</span>
+      </div>
+      <div class="practice-strip-links">
+        <a class="inline-link" href={url('/demo/')}>在线体验（6个案例）<Icon size={15} /></a>
+        <a class="inline-link" href={url('/docs/tutorials/chat-learning/')}>聊天学习与经验复用<Icon size={15} /></a>
+      </div>
+    </div>
     <div class="method-strip" aria-label="蜂巢工程方法论入口">
       <div class="method-strip-copy">
-        <strong>工程方法论</strong>
-        <span>公开沉淀的四套人机协同研发与交付手册</span>
+        <strong>公开研发方法论</strong>
+        <span>从人机协同开发、反馈流转到老系统接入与多环境发布，沉淀为四套开放手册</span>
       </div>
       <div class="method-strip-links">
-        <a href="https://www.bluexiii.com/acdl/">ACDL<Icon name="external" size={14} /></a>
-        <a href="https://www.bluexiii.com/flow/">HiveFlow<Icon name="external" size={14} /></a>
-        <a href="https://www.bluexiii.com/fde/">HiveFDE<Icon name="external" size={14} /></a>
-        <a href="https://www.bluexiii.com/launch/">HiveLaunch<Icon name="external" size={14} /></a>
+        <a href="https://www.bluexiii.com/acdl/">ACDL · 协同研发<Icon name="external" size={14} /></a>
+        <a href="https://www.bluexiii.com/flow/">HiveFlow · 自动流转<Icon name="external" size={14} /></a>
+        <a href="https://www.bluexiii.com/fde/">HiveFDE · 业务接入<Icon name="external" size={14} /></a>
+        <a href="https://www.bluexiii.com/launch/">HiveLaunch · 持续发布<Icon name="external" size={14} /></a>
       </div>
-      <a class="inline-link method-strip-more" href={url('/library/')}>研发实践专题<Icon size={16} /></a>
+      <a class="inline-link method-strip-more" href={url('/library/')}>了解四套方法论<Icon size={16} /></a>
     </div>
   </section>
 
   <details class="supplement">
-    <summary class="container"><Icon name="layers" size={21}/>采购对账<span>在新对话里复用文件和技能</span><Icon name="chevron"/></summary>
+    <summary class="container"><Icon name="layers" size={21}/>展开案例：采购对账<span>看新对话怎样接着复用上次的文件与技能</span><Icon name="chevron"/></summary>
     <div class="container" id="workspace-continuity">
       <ManualDiagram name="workspace-continuity">
         <a class="inline-link" id="reconcile-watch" href={filmPage(reconcile)} data-watch data-source={filmFile(reconcile)} aria-haspopup="dialog">
           <Icon name="demo" size={18} />观看《{reconcile.title}》{timestamp(reconcile.seconds)}
         </a>
+        <a class="inline-link" href={url('/practice/reconcile/')}>亲手试做采购对账<Icon size={16} /></a>
         <a class="inline-link" href={url('/docs/employee/07-workspace/')}>工作空间和文件管理<Icon size={16} /></a>
       </ManualDiagram>
     </div>
@@ -99,3 +110,33 @@ const guides = [
   <CompanyFilm />
   <FilmPlayer film={films[0]} modal />
 </SiteLayout>
+
+<style>
+  .practice-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 24px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .practice-strip-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+  }
+  .practice-strip-copy strong { font-size: .96rem; font-weight: 640; color: var(--ink); }
+  .practice-strip-copy span { font-size: .88rem; color: var(--muted); }
+  .practice-strip-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 22px;
+  }
+  @media (max-width: 760px) {
+    .practice-strip { margin-top: 16px; padding-top: 14px; gap: 10px 14px; }
+  }
+</style>

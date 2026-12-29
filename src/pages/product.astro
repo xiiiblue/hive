@@ -9,27 +9,34 @@ import {filmBySlug, filmFile, filmPage, films, timestamp} from '../lib/videos';
 import { url } from '../lib/content';
 
 const scenarios = [
-  { film: filmBySlug('work-orders'), icon: 'file', title: '周报不用每周从头写', text: '把上周的报告保存在个人目录。新对话里选中它和本周工单，请蜂巢沿用格式写一份新报告，原稿留作对照。', link: '/docs/employee/02-conversations/' },
-  { film: filmBySlug('team-skills'), icon: 'book', title: '让同事也能沿用相同的做法', text: '把验证过的检查步骤保存为个人技能。提交共享并通过审核后，获得授权的同事可安装使用，省去反复讲解。', link: '/docs/employee/04-skills/' },
-  { film: filmBySlug('schedules'), icon: 'layers', title: '每周按时生成初稿', text: '先在普通对话中验证做法，再配置定时任务或来信规则，随时在任务列表核对执行历史。', link: '/docs/employee/03-automation/' },
-  { film: filmBySlug('city-lighting'), icon: 'grid', title: '用已有业务权限查找异常', text: '在照明看板上找出未亮路灯集中的路段，再对比两晚记录，整理早班巡查建议。', link: '/docs/employee/06-panels/' },
+  { film: filmBySlug('work-orders'), icon: 'file', title: '周报不用每周从头写', text: '把上周的报告留在个人目录。新对话里直接引用它和本周工单，让蜂巢沿用格式生成新周报，原表和旧稿随时对照。', link: '/docs/employee/02-conversations/' },
+  { film: filmBySlug('team-skills'), icon: 'book', title: '让同事也能沿用好做法', text: '把验证过的核对步骤存成个人技能。提交共享并通过审核后，有权限的同事直接安装就能用，省去反复口头带教。', link: '/docs/employee/04-skills/' },
+  { film: filmBySlug('schedules'), icon: 'layers', title: '每周按时备好初稿', text: '先在普通对话里把口径调顺，再设成定时任务或来信自动处理；到点自动产出初稿，随时在任务列表核对执行历史。', link: '/docs/employee/03-automation/' },
+  { film: filmBySlug('city-lighting'), icon: 'grid', title: '用已有业务权限查找异常', text: '在照明业务面板里按员工原有账号权限查询负责片区的数据，先筛出未亮路灯集中的路段，再对比两晚记录整理早班巡查建议。', link: '/docs/employee/06-panels/' },
+];
+
+const boundaries = [
+  { title: '单企业内网单节点', text: '当前指南和运维验证面向单个企业的内网单节点部署，多节点高可用尚未完成验证。' },
+  { title: '模型与网络边界', text: '管理员决定企业可接入的模型和接口。若选用外部模型服务，任务实际提交给它的内容会发往该服务。' },
+  { title: '人工复核兜底', text: '业务系统按员工关联账号授权访问，不越权操作；重要数字、交付文件和对外发送动作仍由员工本人把关。' },
 ];
 ---
-<SiteLayout title="产品概览 · 蜂巢" description="了解蜂巢的员工数字分身、持久工作空间、业务权限和常见使用场景。">
+<SiteLayout title="产品概览 · 蜂巢" description="了解蜂巢与普通AI聊天的三大差异：持久工作空间、可沉淀复用的经验与企业内网业务权限边界。">
   <section class="page-intro container product-intro">
     <div>
       <span class="eyebrow">产品概览</span>
       <h1>企业内网里的<br/>AI工作空间</h1>
       <div class="page-intro-bottom">
-        <p>把上周的文件、团队的方法和获准使用的业务工具放在一起。下次打开蜂巢，就能接着做。</p>
-        <ul class="limits">
-          <li>当前指南面向单个企业的内网单节点部署。</li>
-          <li>企业决定可连接的模型和接口。外部服务会收到提交给它的内容。</li>
-          <li>业务系统按关联账号授权，重要结果由员工本人核对。</li>
+        <p>不只是聊完即走的对话框。蜂巢把你的文件、团队的方法和获准使用的业务工具留在同一个内网空间里，下次打开直接接着干。</p>
+        <ul class="highlights">
+          <li><strong>工作不中断</strong>：文件、对话和中间草稿留在你的个人工作空间，换台设备或下周打开接着做。</li>
+          <li><strong>经验能沉淀</strong>：聊对一次的做法可以存成个人记忆、使用经验或团队技能，下次不用从头再教。</li>
+          <li><strong>权限守规矩</strong>：部署在企业内网，查业务系统时严格沿用你的原有账号权限，不越权、不串岗。</li>
         </ul>
         <div class="actions">
           <a class="button primary" href={url('/enterprise/')}>了解部署条件<Icon name="arrow" size={17} /></a>
           <a class="inline-link" href={url('/docs/product/get-started/')}>员工入门<Icon name="arrow" size={17} /></a>
+          <a class="inline-link" href={url('/docs/product/overview/')}>阅读完整产品概览<Icon name="arrow" size={17} /></a>
         </div>
       </div>
     </div>
@@ -38,6 +45,7 @@ const scenarios = [
       <SceneMotion scene="bee" />
     </div>
   </section>
+
   <section class="section container">
     <div class="section-heading" id="why" data-reveal>
       <div>
@@ -61,12 +69,44 @@ const scenarios = [
         </article>
       ))}
     </div>
+
+    <aside class="learning-spotlight" data-reveal aria-labelledby="learning-spotlight-title">
+      <div>
+        <span class="eyebrow">重点能力专题</span>
+        <h3 id="learning-spotlight-title">聊天学习与经验复用：聊对了一次，下次不用从头再教</h3>
+        <p>不管是记住“看周报先列异常”的阅读偏好，还是给只读企业技能贴上一条个人使用经验，蜂巢都能帮你留住做法并换表验证。还没登录工作台，也可以直接在网页里做一遍5步模拟练习。</p>
+      </div>
+      <div class="learning-spotlight-actions">
+        <a class="button primary" href={url('/docs/tutorials/chat-learning/')}>阅读专题指南<Icon name="arrow" size={16} /></a>
+        <a class="inline-link" href={url('/docs/tutorials/chat-learning/#路灯报警怎么数')}>直接做5步网页练习<Icon name="arrow" size={15} /></a>
+      </div>
+    </aside>
   </section>
+
   <section class="container product-diagram" data-reveal>
     <ManualDiagram name="employee-digital-twin">
       <a class="inline-link" href={url('/docs/product/digital-twin/')}>数字分身怎样工作<Icon name="arrow" size={16} /></a>
+      <a class="inline-link" href={url('/docs/product/overview/')}>产品定位与边界<Icon name="arrow" size={16} /></a>
       <a class="inline-link" href={url('/capabilities/')}>查看功能目录<Icon name="arrow" size={16} /></a>
     </ManualDiagram>
+  </section>
+
+  <section class="container scope-section" aria-labelledby="scope-title" data-reveal>
+    <div class="scope-head">
+      <div>
+        <span class="eyebrow">诚实边界</span>
+        <h2 id="scope-title">当前适用范围</h2>
+      </div>
+      <a class="inline-link" href={url('/enterprise/')}>查看试点核对清单<Icon name="arrow" size={16} /></a>
+    </div>
+    <div class="scope-grid">
+      {boundaries.map((item) => (
+        <article>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </article>
+      ))}
+    </div>
   </section>
   <FilmPlayer film={films[0]} modal />
 </SiteLayout>
@@ -75,16 +115,57 @@ const scenarios = [
   .product-intro .page-intro-bottom { display: grid; gap: 24px; justify-items: start; }
   h1 { font-size:clamp(2.35rem,4.5vw,4.4rem); line-height:1.16; margin:16px 0 4px; }
   .product-intro { border-bottom: 1px solid var(--line); }
-  .product-diagram { padding-bottom: clamp(52px,6vw,92px); }
-  .limits { list-style:none; display:grid; gap:8px; color:var(--ink-secondary); padding:0; margin:0; }
-  .limits li { position:relative; padding-left:18px; line-height:1.72; }
-  .limits li::before { content:''; width:7px; height:7px; background:var(--honey); position:absolute; left:0; top:.65em; border-radius:50%; }
+  .product-diagram { padding-bottom: clamp(40px,5vw,68px); }
+  .highlights { list-style:none; display:grid; gap:10px; color:var(--ink-secondary); padding:0; margin:0; }
+  .highlights li { position:relative; padding-left:18px; line-height:1.72; }
+  .highlights li::before { content:''; width:7px; height:7px; background:var(--honey); position:absolute; left:0; top:.65em; border-radius:50%; }
+  .highlights strong { color:var(--ink); }
   .product-intro .button { margin:0; }
   .actions { display:flex; align-items:center; flex-wrap:wrap; gap:14px 24px; }
   .assistant-scene { position: relative; }
   .assistant-scene img { width: 100%; display: block; height: auto; }
+  .learning-spotlight {
+    margin-top: 24px;
+    padding: clamp(20px, 2.8vw, 32px);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px 32px;
+  }
+  .learning-spotlight > div:first-child { max-width: 44em; }
+  .learning-spotlight h3 { font-size: clamp(1.18rem, 1.8vw, 1.42rem); margin: 10px 0 8px; }
+  .learning-spotlight p { color: var(--ink-secondary); font-size: .93rem; line-height: 1.75; }
+  .learning-spotlight-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+  .scope-section { padding-bottom: clamp(56px, 6vw, 96px); }
+  .scope-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 20px;
+  }
+  .scope-head h2 { margin-top: 8px; font-size: clamp(1.45rem, 2.2vw, 1.85rem); }
+  .scope-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .scope-grid article {
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+  }
+  .scope-grid h3 { font-size: 1.06rem; margin-bottom: 8px; }
+  .scope-grid p { font-size: .9rem; color: var(--muted); line-height: 1.72; }
   @media(max-width:760px) {
     .product-intro { grid-template-columns: 1fr; gap: 24px; }
     .assistant-scene { width: min(270px,78%); justify-self: center; }
+    .scope-grid { grid-template-columns: 1fr; }
   }
 </style>
