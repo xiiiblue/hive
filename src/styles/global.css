@@ -1038,9 +1038,7 @@ html.motion-ready [data-reveal].is-visible {
 .doc-toc nav {
   display: grid;
   gap: 8px;
-  border-left: 1px solid var(--line);
   margin-top: 14px;
-  padding-left: 13px;
 }
 
 .doc-toc a {
@@ -1157,11 +1155,10 @@ html.motion-ready [data-reveal].is-visible {
 }
 
 .prose blockquote {
-  border-left: 3px solid var(--ink);
   padding: 14px 20px;
   margin: 24px 0;
   background: var(--bg-subtle);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-radius: var(--radius-sm);
   font-size: 0.94rem;
   color: var(--muted);
 }

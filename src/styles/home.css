@@ -255,10 +255,8 @@ html { scroll-behavior: auto; }
 .work-copy h3 { font-size: clamp(1.45rem, 2.3vw, 2.15rem); line-height: 1.35; }
 .work-copy blockquote {
   margin: clamp(18px, 2vw, 28px) 0;
-  padding-left: 15px;
   font-size: clamp(1rem, 1.3vw, 1.2rem);
   font-weight: 500;
-  border-left: 3px solid var(--honey);
   text-wrap: pretty;
 }
 .work-copy p { color: var(--muted); font-size: clamp(.93rem, 1.1vw, 1rem); line-height: 1.85; text-wrap: pretty; }
@@ -310,7 +308,7 @@ html { scroll-behavior: auto; }
   .work-panel { grid-template-columns: minmax(0,1fr); grid-template-rows: 1fr auto; gap: 12px; }
   .work-copy { align-self: start; max-width: none; }
   .work-copy h3 { font-size: 1.32rem; }
-  .work-copy blockquote { font-size: .97rem; margin: 14px 0; padding-left: 12px; }
+  .work-copy blockquote { font-size: .97rem; margin: 14px 0; }
   .work-copy p { font-size: .91rem; }
   .work-copy a { margin-top: 4px; }
   .work-screen button { border-radius: 10px; box-shadow: var(--shadow); }

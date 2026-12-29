@@ -16,6 +16,8 @@ const { doc } = Astro.props;
 const { html, headings } = renderDoc(doc.body);
 const section = sections.find(item => item.id === doc.section)!;
 const list = sectionDocs(doc.section);
+const learning = getDocs().find(item => item.slug === 'tutorials/chat-learning');
+const isLearning = doc.slug === learning?.slug;
 const index = list.findIndex(item => item.slug === doc.slug);
 const manual = ['employee', 'admin'].includes(doc.section);
 const previous = list[index - 1];
@@ -76,15 +78,15 @@ const sourceFilms = films.filter(film => viewingPath(film).guide === docUrl(doc)
             </details>
           )}
         </div>
-        {doc.slug === 'tutorials/chat-learning' && <ChatLearningDemo />}
-        {['employee/04-skills', 'employee/09-settings-and-memory'].includes(doc.slug) && (
-          <a class="doc-notice" href={url('/docs/tutorials/chat-learning/')}>
-            <Icon name="demo" size={18} />使用专题 · 这次终于改对了，下次还要再教吗？<Icon name="arrow" size={16} />
+        {learning && ['employee/04-skills', 'employee/09-settings-and-memory'].includes(doc.slug) && (
+          <a class="doc-notice" href={docUrl(learning)}>
+            <Icon name="demo" size={18} />使用专题 · {learning.title}<Icon name="arrow" size={16} />
           </a>
         )}
-        <div class="doc-content prose">
+        <div class="doc-content prose" data-learning-guide={isLearning || undefined}>
           <Fragment set:html={html} />
         </div>
+        {isLearning && <ChatLearningDemo />}
         <footer class="doc-end">
           {index > 1 && manual &&
             <a href={docUrl(list[0])}><Icon name="book" size={16} />返回手册目录</a>}

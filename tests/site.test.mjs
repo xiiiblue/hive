@@ -448,6 +448,27 @@ test('从文档中心、技能和记忆手册及搜索都能找到聊天学习�
   }
 });
 
+test('聊天学习专题列出九种用法，换表检验时新增和完成的编号不能混淆', async () => {
+  const html = htmlPages.get(path.join(dist, 'docs/tutorials/chat-learning/index.html'));
+  const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? '';
+  const names = [...table.matchAll(/<a href="#[^"]+">([^<]+)<\/a>/g)].map(match => match[1]);
+  assert.deepEqual(names, ['个人记忆', '学习建议', '对话创建Skill', '聊天改进已有Skill', '使用经验',
+    '企业Skill个人版', '历史对话检索', '会话诊断', '技能市场']);
+  const figures = tags(html).filter(tag => tag.attrs.src?.includes('/04-learn-'));
+  assert.equal(figures.length, 6);
+  assert.ok(figures.every(tag => tag.attrs.alt));
+  const csv = tags(html).find(tag => tag.attrs.download === 'weekly-check.csv');
+  assert.equal(csv?.attrs.href, base + 'examples/weekly-check.csv');
+  const data = await readFile(routeFile(csv.attrs.href), 'utf8');
+  const rows = data.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
+  const withinWeek = date => date >= '2026-12-14' && date <= '2026-12-20';
+  const list = predicate => rows.filter(predicate).map(row => row[0]);
+  assert.deepEqual(list(row => withinWeek(row[1])), ['乙', '丙']);
+  assert.deepEqual(list(row => withinWeek(row[2])), ['甲', '乙']);
+  assert.deepEqual(list(row => !row[2] && row[3] === '已完成'), ['丁']);
+  assert.ok(visibleText(html).includes('新增2单（乙、丙），完成2单（甲、乙），另有1单待核实（丁）'));
+});
+
 test('官网介绍插图有明确来源，构建保留原图', async () => {
   const directory = path.join(root, 'src/assets/illustrations');
   const names = ['admin', 'developer', 'devices', 'employee', 'hero'];

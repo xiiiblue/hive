@@ -36,6 +36,15 @@ export function docUrl(doc:Doc){return url(doc.slug === 'product/capabilities' ?
 export function sectionDocs(id:string){return getDocs().filter(d=>d.section===id);}
 export function plainText(value:string){return value.replace(/```[^\n]*\n([\s\S]*?)```/g,' $1 ').replace(/!\[([^\]]*)\]\([^)]*\)/g,' $1 ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[>#*`|]/g,' ').replace(/\s+/g,' ').trim();}
 export interface Heading {id:string;text:string;depth:number;}
+// 手册中既有电脑整页图，也有手机局部图。按原图比例占位，跳到文中标题时不会因图片加载而移位。
+function figureSize(src: string) {
+  if (/^\/media\/manuals\/(employee|admin)\/[\w-]+\.png$/.test(src)) {
+    const png = readFileSync(resolve('public', src.slice(1)));
+    return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+  }
+  return { width: 1440, height: 1100 };
+}
+
 export function renderDoc(source:string){
  source=source.replace(/^\s*# [^\n]+(?:\n|$)/,'');
  const headings:Heading[]=[];const counts=new Map<string,number>();
@@ -43,8 +52,25 @@ export function renderDoc(source:string){
  md.renderer.rules.heading_open=(tokens,index,options,_env,self)=>{
   const text=tokens[index+1]?.content??'';const stem=text.toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu,'').replace(/ /g,'-');const count=counts.get(stem)??0;counts.set(stem,count+1);const id=stem+(count?'-'+count:'');tokens[index].attrSet('id',id);headings.push({id,text,depth:Number(tokens[index].tag.slice(1))});return self.renderToken(tokens,index,options);
  };
- md.renderer.rules.link_open=(tokens,index,options,_env,self)=>{const token=tokens[index];const href=String(token.attrGet('href')??'');if(href.startsWith('/')&&!href.startsWith('//'))token.attrSet('href',url(href));if(href.startsWith('https://')&&!href.startsWith('https://www.bluexiii.com')){token.attrSet('target','_blank');token.attrSet('rel','noopener noreferrer');}return self.renderToken(tokens,index,options);};
- md.renderer.rules.image=(tokens,index)=>{const token=tokens[index];const src=String(token.attrGet('src')??'');const href=src.startsWith('/')?url(src):src;const alt=md.utils.escapeHtml(token.content);return `<figure class="doc-figure"><button type="button" class="image-zoom" data-image-zoom aria-label="放大图片：${alt}"><img src="${md.utils.escapeHtml(href)}" alt="${alt}" loading="lazy" decoding="async" width="1440" height="1100" /></button><figcaption>${alt}<span>点击放大 ↗</span></figcaption></figure>`;};
+ md.renderer.rules.link_open = (tokens, index, options, _env, self) => {
+  const token = tokens[index];
+  const href = String(token.attrGet('href') ?? '');
+  if (href.startsWith('/') && !href.startsWith('//')) token.attrSet('href', url(href));
+  if (/^\/examples\/[\w-]+\.csv$/.test(href)) token.attrSet('download', href.slice('/examples/'.length));
+  if (href.startsWith('https://') && !href.startsWith('https://www.bluexiii.com')) {
+    token.attrSet('target', '_blank');
+    token.attrSet('rel', 'noopener noreferrer');
+  }
+  return self.renderToken(tokens, index, options);
+ };
+ md.renderer.rules.image = (tokens, index) => {
+  const token = tokens[index];
+  const src = String(token.attrGet('src') ?? '');
+  const href = src.startsWith('/') ? url(src) : src;
+  const alt = md.utils.escapeHtml(token.content);
+  const { width, height } = figureSize(src);
+  return `<figure class="doc-figure"><button type="button" class="image-zoom" data-image-zoom aria-label="放大图片：${alt}"><img src="${md.utils.escapeHtml(href)}" alt="${alt}" loading="lazy" decoding="async" width="${width}" height="${height}" /></button><figcaption>${alt}<span>点击放大 ↗</span></figcaption></figure>`;
+ };
  md.renderer.rules.fence=(tokens,index)=>{const token=tokens[index],lang=md.utils.escapeHtml(token.info.trim()||'text');return `<div class="code-window"><div class="code-toolbar"><span>${lang}</span><button type="button" data-copy-code>复制代码</button></div><pre tabindex="0"><code class="language-${lang}">${md.utils.escapeHtml(token.content)}</code></pre></div>`;};
  return {html:md.render(source),headings:headings.filter(h=>h.depth===2||h.depth===3)};
 }

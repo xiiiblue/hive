@@ -36,13 +36,6 @@
   padding: 7px 10px;
 }
 
-.sidebar-section nav a.selected {
-  border-left: 3px solid var(--honey);
-  color: var(--ink);
-  padding-left: 8px;
-  font-weight: 650;
-}
-
 .doc-main {
   padding-block: 36px 76px;
 }
@@ -96,7 +89,6 @@
 .doc-toc nav {
   margin-top: 12px;
   gap: 7px;
-  padding-left: 12px;
 }
 
 .doc-toc a {
@@ -288,4 +280,75 @@
   .doc-compact-navigation {
     display: none;
   }
+}
+
+/* 聊天学习专题。首表既是能力对照，也是正文的快速入口。 */
+[data-learning-guide] { container: learning / inline-size; }
+[data-learning-guide] table:first-of-type td:first-child { width: 22%; }
+[data-learning-guide] table:first-of-type td:nth-child(2) { width: 40%; }
+[data-learning-guide] table:first-of-type a { font-weight: 650; }
+[data-learning-guide] ul:has(> li > .doc-figure) {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 24px auto;
+  max-width: 420px;
+}
+[data-learning-guide] li:has(> .doc-figure),
+[data-learning-guide] .doc-figure { margin: 0; padding: 0; }
+[data-learning-guide] .doc-figure figcaption { padding: 8px 12px; gap: 6px; }
+@container learning (min-width: 660px) {
+  [data-learning-guide] ul:has(> li + li > .doc-figure) {
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-learning-guide] li:nth-child(2):has(> .doc-figure) {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+}
+[data-learning-guide] blockquote { color: var(--ink-secondary); }
+[data-learning-guide] blockquote button {
+  display: block;
+  margin: 8px 0 0 auto;
+  padding: 5px 12px;
+  font-size: .8125rem;
+  font-weight: 600;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+}
+[data-learning-guide] blockquote button:hover { background: var(--accent-soft); }
+@container learning (max-width: 585px) {
+  [data-learning-guide] blockquote { padding: 12px 15px; }
+  [data-learning-guide] blockquote button { min-height: 40px; }
+  [data-learning-guide] table :is(th, td) { min-width: 0; padding: 9px 8px; }
+  [data-learning-guide] table:first-of-type thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  [data-learning-guide] table:first-of-type :is(tbody, tr) { display: block; }
+  [data-learning-guide] table:first-of-type tbody tr { padding: 13px 15px; }
+  [data-learning-guide] table:first-of-type tbody tr + tr { border-top: 1px solid var(--line); }
+  [data-learning-guide] table:first-of-type tbody td:nth-child(n) {
+    display: block;
+    padding: 0;
+    border: 0;
+    width: auto;
+    background: transparent;
+  }
+  [data-learning-guide] table:first-of-type td a { display: inline-block; padding-block: 3px; font-size: 1rem; }
+  [data-learning-guide] table:first-of-type td:last-child { color: var(--muted); margin-top: 3px; }
+  [data-learning-guide] table:first-of-type td:last-child::before { content: "限制　"; font-weight: 600; }
+  [data-learning-guide] table:last-of-type :is(th, td):nth-child(-n+3) { white-space: nowrap; }
+}
+@media print {
+  [data-learning-guide] blockquote button { display: none; }
+  [data-learning-guide] :is(blockquote, tr, .doc-figure) { break-inside: avoid; }
 }

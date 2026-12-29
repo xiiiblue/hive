@@ -48,6 +48,15 @@ async function go(path) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '页面无横向溢出：' + path);
 }
 
+async function checkPlainSides(locator) {
+  const { left, right, shadow } = await locator.first().evaluate(element => {
+    const style = getComputedStyle(element);
+    return { left: style.borderLeft, right: style.borderRight, shadow: style.boxShadow };
+  });
+  assert.equal(left, right, locator + '两侧边框应一致');
+  assert(!shadow.includes('inset'), locator + '不使用内阴影标记选中项或引用');
+}
+
 async function checkArchitecture() {
   const map = page.locator('.system-atlas');
   assert.equal(await map.locator('.atlas-title').evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)');
@@ -149,6 +158,8 @@ try {
   ]) {
     await go(path);
     await shot(name + '-desktop');
+    if (path === '/') await checkPlainSides(page.locator('.work-copy blockquote'));
+    if (path === '/practice/') await checkPlainSides(page.locator('.request'));
     for (const width of [320, 768, 961, 1151]) {
       await page.setViewportSize({ width, height: 900 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
@@ -276,6 +287,7 @@ try {
   assert(await page.locator('.search-result').count() > 3);
   await page.keyboard.press('ArrowDown');
   assert.equal(await page.locator('.search-result.is-selected').count(), 1);
+  await checkPlainSides(page.locator('.search-result.is-selected'));
   await search.fill('不存在的蜂巢检索词ZZZZ');
   await page.locator('.search-empty strong').getByText('没有找到相关内容', {exact:true}).waitFor();
   for (const [term, path] of [
@@ -316,6 +328,19 @@ try {
     await page.setViewportSize({ width, height: 850 });
     await go('/docs/#tutorials');
     await page.locator('#tutorials .entry[href$="/chat-learning/"]').click();
+    const guide = page.locator('[data-learning-guide]');
+    const choices = guide.locator('table').first().getByRole('link');
+    assert.equal(await choices.count(), 9);
+    assert.equal(await guide.locator('blockquote button').count(), 8);
+    assert(await guide.locator('table').evaluateAll(tables => tables.every(t => t.scrollWidth <= t.clientWidth + 1)));
+    await guide.getByRole('link', { name: '使用经验', exact: true }).click();
+    await guide.locator('h3:target').waitFor();
+    assert.equal(await guide.locator('h3:target').textContent(), '给只读技能保存使用经验');
+    await guide.locator('img[src$="/04-learn-save.png"]').click();
+    await page.locator('#image-lightbox').waitFor();
+    assert.match(await page.locator('#lightbox-image').getAttribute('src'), /04-learn-save\.png$/);
+    await page.keyboard.press('Escape');
+    await page.locator('#image-lightbox').waitFor({ state: 'hidden' });
     const lesson = page.locator('[data-lesson]');
     const action = name => lesson.locator('[data-action="' + name + '"]:visible');
     const result = lesson.locator('[data-result]');
@@ -327,6 +352,7 @@ try {
     assert.equal(await result.textContent(), '5次报警，涉及3盏灯。');
     await action('inspect').click();
     assert(await lesson.locator('#tutorial-rule').isVisible());
+    await checkPlainSides(lesson.locator('#tutorial-rule'));
     assert.match(await lesson.locator('#tutorial-rule').textContent(), /设备编号去重/);
     await action('scope').click();
     assert.equal(await result.textContent(), '共5次报警。');
@@ -339,8 +365,19 @@ try {
     await action('reset').click();
     assert(await lesson.locator('[data-stage="0"]').isVisible());
   }
+  checks.push('手机和电脑核对九项用法、页内跳转、复制入口、样表宽度和截图放大');
   checks.push('手机和电脑从使用专题进入模拟对话，辨别统计方法、换数据核对、临时改要求、停用和恢复');
   await page.setViewportSize({ width: 1440, height: 1050 });
+
+  await go('/docs/product/scenarios/');
+  const selected = page.locator('.sidebar-section a[aria-current="page"]');
+  await checkPlainSides(selected);
+  await checkPlainSides(page.locator('.doc-toc nav'));
+  await checkPlainSides(page.locator('.prose blockquote'));
+  const padding = await page.locator('.sidebar-section[open] nav a').evaluateAll(links =>
+    links.map(link => getComputedStyle(link).paddingInlineStart));
+  assert(padding.length > 1 && new Set(padding).size === 1, '当前章节与其他章节的文字对齐');
+  checks.push('章节、搜索、引用、上手练习和使用经验均不显示单侧强调条');
 
   await go('/docs/employee/02-conversations/');
   const zoom = page.locator('[data-image-zoom]').first();

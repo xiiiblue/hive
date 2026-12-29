@@ -117,6 +117,23 @@ const buildings = [
 </section>
 
 <script>
+  import { copyText } from '../lib/copy';
+
+  const article = document.querySelector<HTMLElement>('[data-learning-guide]');
+  article?.querySelectorAll('blockquote').forEach(quote => {
+    const text = quote.querySelector('p');
+    if (!text) return;
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = '复制这段话';
+    copy.setAttribute('aria-live', 'polite');
+    copy.addEventListener('click', async () => {
+      copy.textContent = await copyText(text.textContent.trim(), text) ? '已复制' : '已选中，请手动复制';
+      window.setTimeout(() => { copy.textContent = '复制这段话'; }, 2500);
+    });
+    quote.append(copy);
+  });
+
   const root = document.querySelector<HTMLElement>('[data-lesson]');
   if (root) {
     const find = <T extends HTMLElement = HTMLElement>(key: string) => root.querySelector<T>(key)!;
@@ -192,7 +209,7 @@ const buildings = [
 </script>
 
 <style>
-  .lesson { margin: 0 0 38px; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); container-type:inline-size; background:var(--paper); }
+  .lesson { margin: 24px 0 38px; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); container-type:inline-size; background:var(--paper); }
   .lesson[hidden], .lesson [hidden] { display: none; }
   .night { position:relative; isolation:isolate; background:#181b25; color:#fff; }
   .scene-copy { padding:21px 26px 22px; }
@@ -230,7 +247,7 @@ const buildings = [
   .receipt { margin-top:14px; font-size:13px; color:var(--muted); }
   .receipt button { display:inline-flex; align-items:center; gap:3px; font-size:12px; color:var(--accent-strong); background:var(--accent-soft); padding:6px 7px; border-radius:7px; }
   .receipt button[aria-expanded="true"] svg { transform:rotate(180deg); }
-  .lesson #tutorial-rule { font-size:14px; padding:10px 14px; margin-top:6px; border-left:3px solid var(--honey); background:var(--accent-soft); }
+  .lesson #tutorial-rule { font-size:14px; padding:10px 14px; margin-top:6px; border-radius:var(--radius-sm); background:var(--accent-soft); }
   .caption { font-size:12px; padding:11px 25px; border-top:1px solid var(--line); color:var(--muted); }
   @container (max-width:565px) {
     .stage { padding:8px 16px 16px; }
