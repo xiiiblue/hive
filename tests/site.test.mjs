@@ -433,18 +433,24 @@ test('首页入口、场景与文档中心对应实际内容', () => {
   assert.deepEqual(entries.sort(), documents.map(doc => doc.route).sort());
 });
 
-test('从文档中心、技能和记忆手册及搜索都能找到聊天学习专题', () => {
-  const route = base + 'docs/tutorials/chat-learning/';
+test('从文档中心、技能和记忆手册及搜索都能找到使用专题', () => {
   const links = file => tags(htmlPages.get(path.join(dist, file, 'index.html'))).filter(tag => tag.name === 'a');
   assert.ok(links('').some(tag => tag.attrs.href === base + 'docs/#tutorials'));
-  for (const file of ['docs', 'docs/employee/04-skills', 'docs/employee/09-settings-and-memory']) {
-    const expected = file === 'docs' ? 'entry' : 'doc-notice';
-    assert.ok(links(file).some(tag => tag.attrs.href === route && tag.attrs.class?.split(/\s+/).includes(expected)), file);
-  }
-  const lesson = searchEntries.find(entry => entry.url === route);
-  assert.equal(lesson?.section, '使用专题');
-  for (const phrase of ['聊天学习', '经验复用', '保存为使用经验']) {
-    assert.ok(lesson.aliases.includes(phrase), phrase);
+  const mappings = [
+    ['tutorials/chat-learning', ['docs', 'docs/employee/04-skills', 'docs/employee/09-settings-and-memory'], ['聊天学习', '经验复用', '保存为使用经验']],
+    ['tutorials/automation-and-email', ['docs', 'docs/employee/03-automation'], ['定时任务', '邮件触发', '试判']],
+    ['tutorials/personal-panels', ['docs', 'docs/employee/06-panels'], ['个人面板', 'AI副驾', '手机底栏']],
+    ['tutorials/knowledge-and-connectors', ['docs', 'docs/employee/05-systems-and-channels'], ['飞书日历', '企微文档', '连接器']],
+  ];
+  for (const [slug, sources, phrases] of mappings) {
+    const route = base + 'docs/' + slug + '/';
+    for (const file of sources) {
+      const expected = file === 'docs' ? 'entry' : 'doc-notice';
+      assert.ok(links(file).some(tag => tag.attrs.href === route && tag.attrs.class?.split(/\s+/).includes(expected)), file + ' -> ' + slug);
+    }
+    const entry = searchEntries.find(item => item.url === route);
+    assert.equal(entry?.section, '使用专题');
+    for (const phrase of phrases) assert.ok(entry.aliases.includes(phrase), slug + ':' + phrase);
   }
 });
 

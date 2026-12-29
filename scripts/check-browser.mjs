@@ -376,10 +376,38 @@ try {
     await page.keyboard.press('Escape');
     await page.getByRole('link', { name: '使用专题 · 聊天学习与经验复用' }).click();
     await page.locator('[data-learning-guide]').waitFor();
+
+    for (const [slug, minQuotes] of [
+      ['automation-and-email', 5],
+      ['personal-panels', 4],
+      ['knowledge-and-connectors', 6],
+    ]) {
+      await go('/docs/tutorials/' + slug + '/');
+      const tGuide = page.locator('[data-tutorial-guide]');
+      assert(await tGuide.locator('blockquote button').count() >= minQuotes, slug + '应提供可复制提问按钮');
+      assert(await tGuide.locator('table').evaluateAll(tables => tables.every(t => t.scrollWidth <= t.clientWidth + 1)), slug + '表格无横向溢出');
+    }
+    await go('/docs/tutorials/automation-and-email/');
+    const autoDemo = page.locator('[data-automation-lesson]');
+    await autoDemo.locator('input[name="auto-s0"][value="schedule"]').check();
+    assert(await autoDemo.locator('[data-auto-action="next0"]').isDisabled());
+    await autoDemo.locator('input[name="auto-s0"][value="email"]').check();
+    await autoDemo.locator('[data-auto-action="next0"]').click();
+    await autoDemo.locator('input[name="auto-s1"][value="and"]').check();
+    assert(await autoDemo.locator('[data-auto-action="next1"]').isDisabled());
+    await autoDemo.locator('input[name="auto-s1"][value="or"]').check();
+    await autoDemo.locator('[data-auto-action="next1"]').click();
+    assert.equal(await autoDemo.locator('.dryrun li').count(), 3);
+    await autoDemo.locator('[data-auto-action="next2"]').click();
+    await autoDemo.locator('input[name="auto-s3"][value="rebind"]').check();
+    assert.match(await autoDemo.locator('[data-auto-tip="3"]').textContent(), /取消并重选|重选保存/);
+    await autoDemo.locator('[data-auto-action="reset"]').click();
+    assert(await autoDemo.locator('[data-auto-stage="0"]').isVisible());
   }
   checks.push('员工手册第04章的六张手机原图、保存回执放大和专题链接');
   checks.push('手机和电脑核对九项用法、页内跳转、复制入口、样表宽度和截图放大');
   checks.push('手机和电脑从使用专题进入模拟对话，辨别统计方法、换数据核对、临时改要求、停用和恢复');
+  checks.push('手机和电脑核对新增三篇P0专题的表格适配、复制按钮及自动化试判演练');
   await page.setViewportSize({ width: 1440, height: 1050 });
 
   await go('/docs/product/scenarios/');

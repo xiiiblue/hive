@@ -2,6 +2,7 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Icon from '../../components/Icon.astro';
 import ChatLearningDemo from '../../components/ChatLearningDemo.astro';
+import AutomationDemo from '../../components/AutomationDemo.astro';
 import { getDocs, sections, sectionDocs, docUrl, renderDoc, url, type Doc } from '../../lib/content';
 import { films, filmPage, viewingPath } from '../../lib/videos';
 import '../../styles/reading.css';
@@ -16,8 +17,19 @@ const { doc } = Astro.props;
 const { html, headings } = renderDoc(doc.body);
 const section = sections.find(item => item.id === doc.section)!;
 const list = sectionDocs(doc.section);
-const learning = getDocs().find(item => item.slug === 'tutorials/chat-learning');
-const isLearning = doc.slug === learning?.slug;
+const docs = getDocs();
+const tutorialBySlug = new Map(docs.filter(item => item.section === 'tutorials').map(item => [item.slug, item]));
+const isTutorial = doc.section === 'tutorials';
+const isLearning = doc.slug === 'tutorials/chat-learning';
+const isAutomation = doc.slug === 'tutorials/automation-and-email';
+const manualTutorialSlug: Record<string, string> = {
+  'employee/03-automation': 'tutorials/automation-and-email',
+  'employee/04-skills': 'tutorials/chat-learning',
+  'employee/05-systems-and-channels': 'tutorials/knowledge-and-connectors',
+  'employee/06-panels': 'tutorials/personal-panels',
+  'employee/09-settings-and-memory': 'tutorials/chat-learning',
+};
+const linkedTutorial = manualTutorialSlug[doc.slug] ? tutorialBySlug.get(manualTutorialSlug[doc.slug]) : undefined;
 const index = list.findIndex(item => item.slug === doc.slug);
 const manual = ['employee', 'admin'].includes(doc.section);
 const previous = list[index - 1];
@@ -78,15 +90,16 @@ const sourceFilms = films.filter(film => viewingPath(film).guide === docUrl(doc)
             </details>
           )}
         </div>
-        {learning && ['employee/04-skills', 'employee/09-settings-and-memory'].includes(doc.slug) && (
-          <a class="doc-notice" href={docUrl(learning)}>
-            <Icon name="demo" size={18} />使用专题 · {learning.title}<Icon name="arrow" size={16} />
+        {linkedTutorial && (
+          <a class="doc-notice" href={docUrl(linkedTutorial)}>
+            <Icon name="demo" size={18} />使用专题 · {linkedTutorial.title}<Icon name="arrow" size={16} />
           </a>
         )}
-        <div class="doc-content prose" data-learning-guide={isLearning || undefined}>
+        <div class="doc-content prose" data-tutorial-guide={isTutorial || undefined} data-learning-guide={isLearning || undefined}>
           <Fragment set:html={html} />
         </div>
         {isLearning && <ChatLearningDemo />}
+        {isAutomation && <AutomationDemo />}
         <footer class="doc-end">
           {index > 1 && manual &&
             <a href={docUrl(list[0])}><Icon name="book" size={16} />返回手册目录</a>}
@@ -131,6 +144,24 @@ const sourceFilms = films.filter(film => viewingPath(film).guide === docUrl(doc)
     for (const link of document.querySelectorAll('.compact-toc a')) {
       link.addEventListener('click', () => link.closest('details')?.removeAttribute('open'));
     }
+  </script>
+  <script>
+    import { copyText } from '../../lib/copy';
+    const guide = document.querySelector<HTMLElement>('[data-tutorial-guide]');
+    guide?.querySelectorAll('blockquote').forEach(quote => {
+      if (quote.querySelector('button')) return;
+      const text = quote.querySelector('p');
+      if (!text) return;
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.textContent = '复制这段话';
+      copy.setAttribute('aria-live', 'polite');
+      copy.addEventListener('click', async () => {
+        copy.textContent = await copyText(text.textContent.trim(), text) ? '已复制' : '已选中，请手动复制';
+        window.setTimeout(() => { copy.textContent = '复制这段话'; }, 2500);
+      });
+      quote.append(copy);
+    });
   </script>
 </SiteLayout>
 

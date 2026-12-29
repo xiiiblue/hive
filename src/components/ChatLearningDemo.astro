@@ -121,6 +121,7 @@ const buildings = [
 
   const article = document.querySelector<HTMLElement>('[data-learning-guide]');
   article?.querySelectorAll('blockquote').forEach(quote => {
+    if (quote.querySelector('button')) return;
     const text = quote.querySelector('p');
     if (!text) return;
     const copy = document.createElement('button');

@@ -14,7 +14,7 @@
 |企业部署与数据|单节点适用范围、模型与业务系统权限、文件保存和可下载的试点核对清单|
 |练习|下载工单样表、复制请求、对照参考周报。采购对账影片另附两张模拟表|
 |产品|认识蜂巢、员工数字分身、日常场景、首次使用、常见问题和功能架构与目录|
-|使用专题|[聊天学习与经验复用](https://www.bluexiii.com/hive/docs/tutorials/chat-learning/)涵盖九项功能、工单周报样表、可复制的提问和路灯报警练习|
+|使用专题|共4篇：[聊天学习与经验复用](https://www.bluexiii.com/hive/docs/tutorials/chat-learning/)、[定时与邮件自动化](https://www.bluexiii.com/hive/docs/tutorials/automation-and-email/)、[个人业务面板与AI副驾](https://www.bluexiii.com/hive/docs/tutorials/personal-panels/)和[知识库与多渠道接入](https://www.bluexiii.com/hive/docs/tutorials/knowledge-and-connectors/)|
 |架构|总体结构、任务生命周期、工作空间、模型网关、安全边界和HivePulse监控，共6篇|
 |操作手册|员工与管理员各一册导读及10章，配有现行界面截图|
 |开发对接|快速开始、开放API、异步任务、统一身份、Skill、MCP、业务面板、报表预览、批量发布和排查，共10篇|

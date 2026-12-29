@@ -288,11 +288,11 @@
   margin-inline: auto;
 }
 
-/* 聊天学习专题。首表既是能力对照，也是正文的快速入口。 */
-[data-learning-guide] { container: learning / inline-size; }
-[data-learning-guide] table:first-of-type td:first-child { width: 22%; }
-[data-learning-guide] table:first-of-type td:nth-child(2) { width: 40%; }
-[data-learning-guide] table:first-of-type a { font-weight: 650; }
+/* 使用专题共用样式。首表既是能力对照，也是正文的快速入口。 */
+[data-tutorial-guide] { container: learning / inline-size; }
+[data-tutorial-guide] table:first-of-type td:first-child { width: 22%; }
+[data-tutorial-guide] table:first-of-type td:nth-child(2) { width: 40%; }
+[data-tutorial-guide] table:first-of-type a { font-weight: 650; }
 [data-learning-guide] ul:has(> li > .doc-figure) {
   display: grid;
   gap: 12px;
@@ -315,8 +315,8 @@
     align-self: center;
   }
 }
-[data-learning-guide] blockquote { color: var(--ink-secondary); }
-[data-learning-guide] blockquote button {
+[data-tutorial-guide] blockquote { color: var(--ink-secondary); }
+[data-tutorial-guide] blockquote button {
   display: block;
   margin: 8px 0 0 auto;
   padding: 5px 12px;
@@ -327,34 +327,35 @@
   background: var(--paper);
   color: var(--ink);
 }
-[data-learning-guide] blockquote button:hover { background: var(--accent-soft); }
+[data-tutorial-guide] blockquote button:hover { background: var(--accent-soft); }
 @container learning (max-width: 585px) {
-  [data-learning-guide] blockquote { padding: 12px 15px; }
-  [data-learning-guide] blockquote button { min-height: 40px; }
-  [data-learning-guide] table :is(th, td) { min-width: 0; padding: 9px 8px; }
-  [data-learning-guide] table:first-of-type thead {
+  [data-tutorial-guide] blockquote { padding: 12px 15px; }
+  [data-tutorial-guide] blockquote button { min-height: 40px; }
+  [data-tutorial-guide] table :is(th, td) { min-width: 0; padding: 9px 8px; }
+  [data-tutorial-guide] table:first-of-type thead {
     position: absolute;
     width: 1px;
     height: 1px;
     clip-path: inset(50%);
     overflow: hidden;
   }
-  [data-learning-guide] table:first-of-type :is(tbody, tr) { display: block; }
-  [data-learning-guide] table:first-of-type tbody tr { padding: 13px 15px; }
-  [data-learning-guide] table:first-of-type tbody tr + tr { border-top: 1px solid var(--line); }
-  [data-learning-guide] table:first-of-type tbody td:nth-child(n) {
+  [data-tutorial-guide] table:first-of-type :is(tbody, tr) { display: block; }
+  [data-tutorial-guide] table:first-of-type tbody tr { padding: 13px 15px; }
+  [data-tutorial-guide] table:first-of-type tbody tr + tr { border-top: 1px solid var(--line); }
+  [data-tutorial-guide] table:first-of-type tbody td:nth-child(n) {
     display: block;
     padding: 0;
     border: 0;
     width: auto;
     background: transparent;
   }
-  [data-learning-guide] table:first-of-type td a { display: inline-block; padding-block: 3px; font-size: 1rem; }
-  [data-learning-guide] table:first-of-type td:last-child { color: var(--muted); margin-top: 3px; }
+  [data-tutorial-guide] table:first-of-type td a { display: inline-block; padding-block: 3px; font-size: 1rem; }
+  [data-tutorial-guide] table:first-of-type td:last-child { color: var(--muted); margin-top: 3px; }
+  [data-tutorial-guide] table:first-of-type td:last-child::before { content: "留意　"; font-weight: 600; }
   [data-learning-guide] table:first-of-type td:last-child::before { content: "限制　"; font-weight: 600; }
   [data-learning-guide] table:last-of-type :is(th, td):nth-child(-n+3) { white-space: nowrap; }
 }
 @media print {
-  [data-learning-guide] blockquote button { display: none; }
-  [data-learning-guide] :is(blockquote, tr, .doc-figure) { break-inside: avoid; }
+  [data-tutorial-guide] blockquote button { display: none; }
+  [data-tutorial-guide] :is(blockquote, tr, .doc-figure) { break-inside: avoid; }
 }

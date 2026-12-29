@@ -1,0 +1,201 @@
+---
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import RotateCcw from '@lucide/astro/icons/rotate-ccw';
+import MailCheck from '@lucide/astro/icons/mail-check';
+import BellRing from '@lucide/astro/icons/bell-ring';
+
+const steps = ['选对触发方式', '避开且/或误区', '试判验准度', '排查漏推'];
+const sampleEmails = [
+  { from: 'wang@example.invalid', subject: '12月28日工单日报', tag: '班组日报' },
+  { from: 'boss@example.invalid', subject: '紧急故障：滨江路停电', tag: '主管紧急' },
+  { from: 'news@example.invalid', subject: '下周食堂菜单通知', tag: '日常通知' },
+];
+---
+<section class="lesson" data-automation-lesson aria-label="自动化与邮件规则模拟演练" hidden>
+  <div class="banner">
+    <div class="scene-copy">
+      <span>自动化与邮件触发<span aria-hidden="true">　/　</span>模拟演练</span>
+      <strong>别让周报漏推，也别把条件写反</strong>
+      <div class="samples">
+        {sampleEmails.map(item => (
+          <div><b>{item.tag}</b><span>{item.from} · {item.subject}</span></div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="toolbar">
+      <span data-auto-step tabindex="-1">{steps[0]}</span>
+      <div class="steps" aria-hidden="true">{steps.map(label => <i data-auto-title={label}></i>)}</div>
+      <button type="button" data-auto-action="reset" class="reset"><RotateCcw size={14}/>重来</button>
+    </div>
+
+    <div data-auto-stage="0">
+      <p class="ask">场景　班组每天发《工单日报》的时间不固定，有时下午五点，有时晚上七点，希望一收到就自动整理待跟进清单。</p>
+      <fieldset>
+        <legend>这种活儿，选哪种触发方式更稳？</legend>
+        <label><input name="auto-s0" type="radio" value="schedule"/>定时任务：每天17:30按点查一次收件箱。</label>
+        <label><input name="auto-s0" type="radio" value="email"/>邮件触发规则：命中“工单日报”新来信时自动启动整理。</label>
+      </fieldset>
+      <p class="hint" data-auto-tip="0" role="status">想想看，如果班组今天19:00才发信，哪种方式不会扑空？</p>
+      <button type="button" class="go" data-auto-action="next0" disabled>下一步：配置筛选条件 <ArrowRight size={17}/></button>
+    </div>
+
+    <div data-auto-stage="1" hidden>
+      <p class="ask">新需求　除了班组的《工单日报》，只要是<strong>主管发来的信</strong>，或者<strong>主题里带“紧急故障”</strong>的信，都要触发整理。</p>
+      <fieldset>
+        <legend>下面哪种写法能同时接住主管来信和紧急故障？</legend>
+        <label><input name="auto-s1" type="radio" value="and"/>发件人框填 boss@example.invalid，主题框填“紧急故障”。</label>
+        <label><input name="auto-s1" type="radio" value="or"/>放进自然语言条件：“发件人是主管，或者主题包含紧急故障”。</label>
+      </fieldset>
+      <p class="hint" data-auto-tip="1" role="status">记住规矩：不同简单条件框之间是“且”还是“或”？</p>
+      <div class="buttons">
+        <button type="button" class="go" data-auto-action="next1" disabled><MailCheck size={17}/>用历史邮件试判一下 <ArrowRight size={17}/></button>
+        <button type="button" class="quiet" data-auto-action="back0">返回</button>
+      </div>
+    </div>
+
+    <div data-auto-stage="2" hidden>
+      <p class="ask">试判结果　已用上面3封样本邮件做只读试判（不跑任务、不发信）：</p>
+      <ul class="dryrun">
+        <li class="hit"><strong>命中</strong>　12月28日工单日报（符合日报关键词）</li>
+        <li class="hit"><strong>命中</strong>　紧急故障：滨江路停电（符合主管或紧急故障）</li>
+        <li class="miss"><strong>未命中</strong>　下周食堂菜单通知（不满足条件，跳过不耗执行）</li>
+      </ul>
+      <p class="hint">试判确认不会误伤普通通知后，再点“启用规则”。规则只对启用后新收到的邮件生效。</p>
+      <div class="buttons">
+        <button type="button" class="go" data-auto-action="next2"><BellRing size={17}/>下周五：排查一次漏推 <ArrowRight size={17}/></button>
+        <button type="button" class="quiet" data-auto-action="back1">返回</button>
+      </div>
+    </div>
+
+    <div data-auto-stage="3" hidden>
+      <p class="ask">突发情况　你昨天重新绑定了企业微信机器人。今天周五16:00周报已经生成好了，但企业微信没收到推送。该怎么做？</p>
+      <fieldset>
+        <legend>选出最稳妥的排查与修复动作：</legend>
+        <label><input name="auto-s3" type="radio" value="rerun"/>先连续点三次“立即运行一次”，看看企微能不能弹出来。</label>
+        <label><input name="auto-s3" type="radio" value="rebind"/>先查推送状态确认未发出，再到定时任务里取消并重选新的企微渠道后保存。</label>
+      </fieldset>
+      <p class="hint" data-auto-tip="3" role="status">注意把“报告生成”和“渠道推送”分开核对，避免重复跑业务。</p>
+      <div class="buttons">
+        <button type="button" class="quiet" data-auto-action="back2">返回</button>
+      </div>
+    </div>
+  </div>
+  <div class="caption">这是模拟演练，不会连接邮箱、发送消息或修改你的工作台。</div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-automation-lesson]');
+  if (root) {
+    const find = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const dots = [...root.querySelectorAll<HTMLElement>('[data-auto-title]')];
+    const panes = [...root.querySelectorAll<HTMLElement>('[data-auto-stage]')];
+    const btn0 = find<HTMLButtonElement>('[data-auto-action="next0"]');
+    const btn1 = find<HTMLButtonElement>('[data-auto-action="next1"]');
+    const tips = [0, 1, 3].reduce<Record<number, string>>((acc, n) => {
+      acc[n] = find(`[data-auto-tip="${n}"]`).textContent ?? '';
+      return acc;
+    }, {});
+
+    function show(n: number, focus = true) {
+      panes.forEach((el, i) => { el.hidden = i !== n; });
+      dots.forEach((el, i) => el.classList.toggle('done', i <= n));
+      const label = find('[data-auto-step]');
+      label.textContent = `${n + 1} / ${dots.length}　${dots[n].dataset.autoTitle}`;
+      if (focus) label.focus({ preventScroll: true });
+    }
+
+    root.querySelectorAll<HTMLInputElement>('input[name="auto-s0"]').forEach(el => el.addEventListener('change', () => {
+      const ok = el.value === 'email';
+      btn0.disabled = !ok;
+      find('[data-auto-tip="0"]').textContent = ok
+        ? '选对了。来信时间不固定时，邮件触发按到达信号自动启动，不会扑空。'
+        : '17:30定时去查会扑空，19:00才到的日报要等到明天才发现。再试一次。';
+    }));
+
+    root.querySelectorAll<HTMLInputElement>('input[name="auto-s1"]').forEach(el => el.addEventListener('change', () => {
+      const ok = el.value === 'or';
+      btn1.disabled = !ok;
+      find('[data-auto-tip="1"]').textContent = ok
+        ? '选对了。跨字段的“或者”写进自然语言条件，避免被简单条件提前按“且”滤掉。'
+        : '不同简单条件框之间是“同时满足（且）”，这样写只会命中“主管发来且主题带紧急故障”的邮件。再选一次。';
+    }));
+
+    root.querySelectorAll<HTMLInputElement>('input[name="auto-s3"]').forEach(el => el.addEventListener('change', () => {
+      const ok = el.value === 'rebind';
+      find('[data-auto-tip="3"]').textContent = ok
+        ? '做得很稳。换绑聊天软件后原定时任务不会自动切换渠道；查清状态再重选保存，既不重复跑任务，下周也能准时收到推送。'
+        : '周报本身已经生成好了，反复重跑既浪费模型用量，还可能造成重复业务操作或重复发信。再选一次。';
+    }));
+
+    root.addEventListener('click', event => {
+      const action = (event.target as Element).closest<HTMLButtonElement>('button[data-auto-action]')?.dataset.autoAction;
+      if (action === 'next0' && !btn0.disabled) show(1);
+      if (action === 'next1' && !btn1.disabled) show(2);
+      if (action === 'next2') show(3);
+      if (action === 'back0') show(0);
+      if (action === 'back1') show(1);
+      if (action === 'back2') show(2);
+      if (action === 'reset') {
+        root.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach(i => { i.checked = false; });
+        btn0.disabled = true;
+        btn1.disabled = true;
+        for (const [n, text] of Object.entries(tips)) find(`[data-auto-tip="${n}"]`).textContent = text;
+        show(0);
+      }
+    });
+
+    show(0, false);
+    root.hidden = false;
+  }
+</script>
+
+<style>
+  .lesson { margin: 24px 0 38px; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); container-type: inline-size; background: var(--paper); }
+  .lesson[hidden], .lesson [hidden] { display: none; }
+  .banner { background: linear-gradient(135deg, #181b25 0%, #272c3d 100%); color: #fff; }
+  .scene-copy { padding: 20px 25px 22px; }
+  .scene-copy > span { font-weight: 600; font-size: 13px; color: #ffcd5d; }
+  .scene-copy strong { display: block; margin: 4px 0 12px; font-size: clamp(20px, 3.4cqi, 26px); letter-spacing: -.02em; line-height: 1.4; }
+  .samples { display: grid; gap: 6px; font-size: 13px; color: #e5e7ef; }
+  .samples div { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  .samples b { font-size: 12px; font-weight: 600; color: #ffcd5d; background: rgba(255, 205, 93, .14); padding: 1px 8px; border-radius: 999px; }
+  .stage { padding: 12px 25px 18px; }
+  .toolbar, .buttons, .reset, .go, .quiet, .steps { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .toolbar { font-size: 13px; font-weight: 630; margin-bottom: 10px; }
+  .toolbar span { min-width: 128px; outline: none; }
+  .steps { gap: 4px; }
+  .steps i { width: 18px; height: 4px; border-radius: 4px; background: #e7e7e6; }
+  .steps i.done { background: var(--honey); }
+  .reset { margin-left: auto; min-height: 40px; padding: 0 0 0 5px; font-weight: 500; color: var(--muted); font-size: 13px; }
+  .lesson button { border: 0; background: none; cursor: pointer; transition: background-color .15s; }
+  .lesson button:focus-visible, .lesson input:focus-visible { outline: 3px solid #a36300; outline-offset: 3px; }
+  .lesson p { margin: 0; font-size: 15px; line-height: 1.7; }
+  .ask { background: #f5f5f4; border-radius: 10px; padding: 11px 14px; color: var(--ink-secondary); }
+  .lesson .hint { color: var(--muted); font-size: 14px; margin: 10px 0 16px; }
+  .lesson .go, .lesson .quiet { padding: 10px 16px; width: fit-content; min-height: 44px; font-weight: 630; justify-content: center; font-size: 14px; border-radius: 10px; color: var(--ink); }
+  .lesson .go { background: var(--honey); }
+  .lesson .go:hover { background: #ffcb44; }
+  .lesson .go:disabled { color: #676767; background: var(--soft); cursor: not-allowed; }
+  .lesson .quiet { border: 1px solid var(--line-strong); }
+  .lesson .quiet:hover, .lesson label:hover { background: var(--bg-subtle); }
+  fieldset { border: 0; margin: 12px 0 8px; padding: 0; min-width: 0; }
+  legend { font-size: 16px; font-weight: 650; padding: 0; }
+  .lesson label { display: flex; align-items: flex-start; font-size: 14px; line-height: 1.65; border-radius: 10px; gap: 9px; cursor: pointer; margin-top: 8px; padding: 11px; border: 1px solid var(--line); }
+  .lesson label:has(:checked) { background: var(--accent-soft); border-color: var(--accent-border); }
+  input[type=radio] { flex-shrink: 0; margin: 3px 0 0; width: 17px; height: 17px; accent-color: #8b5807; }
+  .dryrun { list-style: none; padding: 0; margin: 12px 0 8px; display: grid; gap: 8px; }
+  .dryrun li { font-size: 14px; line-height: 1.6; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); }
+  .dryrun li.hit strong { color: #0f6b3d; }
+  .dryrun li.miss strong { color: var(--muted); }
+  .caption { font-size: 12px; padding: 11px 25px; border-top: 1px solid var(--line); color: var(--muted); }
+  @container (max-width: 565px) {
+    .stage { padding: 8px 16px 16px; }
+    .scene-copy { padding: 16px 17px; }
+    .caption { padding: 10px 16px; }
+    .steps i { width: 12px; }
+    .lesson .go, .lesson .quiet { padding-inline: 12px; }
+  }
+  @media print { .lesson { display: none; } }
+</style>
