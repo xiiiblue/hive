@@ -433,10 +433,11 @@ test('首页入口、场景与文档中心对应实际内容', () => {
   assert.deepEqual(entries.sort(), documents.map(doc => doc.route).sort());
 });
 
-test('从文档中心、技能和记忆手册及搜索都能找到使用专题', () => {
+test('从文档中心、对应员工手册章节及搜索都能找到使用专题', () => {
   const links = file => tags(htmlPages.get(path.join(dist, file, 'index.html'))).filter(tag => tag.name === 'a');
   assert.ok(links('').some(tag => tag.attrs.href === base + 'docs/#tutorials'));
   const mappings = [
+    ['tutorials/ask-hive', ['docs', 'docs/employee/02-conversations', 'docs/employee/10-workflows-and-troubleshooting'], ['聊天提问速查', '推送回执', '剩余空间', '计划预览']],
     ['tutorials/chat-learning', ['docs', 'docs/employee/04-skills', 'docs/employee/09-settings-and-memory'], ['聊天学习', '经验复用', '保存为使用经验']],
     ['tutorials/automation-and-email', ['docs', 'docs/employee/03-automation'], ['定时任务', '邮件触发', '试判']],
     ['tutorials/personal-panels', ['docs', 'docs/employee/06-panels'], ['个人面板', 'AI副驾', '手机底栏']],

@@ -10,7 +10,9 @@ sources:
 
 在蜂巢工作台，你可以请智能体帮你整理资料、生成周报、查询公司开通的业务工具，也可以把每周重复的工作交给定时任务或来信规则自动处理。交代任务时把目标和资料范围说清楚，完成后顺手核对回答、文件或业务系统里的结果，就能放心交付。
 
-第一次用蜂巢，先从[入门与工作台导航](/docs/employee/01-start/)完成登录和熟悉界面，再跟着[发起与完成对话](/docs/employee/02-conversations/)跑通第一份资料整理。想快速查找章节、放大截图或打印整册，
+第一次用蜂巢，先从[入门与工作台导航](/docs/employee/01-start/)完成登录，再跟着[发起与完成对话](/docs/employee/02-conversations/)整理第一份资料。想知道哪些事可以直接开口问，先看[聊天提问速查](/docs/employee/10-workflows-and-troubleshooting/#聊天提问速查)。
+
+
 
 |我现在想做什么|打开哪一章|
 |---|---|
@@ -23,6 +25,6 @@ sources:
 |找工作文件、用团队共享空间、查看运行状态或终端|[工作空间文件与终端](/docs/employee/07-workspace/)|
 |查备份恢复点、导出个人资料、核对个人用量和费用|[备份、导出与个人用量](/docs/employee/08-backups-and-usage/)|
 |改外观和语言、配默认模型、管理我的记忆与企业工作规范|[个人设置、记忆与工作规范](/docs/employee/09-settings-and-memory/)|
-|跟做一份工单周报、跨对话接着做、对照排查常见问题或提反馈|[工作示例与排查](/docs/employee/10-workflows-and-troubleshooting/)|
+|找刚才报错的会话、查晨报和推送、接着做上次的工作、核对用量和剩余空间|[工作示例与排查](/docs/employee/10-workflows-and-troubleshooting/)|
 
 本册截图均来自真实工作台界面，里面的工单、人员和金额为演示数据。具体可见哪些功能，以你所在企业的部署版本和岗位授权为准。账号开通、能力分配与平台恢复见[管理员控制台操作手册](/docs/admin/overview/)。

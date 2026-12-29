@@ -306,6 +306,8 @@ try {
   assert(await page.locator('.search-result[href="/hive/videos/wecom-water/"]').isVisible());
   await search.fill('api_base_url');
   assert(await page.locator('.search-result mark').filter({ hasText: /^api_base_url$/ }).count() > 0);
+  await search.fill('刚才那个会话为什么报错了');
+  await page.locator('.search-result[href="/hive/docs/tutorials/ask-hive/"]').waitFor();
   await search.fill('积水 上报');
   const filmResult = page.locator('.search-result[href="/hive/videos/wecom-water/?t=74"]');
   await filmResult.waitFor();
@@ -381,6 +383,7 @@ try {
       ['automation-and-email', 5],
       ['personal-panels', 4],
       ['knowledge-and-connectors', 6],
+      ['ask-hive', 16],
     ]) {
       await go('/docs/tutorials/' + slug + '/');
       const tGuide = page.locator('[data-tutorial-guide]');

@@ -23,11 +23,13 @@ const isTutorial = doc.section === 'tutorials';
 const isLearning = doc.slug === 'tutorials/chat-learning';
 const isAutomation = doc.slug === 'tutorials/automation-and-email';
 const manualTutorialSlug: Record<string, string> = {
+  'employee/02-conversations': 'tutorials/ask-hive',
   'employee/03-automation': 'tutorials/automation-and-email',
   'employee/04-skills': 'tutorials/chat-learning',
   'employee/05-systems-and-channels': 'tutorials/knowledge-and-connectors',
   'employee/06-panels': 'tutorials/personal-panels',
   'employee/09-settings-and-memory': 'tutorials/chat-learning',
+  'employee/10-workflows-and-troubleshooting': 'tutorials/ask-hive',
 };
 const linkedTutorial = manualTutorialSlug[doc.slug] ? tutorialBySlug.get(manualTutorialSlug[doc.slug]) : undefined;
 const index = list.findIndex(item => item.slug === doc.slug);

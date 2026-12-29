@@ -35,6 +35,7 @@ const docAliases: Record<string, string[]> = {
   'tutorials/automation-and-email': ['使用专题', '自动化专题', '定时任务', '邮件触发', '来信规则', '试判', '结果推送', '启动重试', '周报自动跑', '漏推排查'],
   'tutorials/personal-panels': ['使用专题', '业务面板专题', '个人面板', 'AI副驾', '聊天改面板', '从对话新建个人面板', '草稿预览', '手机底栏'],
   'tutorials/knowledge-and-connectors': ['使用专题', '连接器', '连接器专题', '企业知识库', '飞书文档', '飞书日历', '企微文档', '微信机器人', '企业微信机器人', '个人邮箱'],
+  'tutorials/ask-hive': ['使用专题', '聊天提问速查', '聊天能做什么', '刚才那个会话为什么报错了', '今天早上的定时任务结果是什么', '跨会话接着做', '晨报没收到', '推送回执', '未读消息', '故障告警', '个人用量', '剩余空间', '计划预览'],
   'employee/overview': ['员工手册', '员工操作手册'],
   'admin/overview': ['管理员手册', '管理手册'],
   'architecture/hive-pulse': ['HivePulse', 'Hive Pulse', '多环境监控', '运维监控', '额度告警', '自动维护'],
