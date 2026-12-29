@@ -31,6 +31,7 @@ const docAliases: Record<string, string[]> = {
   'product/capabilities': ['功能目录', '功能图', '产品功能图', '功能列表', '产品功能'],
   'product/get-started': ['快速开始', '快速上手', '员工入门', '新手入门'],
   'product/faq': ['FAQ', '常见问题解答'],
+  'tutorials/chat-learning': ['使用专题', '聊天学习', '经验复用', '保存为使用经验', '我的使用经验', '技能经验', '记住我的做法', '下次还要再教吗', '学习建议', '怎么让蜂巢记住'],
   'employee/overview': ['员工手册', '员工操作手册'],
   'admin/overview': ['管理员手册', '管理手册'],
   'architecture/hive-pulse': ['HivePulse', 'Hive Pulse', '多环境监控', '运维监控', '额度告警', '自动维护'],

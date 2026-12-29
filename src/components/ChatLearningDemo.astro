@@ -1,0 +1,256 @@
+---
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import BookmarkPlus from '@lucide/astro/icons/bookmark-plus';
+import RotateCcw from '@lucide/astro/icons/rotate-ccw';
+import BookOpen from '@lucide/astro/icons/book-open';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+
+const rule = '每次列出报警次数和报警灯数，灯数按整个时段的设备编号去重。';
+const steps = ['补充要求', '纠正重复计数', '核对结果', '保存经验', '换数据验证'];
+const buildings = [
+  [0,56,40],[39,81,30],[69,44,26],[94,96,36],[130,65,27],[157,105,38],
+  [195,84,25],[220,40,19],[239,69,38],[277,97,38],[315,76,21],[336,54,42],
+];
+---
+<section class="lesson" data-lesson aria-label="灯具报警核对模拟练习" hidden>
+  <div class="night">
+    <div class="scene-copy">
+      <span>聊天学习与经验复用<span aria-hidden="true">　/　</span>模拟对话</span>
+      <strong>要去巡检几盏灯？</strong>
+      <div class="records" data-first>周一　A灯报警<br/>周二　A灯、B灯报警</div>
+      <div class="records" data-next style="display:none">周三　C灯报警2次<br/>周四　C、D、E各1次</div>
+    </div>
+    <svg viewBox="0 0 366 180" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="#181b25"/><stop offset="1" stop-color="#45455a"/>
+        </linearGradient>
+        <linearGradient id="fade"><stop stop-color="#181b25"/><stop offset="1" stop-color="#181b25" stop-opacity="0"/></linearGradient>
+        <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="#ffe0a0" stop-opacity=".66"/><stop offset="1" stop-color="#ffbd33" stop-opacity=".06"/>
+        </linearGradient>
+        <radialGradient id="pool"><stop stop-color="#ffc055" stop-opacity=".8"/><stop offset="1" stop-color="#e78c18" stop-opacity="0"/></radialGradient>
+        <radialGradient id="halo"><stop stop-color="#ffcb61" stop-opacity=".85"/><stop offset="1" stop-color="#ffb42a" stop-opacity="0"/></radialGradient>
+        <g id="streetlight">
+          <path d="M-29 142V51Q-29 37 -15 37H5" fill="none" stroke="#121318" stroke-width="5" stroke-linecap="round"/>
+          <path d="M-27 139V54Q-27 39 -16 39H-3" fill="none" stroke="#d59c50" stroke-width="1.2"/>
+          <ellipse cx="1" cy="145" rx="59" ry="11" fill="url(#pool)"/>
+          <path d="M-10 41H10L48 145H-44Z" fill="url(#beam)"/>
+          <circle cx="0" cy="42" r="26" fill="url(#halo)"/>
+          <path d="M-14 39Q-11 33 -4 33H5Q12 33 15 39Z" fill="#16171f"/>
+          <rect x="-12" y="39" width="25" height="4" rx="2" fill="#fff0ae"/>
+        </g>
+      </defs>
+      <rect width="366" height="180" fill="url(#sky)" />
+      {buildings.map(([x,h,w],i)=><g>
+        <rect x={x} y={148-h} width={w} height={h} fill={i%2 ? '#282b3a':'#222534'}/>
+        {Array.from({length:Math.floor(h/14)},(_,j)=><rect x={x+6+(i*j%2)*6} y={155-h+j*10} width={4+(j%3)*2} height="3" fill={(j+i)%3===0?'#f3ba5d':'#a0a9bf'} opacity={(j+i)%3===0?'.56':'.19'}/>)}
+      </g>)}
+      <path d="M0 135H366V180H0Z" fill="#13151c"/>
+      <path d="M0 161H366" stroke="#c2c3cb" stroke-dasharray="23 17" opacity=".25" stroke-width="2"/>
+      <rect height="180" width="108" fill="url(#fade)"/>
+      {['A','B'].map((id,i)=><g data-first transform={`translate(${126+i*145},0)`}>
+        <use href="#streetlight"/><text text-anchor="middle" y="110">{id}</text>
+      </g>)}
+      {['C','D','E'].map((id,i)=><g data-next style="display:none" transform={`translate(${77+i*112},0)`}>
+        <use href="#streetlight"/><text text-anchor="middle" y="110">{id}</text>
+      </g>)}
+    </svg>
+  </div>
+  <div class="stage">
+    <div class="toolbar">
+      <span data-step tabindex="-1">{steps[0]}</span>
+      <div class="steps" aria-hidden="true">{steps.map(label=><i data-title={label}></i>)}</div>
+      <button type="button" data-action="reset" class="reset"><RotateCcw size={14}/>重来</button>
+    </div>
+    <div data-stage="0">
+      <p class="ask">你　请核对这两天的灯具报警记录。</p>
+      <p class="answer">蜂巢　<strong>共3次报警。</strong></p>
+      <p class="hint">次数没错。可安排巡检时，你还要知道多少盏灯报过警。</p>
+      <button type="button" class="go" data-action="next">保留次数，再加上报警灯数 <ArrowRight size={17}/></button>
+    </div>
+    <div data-stage="1" hidden>
+      <p class="ask">你　次数保留，再加一项“报警灯数”。</p>
+      <p class="answer">蜂巢　周一1盏，周二2盏。合计<strong>3次报警，3盏灯。</strong></p>
+      <p class="hint">发现问题了吗？A灯两天都报了警，按天相加就多算了一盏。</p>
+      <button type="button" class="go" data-action="next">告诉蜂巢，跨天也只算一盏 <ArrowRight size={17}/></button>
+    </div>
+    <div data-stage="2" hidden>
+      <p class="ask">你　同一盏灯跨天报警也只算一盏，次数照常统计。</p>
+      <p class="answer">蜂巢　<strong>3次报警，涉及2盏灯。</strong> A灯2次，B灯1次。</p>
+      <p class="hint">这次算对了。下周还要按这个方法统计，该怎么把它留下来？</p>
+      <button type="button" class="go" data-action="next"><BookmarkPlus size={18}/>保存为使用经验</button>
+    </div>
+    <div data-stage="3" hidden>
+      <fieldset>
+        <legend>如果只留一句话，你会选哪一句？</legend>
+        <label><input name="example-choice" type="radio" value="number"/>周一和周二共3次报警，涉及A灯和B灯。</label>
+        <label><input name="example-choice" type="radio" value="rule"/>{rule}</label>
+      </fieldset>
+      <p class="hint" data-tip role="status">试着想一想，换一组灯和日期，这句话还适用吗？</p>
+      <div class="buttons">
+        <button type="button" class="go" data-action="save" disabled>保存并试一段新对话 <ArrowRight size={17}/></button>
+        <button type="button" class="quiet" data-action="back">返回</button>
+      </div>
+    </div>
+    <div data-stage="4" hidden>
+      <p class="ask" data-question></p>
+      <div class="receipt">
+        <BookOpen size={15}/>灯具报警核对
+        <button type="button" data-action="inspect" aria-controls="tutorial-rule" aria-expanded="false">
+          <span data-load>已加载我的1条经验</span><ChevronDown size={14}/>
+        </button>
+        <span data-inactive hidden>经验已停用</span>
+      </div>
+      <p id="tutorial-rule" hidden>{rule}</p>
+      <div aria-live="polite">
+        <p class="answer">蜂巢　<strong data-result></strong></p>
+        <p class="hint" data-why></p>
+      </div>
+      <div class="buttons">
+        <button type="button" class="quiet" data-action="switch">停用经验再试</button>
+        <button type="button" class="quiet" data-action="scope">这次只报次数</button>
+      </div>
+    </div>
+  </div>
+  <div class="caption">这是模拟练习，不会发送消息或修改你的工作台。</div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-lesson]');
+  if (root) {
+    const find = <T extends HTMLElement = HTMLElement>(key: string) => root.querySelector<T>(key)!;
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-title]')];
+    const panes = [...root.querySelectorAll<HTMLElement>('[data-stage]')];
+    const choices = [...root.querySelectorAll<HTMLInputElement>('input[name="example-choice"]')];
+    const save = find<HTMLButtonElement>('[data-action="save"]');
+    const inspect = find<HTMLButtonElement>('[data-action="inspect"]');
+    const savedRule = find('#tutorial-rule');
+    const question = find('[data-tip]');
+    const hint = question.textContent;
+    let index = 0;
+    let enabled = true;
+    let onlyCount = false;
+
+    function revealRule(open: boolean) {
+      savedRule.hidden = !open;
+      inspect.setAttribute('aria-expanded', String(open));
+    }
+
+    function showResult() {
+      inspect.hidden = !enabled;
+      find('[data-inactive]').hidden = enabled;
+      if (!enabled) revealRule(false);
+      find('[data-question]').textContent = onlyCount ? '你　核对这两天的报警。这次只报次数。' : '你　核对这两天的灯具报警记录。';
+      find('[data-result]').textContent = enabled && !onlyCount ? '5次报警，涉及3盏灯。' : '共5次报警。';
+      find('[data-why]').textContent = !enabled
+        ? '没有带上经验，按技能原来的做法只统计次数。'
+        : onlyCount ? '已加载经验，但这次按你的临时要求只报次数。经验仍然保留。'
+        : 'C灯出现3次，D灯和E灯各1次。没有再解释去重方法，仍然按3盏计算。';
+      find('[data-action="switch"]').textContent = enabled ? '停用经验再试' : '恢复经验再试';
+      find('[data-action="scope"]').textContent = onlyCount ? '再按平时要求统计' : '这次只报次数';
+      find('[data-action="scope"]').hidden = !enabled;
+    }
+
+    function show(n: number, focus = true) {
+      index = n;
+      panes.forEach((el, i) => { el.hidden = i !== n; });
+      steps.forEach((el, i) => el.classList.toggle('done', i <= n));
+      const label = find('[data-step]');
+      label.textContent = `${n + 1} / ${steps.length}　${steps[n].dataset.title}`;
+      root!.querySelectorAll<HTMLElement | SVGElement>('[data-first]').forEach(el => { el.style.display = n === 4 ? 'none' : ''; });
+      root!.querySelectorAll<HTMLElement | SVGElement>('[data-next]').forEach(el => { el.style.display = n === 4 ? '' : 'none'; });
+      if (n === 4) showResult();
+      if (focus) label.focus({preventScroll:true});
+    }
+
+    choices.forEach(input => input.addEventListener('change', () => {
+      save.disabled = input.value !== 'rule';
+      question.textContent = save.disabled ? '这是本次的结果。换一组记录就不适用了，再选一次。' : '选对了。这句话留下了统计方法，换日期和设备也适用。';
+    }));
+    root.addEventListener('click', event => {
+      const action = (event.target as Element).closest<HTMLButtonElement>('button[data-action]')?.dataset.action;
+      if (action === 'next' && index < 3) show(index + 1);
+      if (action === 'back') show(2);
+      if (action === 'save' && !save.disabled) show(4);
+      if (action === 'inspect') revealRule(savedRule.hidden);
+      if (action === 'switch') { enabled = !enabled; onlyCount = false; showResult(); }
+      if (action === 'scope' && enabled) { onlyCount = !onlyCount; showResult(); }
+      if (action === 'reset') {
+        choices.forEach(c => { c.checked = false; });
+        save.disabled = true;
+        question.textContent = hint;
+        revealRule(false);
+        enabled = true;
+        onlyCount = false;
+        show(0);
+      }
+    });
+    show(0, false);
+    root.hidden = false;
+  }
+</script>
+
+<style>
+  .lesson { margin: 0 0 38px; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); container-type:inline-size; background:var(--paper); }
+  .lesson[hidden], .lesson [hidden] { display: none; }
+  .night { position:relative; isolation:isolate; background:#181b25; color:#fff; }
+  .scene-copy { padding:21px 26px 22px; }
+  .scene-copy span { font-weight:600; font-size:13px; color:#ffcd5d; }
+  .scene-copy strong { display:block; margin:4px 0 10px; font-size:clamp(21px,3.65cqi,27px); letter-spacing:-.02em; line-height:1.4; }
+  .night > svg { position:absolute; width:min(54%,390px); height:100%; right:0; bottom:0; z-index:-1; }
+  text { font:650 19px system-ui; fill:#fff6e0; }
+  .records { color:#ececf0; font-size:14px; line-height:1.8; }
+  .stage { padding:12px 25px 18px; }
+  .toolbar,.receipt,.buttons,.reset,.go,.quiet,.steps { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .toolbar { font-size:13px; font-weight:630; }
+  .toolbar span { min-width:115px; outline:none; }
+  .steps { gap:4px; }
+  .steps i { width:18px; height:4px; border-radius:4px; background:#e7e7e6; }
+  .steps i.done { background:var(--honey); }
+  .reset { margin-left:auto; min-height:40px; padding:0 0 0 5px; font-weight:500; color:var(--muted); font-size:13px; }
+  .lesson button { border:0; background:none; cursor:pointer; transition:background-color .15s; }
+  .lesson button:focus-visible,.lesson input:focus-visible { outline:3px solid #a36300; outline-offset:3px; }
+  .lesson p { margin:0; font-size:15px; line-height:1.7; }
+  .ask { background:#f5f5f4; border-radius:10px; padding:11px 14px; color:var(--ink-secondary); }
+  .lesson .answer { margin:15px 1px 6px; }
+  .answer strong { font-size:18px; font-weight:670; }
+  .lesson .hint { color:var(--muted); font-size:14px; margin:5px 0 16px; }
+  .lesson .go, .lesson .quiet { padding:10px 16px; width:fit-content; min-height:44px; font-weight:630; justify-content:center; font-size:14px; border-radius:10px; color:var(--ink); }
+  .lesson .go { background:var(--honey); }
+  .lesson .go:hover { background:#ffcb44; }
+  .lesson .go:disabled { color:#676767; background:var(--soft); cursor:not-allowed; }
+  .lesson .quiet { border:1px solid var(--line-strong); }
+  .lesson .quiet:hover, .lesson label:hover { background:var(--bg-subtle); }
+  fieldset { border:0; margin:4px 0 12px; padding:0; min-width:0; }
+  legend { font-size:17px; font-weight:650; padding:0; }
+  .lesson label { display:flex; align-items:flex-start; font-size:14px; line-height:1.65; border-radius:10px; gap:9px; cursor:pointer; margin-top:8px; padding:11px; border:1px solid var(--line); }
+  .lesson label:has(:checked) { background:var(--accent-soft); border-color:var(--accent-border); }
+  input[type=radio] { flex-shrink:0; margin:3px 0 0; width:17px; height:17px; accent-color:#8b5807; }
+  .receipt { margin-top:14px; font-size:13px; color:var(--muted); }
+  .receipt button { display:inline-flex; align-items:center; gap:3px; font-size:12px; color:var(--accent-strong); background:var(--accent-soft); padding:6px 7px; border-radius:7px; }
+  .receipt button[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .lesson #tutorial-rule { font-size:14px; padding:10px 14px; margin-top:6px; border-left:3px solid var(--honey); background:var(--accent-soft); }
+  .caption { font-size:12px; padding:11px 25px; border-top:1px solid var(--line); color:var(--muted); }
+  @container (max-width:565px) {
+    .stage { padding:8px 16px 16px; }
+    .scene-copy { padding:16px 17px; }
+    .night > svg { width:48%; height:auto; }
+    .records { font-size:13px; }
+    .caption { padding:10px 16px; }
+    .steps { gap:3px; }
+    .steps i { width:12px; }
+    .lesson .go, .lesson .quiet { padding-inline:12px; }
+  }
+  @container (max-width:420px) {
+    .night > svg { width:46%; }
+    .scene-copy strong { margin-bottom:12px; }
+    .stage .answer strong { font-size:17px; }
+    .steps i { width:9px; }
+    .go { max-width:100%; }
+    .buttons { gap:6px; }
+    .night > svg { max-width:calc(100% - 151px); }
+    .receipt { gap:5px; }
+  }
+  @media print { .lesson { display:none; } }
+</style>

@@ -433,6 +433,21 @@ test('首页入口、场景与文档中心对应实际内容', () => {
   assert.deepEqual(entries.sort(), documents.map(doc => doc.route).sort());
 });
 
+test('从文档中心、技能和记忆手册及搜索都能找到聊天学习专题', () => {
+  const route = base + 'docs/tutorials/chat-learning/';
+  const links = file => tags(htmlPages.get(path.join(dist, file, 'index.html'))).filter(tag => tag.name === 'a');
+  assert.ok(links('').some(tag => tag.attrs.href === base + 'docs/#tutorials'));
+  for (const file of ['docs', 'docs/employee/04-skills', 'docs/employee/09-settings-and-memory']) {
+    const expected = file === 'docs' ? 'entry' : 'doc-notice';
+    assert.ok(links(file).some(tag => tag.attrs.href === route && tag.attrs.class?.split(/\s+/).includes(expected)), file);
+  }
+  const lesson = searchEntries.find(entry => entry.url === route);
+  assert.equal(lesson?.section, '使用专题');
+  for (const phrase of ['聊天学习', '经验复用', '保存为使用经验']) {
+    assert.ok(lesson.aliases.includes(phrase), phrase);
+  }
+});
+
 test('官网介绍插图有明确来源，构建保留原图', async () => {
   const directory = path.join(root, 'src/assets/illustrations');
   const names = ['admin', 'developer', 'devices', 'employee', 'hero'];

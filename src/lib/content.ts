@@ -7,6 +7,7 @@ export const base = '/hive';
 export function url(path = '/') { return path.startsWith(base + '/') ? path : base + (path.startsWith('/') ? path : '/' + path); }
 export const sections = [
  {id:'product',title:'认识蜂巢',label:'产品',description:'从真实工作理解员工数字分身。'},
+ {id:'tutorials',title:'使用专题',label:'使用专题',description:'跟着一个工作实例，学会一套能反复用的做法。'},
  {id:'architecture',title:'架构与设计',label:'架构',description:'了解一项任务如何穿过系统，结果保存在哪里。'},
  {id:'employee',title:'员工工作台手册',label:'员工手册',description:'从第一次登录，到用技能和自动化完成日常工作。'},
  {id:'admin',title:'管理员控制台手册',label:'管理员手册',description:'准备人员、模型与企业能力，管理平台运行。'},

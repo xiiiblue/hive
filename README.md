@@ -14,6 +14,7 @@
 |企业部署与数据|单节点适用范围、模型与业务系统权限、文件保存和可下载的试点核对清单|
 |练习|下载工单样表、复制请求、对照参考周报。采购对账影片另附两张模拟表|
 |产品|认识蜂巢、员工数字分身、日常场景、首次使用、常见问题和功能架构与目录|
+|使用专题|[这次终于改对了，下次还要再教吗？](https://www.bluexiii.com/hive/docs/tutorials/chat-learning/)用两组路灯报警记录练习保存和复用聊天中的做法|
 |架构|总体结构、任务生命周期、工作空间、模型网关、安全边界，共5篇|
 |操作手册|员工与管理员各一册导读及10章，配有现行界面截图|
 |开发对接|快速开始、开放API、异步任务、统一身份、Skill、MCP、业务面板、批量发布和排查，共9篇|
@@ -66,7 +67,7 @@ sources:
 ---
 ```
 
-`section`使用`product`、`architecture`、`employee`、`admin`、`developers`或`insights`，与目录一致。`order`决定同组阅读顺序，预留数字间隔便于插入。站内正文链接使用`/docs/architecture/overview/`这种不带`/hive`的路径，渲染时统一加前缀；图片使用`/media/...`。已经公开的文件名即URL，不随标题改名而变化。
+`section`使用`product`、`tutorials`、`architecture`、`employee`、`admin`、`developers`或`insights`，与目录一致。`order`决定同组阅读顺序，预留数字间隔便于插入。站内正文链接使用`/docs/architecture/overview/`这种不带`/hive`的路径，渲染时统一加前缀；图片使用`/media/...`。已经公开的文件名即URL，不随标题改名而变化。
 
 更多来源、公开化处理与更新规则见[内容维护](docs/内容维护.md)。
 

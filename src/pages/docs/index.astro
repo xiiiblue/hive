@@ -4,11 +4,11 @@ import Icon from '../../components/Icon.astro';
 import { sections, sectionDocs, docUrl, getDocs, url, type SectionId } from '../../lib/content';
 
 const symbols: Record<SectionId, string> = {
-  product: 'boxes', architecture: 'layers', employee: 'workspace',
+  product: 'boxes', tutorials: 'book', architecture: 'layers', employee: 'workspace',
   admin: 'shield', developers: 'code', insights: 'book',
 };
 ---
-<SiteLayout title="文档中心 · 蜂巢" description="按角色和主题查阅蜂巢产品、架构、员工手册、管理员手册与开发对接指南。">
+<SiteLayout title="文档中心 · 蜂巢" description="按任务浏览使用专题，按角色查阅操作手册，了解蜂巢产品、架构与开发对接。">
   <div class="container">
     <section class="page-intro docs-intro" id="topics">
       <div>

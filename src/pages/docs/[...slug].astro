@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Icon from '../../components/Icon.astro';
+import ChatLearningDemo from '../../components/ChatLearningDemo.astro';
 import { getDocs, sections, sectionDocs, docUrl, renderDoc, url, type Doc } from '../../lib/content';
 import { films, filmPage, viewingPath } from '../../lib/videos';
 import '../../styles/reading.css';
@@ -75,6 +76,12 @@ const sourceFilms = films.filter(film => viewingPath(film).guide === docUrl(doc)
             </details>
           )}
         </div>
+        {doc.slug === 'tutorials/chat-learning' && <ChatLearningDemo />}
+        {['employee/04-skills', 'employee/09-settings-and-memory'].includes(doc.slug) && (
+          <a class="doc-notice" href={url('/docs/tutorials/chat-learning/')}>
+            <Icon name="demo" size={18} />使用专题 · 这次终于改对了，下次还要再教吗？<Icon name="arrow" size={16} />
+          </a>
+        )}
         <div class="doc-content prose">
           <Fragment set:html={html} />
         </div>

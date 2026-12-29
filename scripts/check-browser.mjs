@@ -312,6 +312,36 @@ try {
   await page.locator('.chapters [data-start="51"][aria-current]').first().waitFor();
   checks.push('搜索站点、平台、字幕和文档，验证无结果、快捷键与影片章节定位');
 
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await go('/docs/#tutorials');
+    await page.locator('#tutorials .entry[href$="/chat-learning/"]').click();
+    const lesson = page.locator('[data-lesson]');
+    const action = name => lesson.locator('[data-action="' + name + '"]:visible');
+    const result = lesson.locator('[data-result]');
+    for (let i = 0; i < 3; i++) await action('next').click();
+    await lesson.locator('input[value="number"]').check();
+    assert(await action('save').isDisabled());
+    await lesson.locator('input[value="rule"]').check();
+    await action('save').click();
+    assert.equal(await result.textContent(), '5次报警，涉及3盏灯。');
+    await action('inspect').click();
+    assert(await lesson.locator('#tutorial-rule').isVisible());
+    assert.match(await lesson.locator('#tutorial-rule').textContent(), /设备编号去重/);
+    await action('scope').click();
+    assert.equal(await result.textContent(), '共5次报警。');
+    assert.equal(await lesson.locator('[data-load]').textContent(), '已加载我的1条经验');
+    await action('switch').click();
+    assert(!await lesson.locator('#tutorial-rule').isVisible());
+    assert.equal(await result.textContent(), '共5次报警。');
+    await action('switch').click();
+    assert.equal(await result.textContent(), '5次报警，涉及3盏灯。');
+    await action('reset').click();
+    assert(await lesson.locator('[data-stage="0"]').isVisible());
+  }
+  checks.push('手机和电脑从使用专题进入模拟对话，辨别统计方法、换数据核对、临时改要求、停用和恢复');
+  await page.setViewportSize({ width: 1440, height: 1050 });
+
   await go('/docs/employee/02-conversations/');
   const zoom = page.locator('[data-image-zoom]').first();
   await zoom.click();
