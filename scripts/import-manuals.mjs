@@ -15,7 +15,9 @@ const hiveBridgeRoot = process.env.HIVE_BRIDGE_SOURCE
 const manualUpdated = { employee: '2026-12-29', admin: '2026-12-29' };
 const diagramUpdated = '2026-12-29';
 // 单独校正章节时保留同册其他章节的日期。
-const chapterUpdated = {};
+const chapterUpdated = {
+  'employee/06-panels': '2026-12-31',
+};
 const diagramDirectory = 'docs/11-手册/01-产品技术手册';
 const diagrams = [
   { source: '蜂巢功能架构与目录.html', file: 'capabilities.html', article: '/capabilities/' },
@@ -39,7 +41,7 @@ const manuals = [
       ['03-会话管理与自动化.md', '03-automation', '整理会话分组和归档，设置定时任务，查看每次执行的结果。'],
       ['04-技能广场与技能管理.md', '04-skills', '使用企业技能，管理个人副本、标签和版本，把已经验证的方法保存或共享。'],
       ['05-业务系统工具与消息渠道.md', '05-systems-and-channels', '查阅企业知识库和业务工具，授权飞书与企微文档，连接聊天软件和个人邮箱。'],
-      ['06-业务面板.md', '06-panels', '打开和整理业务面板，建立个人副本，通过聊天修改、预览和诊断，并管理历史版本。'],
+      ['06-业务面板.md', '06-panels', '打开和整理业务面板，用AI副驾读屏提问、带上下文发起对话或唤起地图导航，并定制个人面板与恢复历史版本。'],
       ['07-工作空间文件与终端.md', '07-workspace', '理解运行环境、个人文件和团队目录，查看资源和文件，使用终端。'],
       ['08-备份导出与个人用量.md', '08-backups-and-usage', '查看恢复点、导出个人资产，了解哪些恢复操作需要管理员，并核对个人模型用量。'],
       ['09-个人设置记忆与规范.md', '09-settings-and-memory', '维护账号和个人偏好，使用记忆、学习、企业资料和工作规范。'],

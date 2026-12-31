@@ -3,7 +3,7 @@ title: 接入错误与排查
 description: 按HTTP状态码、错误码与接入环节快速定位开放API、流式输出、统一身份、MCP、Skill和业务面板问题。
 section: developers
 order: 80
-updated: '2026-12-29'
+updated: '2026-12-31'
 sources:
   - docs/11-手册/03-管理员控制台操作手册/07-统一身份与开放API.md
   - apps/hive-core/src/mainline/server.ts
@@ -82,6 +82,9 @@ sources:
 |`window.hivePanel.files`不可用或目录读取报错|使用了管理端预览/草稿/个人面板，或未在`PANEL.md`的`file_directories`声明目录、目录越界|确认从员工工作台打开**已发布**的上传面板；核对`PANEL.md`中的目录别名与允许范围（不可填整个主目录、隐藏根目录或个人技能目录）|
 |报表目录列举为空或提示目录不存在|目标子目录尚未生成任何文件，或员工不是团队共享目录成员|先通过对话或Skill生成一次报表文件创建目录；团队目录须核对当前员工的共享目录成员资格，失效时重新打开面板|
 |特定文件无法预览或提示解析失败|文件超出单格式大小上限、带密码加密、为旧版`.doc`或CSV非UTF-8编码|对照[格式与大小限制表](/docs/developers/panel-files/#4支持预览的文件格式与大小限制)核查，并引导员工调用`files.download`下载原件查看|
+|跨面板跳转报错（`PANEL_NAVIGATION_*`）|目标标识格式错误（误含`/panels/`或URL）、目标在当前终端不可访问、参数超8192字节/8层/512值或含非法类型|改用`system_key/panel_key`或`system_key/personal/<UUID>`，核对目标终端与能力组授权，精简纯JSON参数并在原页提示错误|
+|面板调用`askAi`或`openNavigation`报错|字段超长/缺少有效内容、经纬度或坐标系非法、在缓存隐藏页/编辑预览态调用，或已有待处理请求|核对参数范围（`prompt`≤2000、`title`≤120、`context`≤4000，`lat`/`lng`为有效数值），仅在用户主动点击时调用并在失败时保留原页提示|
+|调用`pushPage`/`setDirty`/`back`/`close`/`refresh`报`PANEL_ACTION_UNAVAILABLE`，或手机端报`PANEL_FILE_UNAVAILABLE`|手机容器控制接口仅在移动端生效；工作空间文件接口仅对电脑端已发布上传面板开放|先用`window.hivePanel.getEnvironment()`识别`client`再按终端分支处理，不在电脑端依赖手机容器动作，也不在手机端调用`files`接口|
 
 ## 6.MCP或Skill未出现在对话中
 

@@ -1,15 +1,19 @@
 ---
 title: 开发业务面板
-description: 用静态HTML或ZIP交付业务页面，通过隔离桥接调用企业业务API，并完成跨域配置与版本发布。
+description: 用静态HTML或ZIP交付电脑与手机业务页面，通过window.hivePanel接入业务API、跨面板跳转、带上下文问AI与地图导航，并完成跨域配置与版本发布。
 section: developers
 order: 70
-updated: '2026-12-29'
+updated: '2026-12-31'
 sources:
   - docs/11-手册/07-业务系统集成手册/04-业务面板对接指南.md
-  - docs/02-设计/02-能力设计/CAP-013-业务面板与个人定制.md
+  - docs/02-设计/02-能力设计/CAP-013-业务面板与个人定制/CAP-013-业务面板与个人定制.md
+  - docs/02-设计/02-能力设计/CAP-013-业务面板与个人定制/CAP-013-06-移动端业务面板.md
   - docs/02-设计/02-能力设计/CAP-022-业务系统公共属性与统一身份.md
   - packages/http-contracts/src/panel-resources.ts
   - packages/http-contracts/src/panel-frame-bridge.ts
+  - packages/http-contracts/src/panel-navigation.ts
+  - packages/employee-shared/src/panels/panel-ask-ai.ts
+  - packages/employee-shared/src/panels/panel-navigation-map.ts
   - docs/11-手册/03-管理员控制台操作手册/04-业务系统与企业资源.md
 ---
 
@@ -132,9 +136,113 @@ button.addEventListener('click', async () => {
 - 渲染业务接口返回的文本时使用`textContent`，不要直接拼装进`innerHTML`，防止XSS注入。
 - 明确设置`credentials: 'omit'`，面板仅通过短期业务Token认证，不依赖业务Cookie。
 
-## 4.业务网关跨域（CORS）配置
+## 4.面板联动能力：跨面板跳转、带信息问AI与地图导航
 
-蜂巢在单层`sandbox="allow-scripts"`的iframe中加载业务面板（不授予`allow-same-origin`）。因此浏览器发往业务网关的请求会携带`Origin: null`，并且带有`Authorization`请求头，浏览器会先发起`OPTIONS`预检请求。
+除了调用业务API和预览工作空间报表，蜂巢还通过`window.hivePanel`向电脑端和手机端面板提供统一的联动接口。以下方法均应在**用户主动点击按钮**后调用，禁止在页面加载时自动触发跳转、发起提问或打开地图；也不要把密码、Token、完整原始接口响应或无关员工资料塞进传参中。
+
+### 跨面板带参跳转（`navigateTo`与`getNavigationParams`）
+
+适用于从列表面板带着工单号、筛选条件或业务对象跳到详情面板的场景：
+
+```javascript
+// 来源面板：点击某条告警后带参数跳到目标面板
+async function openAlarmDetail(alarmId) {
+  await window.hivePanel.navigateTo('workorders/alarms', {
+    alarmId,
+    filters: { severity: ['high'] },
+  });
+}
+
+// 目标面板：启动时读取参数（普通菜单进入时为空对象）
+async function readAlarmParams() {
+  const params = await window.hivePanel.getNavigationParams();
+  return typeof params.alarmId === 'string' ? params.alarmId : null;
+}
+```
+
+使用规则与限制：
+
+- **稳定目标标识**：企业面板使用`system_key/panel_key`（如`workorders/alarms`），个人面板使用`system_key/personal/<个人面板UUID>`；不要使用显示名称、版本号、外部URL或`/panels/`前缀。目标必须在当前终端和当前用户权限范围内可访问。
+- **参数上限与校验**：`params`必须是纯JSON对象，UTF-8编码上限8192字节、从根对象起最多8层嵌套、最多512个值；不接受函数、循环引用、`Date`、`undefined`、`Symbol`、稀疏数组或`__proto__`/`prototype`/`constructor`等危险键。
+- **历史恢复与安全渲染**：参数保存在当前标签页的历史记录中，不写入URL；刷新与前进后退可恢复，从左侧菜单重新打开会清空参数。目标面板仍须独立检查业务权限，并用`textContent`或受控表单值渲染参数，切勿拼进`innerHTML`或直接执行。
+
+### 带业务信息发起对话（`askAi`，双端通用）
+
+当员工在看板上看到某条异常工单、设备告警或统计指标，想直接让智能体接着分析时，可以调用`window.hivePanel.askAi`（区分大小写）把预设问题和当前业务上下文带入新对话：
+
+```javascript
+async function askAboutOrder(order) {
+  await window.hivePanel.askAi({
+    target: 'copilot', // 电脑端可选 'copilot'（默认，右侧AI副驾）或 'conversation'（主聊天新对话）
+    title: `工单 ${order.id}`,
+    prompt: '结合这条工单的记录梳理待核对要点，只做只读分析。',
+    context: {
+      orderId: order.id,
+      area: order.area,
+      status: order.status,
+    },
+  });
+}
+```
+
+|参数|类型|约束与说明|
+|---|---|---|
+|`prompt`|string|可选，预填到输入框的问题，最多2000字符；与`context`至少提供一项有效内容|
+|`title`|string|可选，展示在输入框上方上下文卡片上的标题，最多120字符|
+|`context`|string\|object|可选，附带的业务上下文文本或可序列化JSON对象，清洗或序列化后最多4000字符|
+|`target`|string|可选，仅电脑端生效：`'copilot'`（默认）在右侧AI副驾开启新会话，`'conversation'`切到主聊天新建对话|
+
+双端交互与安全边界：
+
+- **电脑端**：默认展开右侧AI副驾并开启一轮新会话；传`target: 'conversation'`时会切回主聊天新建对话，并尽量切换到当前面板所属的业务范围。
+- **手机端**：关闭当前面板进入AI助手新对话，预填问题并在输入框上方挂出上下文卡片；聊完后员工可一键返回原面板。若当前处于“综合”范围且会自动切向单系统范围、原面板存在未保存表单，工作台会先弹窗确认。
+- **透明确认，不代发消息**：双端都只做**预填与附带上下文卡片**，不会替员工自动发出消息。员工发送前可以展开核对上下文内容、点叉移除卡片或改写问题；接口`Promise`成功仅表示工作台已受理预填，不代表模型已完成回答。
+- **调用限制**：处于缓存隐藏态、编辑或预览态、或已有待处理请求时可能返回`PANEL_ASK_AI_UNAVAILABLE`；调用方应捕获异常并在原页提示用户。
+
+### 唤起地图导航（`openNavigation`，双端通用）
+
+适用于现场巡检、设备维修、点位排查等需要从面板一键导航到地点的场景：
+
+```javascript
+async function navigateToSite(site) {
+  await window.hivePanel.openNavigation({
+    lat: site.lat,
+    lng: site.lng,
+    coordType: 'gcj02', // 可选 'gcj02'（默认）、'wgs84'、'bd09'
+    mode: 'drive',      // 可选 'drive'（默认）、'walk'、'ride'、'transit'
+    name: site.name,
+    address: site.address,
+  });
+}
+```
+
+- **坐标与换算**：`lat`（`-90`至`90`）与`lng`（`-180`至`180`）须为有限数值；`name`最多120字符，`address`最多240字符。蜂巢内置国内坐标系转换（`gcj02`/`wgs84`/`bd09`互转），无需面板自行维护多套坐标。
+- **双端唤起方式**：工作台会弹出目的地选择器（展示名称、地址、出行方式及可用地图，如高德、百度、腾讯、苹果地图）。手机端按客户端原生桥接与设备支持情况优先唤起本机地图应用或打开网页地图，电脑端打开网页地图；无法直接唤起应用时会保留目的地文字方便人工核对。
+
+## 5.适配手机与双端交付
+
+一个企业ZIP包可以同时交付电脑端和手机端。管理员在“企业能力→业务面板”新建或更新ZIP时，按实际布局选择适用终端（电脑端、移动端或双端通用）；只修改适用终端时也须重新保存草稿并发布。嵌入外部网页和个人副本仅在电脑端展示，手机端直达路径为`/m/panels/<system_key>/<panel_key>`。
+
+### 识别终端、主题与控制手机页面
+
+- **读取环境**：调用`await window.hivePanel.getEnvironment()`获取`{ client: 'desktop' | 'mobile', theme: 'light' | 'dark' }`，用于适配窄屏布局与深浅色样式。不要用终端类型判断业务权限。
+- **二级页面返回**：在手机面板内打开详情视图时，调用`await window.hivePanel.pushPage()`登记一级返回，并监听`hive-panel-back`事件恢复列表，避免让iframe整页跳转：
+
+```javascript
+window.addEventListener('hive-panel-back', () => showList());
+
+async function openDetail(id) {
+  await window.hivePanel.pushPage();
+  showDetail(id);
+}
+```
+
+- **未保存保护与容器控制**：表单发生未保存编辑时调用`window.hivePanel.setDirty(true)`，保存或放弃后调用`setDirty(false)`；工作台在刷新、关闭、切换业务范围或参数变化销毁面板前会提醒员工确认。面板还可调用`back()`、`refresh()`和`close()`控制当前视图。上述手机页面控制接口在电脑端调用时会返回`PANEL_ACTION_UNAVAILABLE`。
+- **手机端缓存与边界**：手机底栏最多固定3个面板（“我的”固定在第四格），工作台最多暂存5个近期打开的企业ZIP面板页面。底栏普通切换可能保留原页，不要把切换当成自动保存；缓存里的隐藏页面不能主动触发跳转、`askAi`或地图导航。手机端不提供电脑端的`window.hivePanel.files`工作空间文件接口，也不直接控制手机硬件。
+
+## 6.业务网关跨域（CORS）配置
+
+蜂巢在隔离iframe中加载上传的业务面板（手机端使用`sandbox="allow-scripts"`，电脑端额外允许打开独立弹窗，两端均不授予`allow-same-origin`）。因此浏览器发往业务网关的请求会携带`Origin: null`，并且带有`Authorization`请求头，浏览器会先发起`OPTIONS`预检请求。
 
 以只读`GET`接口为例，业务网关对预检请求应返回：
 
@@ -152,15 +260,15 @@ Vary: Origin
 - **`Origin: null`不代表可信身份**：任何外部沙箱页面都能构造`Origin: null`。`OPTIONS`预检不得执行业务逻辑，真正的业务请求必须按[统一身份指南](/docs/developers/identity/)逐次调用`/identity/introspect`在线核验Token并检查业务账号权限。
 - **控制第三方远程脚本**：面板代码以及页面中引入的外部CDN脚本都能接触到交给面板的短期Token，且外部脚本不受面板包摘要校验保护。建议将前端依赖直接打入ZIP包内，避免加载不可控的第三方脚本。
 
-## 5.发布、版本更新与联调
+## 7.发布、版本更新与联调
 
 首次接入请在管理员控制台创建面板、上传包并分配权限；日常需要在多套环境间反复更新已有面板时，推荐使用[HiveBridge桌面开发者工具](/docs/developers/hive-bridge/)，支持本机脱敏打包预览、版本核对与一键发布。
 
-1. **上传与发布**：管理员在管理台上传ZIP或HTML，核对面板标识、名称、说明、适用系统与包内文件，检查草稿无误后发布正式版本。
+1. **上传与发布**：管理员在管理台上传ZIP或HTML，核对面板标识、名称、说明、适用系统、适用终端与包内文件，检查草稿无误后发布正式版本。
 2. **能力组授权**：确认测试员工所属能力组同时包含目标业务系统和该业务面板。
-3. **真实环境验证**：管理端预览会运行脚本但不提供员工身份上下文，本机直接双击打开HTML也没有`window.hivePanel`桥接。界面样式可用合成数据在本地调试，但身份、权限和CORS必须在员工工作台的真实隔离面板中完成验收（覆盖正常查询、未关联账号、权限不足、Token过期与撤权）。
-4. **版本升级与个人副本**：业务方发布新版本后，员工重新打开或刷新面板即可获取新版。员工若把企业面板保存为个人副本并通过“聊天修改”二次定制，该副本将独立维护、不再被企业更新覆盖。
+3. **真实环境验证**：管理端预览（含手机尺寸预览）会运行脚本但不提供员工身份上下文，本机直接双击打开HTML也没有`window.hivePanel`桥接。界面样式和跨页跳转可结合管理台“业务面板接入”页提供的本地调试示例在本机HTTP服务预演，但身份、权限、CORS、跨面板跳转、`askAi`与`openNavigation`必须在员工工作台的真实隔离面板中分终端完成验收（覆盖正常查询、未关联账号、权限不足、Token过期、撤权以及未保存离开确认）。
+4. **版本升级与个人副本**：业务方发布新版本后，员工重新打开或刷新面板即可获取新版（手机端缓存页需显式刷新复核新版）。员工若把企业面板保存为个人副本并通过“聊天修改”二次定制，该副本将独立维护、不再被企业更新覆盖。
 
 > **重要提醒**：**员工在工作台预览或编辑面板时使用的是自己的真实业务身份，可能触发真实的业务写操作**，因此切勿在页面加载时自动发出写入请求。仅撤销面板资源不会收回员工的系统资格，已签发的短期Token最长仍可能有效5分钟；如需立即阻断该员工的业务访问，应撤销其业务系统资格。
 
-如果面板需要展示工作空间中生成的月报、表格或PDF，请继续阅读下一篇[在面板中预览工作空间报表](/docs/developers/panel-files/)；遇到白屏、404或跨域异常见[接入错误与排查](/docs/developers/troubleshooting/)。
+如果面板需要展示工作空间中生成的月报、表格或PDF，请继续阅读下一篇[在面板中预览工作空间报表](/docs/developers/panel-files/)；遇到白屏、404、跨域或面板桥接异常见[接入错误与排查](/docs/developers/troubleshooting/)。

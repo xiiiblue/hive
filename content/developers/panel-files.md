@@ -3,7 +3,7 @@ title: "在面板中预览工作空间报表"
 description: "在业务面板中列出、搜索和预览蜂巢工作空间里的HTML、PDF、Word、Excel和图片文件。"
 section: developers
 order: 75
-updated: '2026-12-29'
+updated: '2026-12-31'
 sources:
   - docs/11-手册/07-业务系统集成手册/04-业务面板对接指南.md
   - examples/panels/report-center/PANEL.md
@@ -107,11 +107,24 @@ file_directories:
 |`root`|string|目录别名（来自`PANEL.md`的`file_directories`）；仅声明1个目录时可省略|
 |`path`|string|相对子目录路径，列举根目录时传空字符串`""`|
 |`keyword`|string|可选，按文件名关键词筛选当前目录|
-|`sort`|string|可选，默认`'modified_desc'`（按时间倒序），也可传`'name'`（按名称排序）|
+|`sort`|string|可选，默认`'modified_desc'`（按修改时间倒序），也可传`'name'`（按名称升序）或`'name_desc'`（按名称倒序）|
+|`limit`|number|可选，指定每页最多返回条数，取1至500的整数，默认500|
 |`cursor`|string|可选，翻页游标；请求下一页时保持筛选、排序与`recursiveModifiedAt`参数不变，传入上一页返回的`nextCursor`直到其为空|
 |`recursiveModifiedAt`|boolean|可选，默认`false`。为`false`时`modifiedAt`取文件或目录自身的最后修改时间（UTC）；设为`true`时，目录取自身及全部下级目录与普通文件中最新的修改时间（空目录和文件仍返回自身时间）|
 
 返回数组`entries`中的每一项包含：`name`、`path`、`kind`（`FILE`或`DIRECTORY`）、`size`（字节数）、`modifiedAt`、`extension`和`previewType`。遇到`kind === 'DIRECTORY'`的条目，可用其`path`继续调用`files.list`展开下级目录。
+
+**按名称倒序只取最新一期日报**：例如`日报`下的子目录均按`YYYY-MM-DD`命名（月份和日期补齐两位），直接按名称倒序取第1条即可，事后补改旧日报也不会改变顺序：
+
+```javascript
+const { entries } = await files.list({
+  root: 'sales',
+  path: '日报',
+  sort: 'name_desc',
+  limit: 1,
+});
+const latestDir = entries[0]?.kind === 'DIRECTORY' ? entries[0].path : null;
+```
 
 **按目录内最新更新时间排序示例**：例如报表按月份分目录存放，今天更新了上个月目录中的某份日报，希望上个月目录排到最前面：
 
